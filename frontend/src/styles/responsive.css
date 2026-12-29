@@ -1,0 +1,50 @@
+/* ==========================================================================
+   RESPONSIVE LAYOUT OVERRIDES
+   ========================================================================== */
+
+.split-grid-register {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+.split-grid-documents {
+  display: grid;
+  grid-template-columns: 1fr 2.2fr;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.split-grid-chat {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 32px;
+}
+
+.split-grid-analytics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 24px;
+}
+
+@media (max-width: 1024px) {
+  .split-grid-documents,
+  .split-grid-chat {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .main-view {
+    padding: 20px 16px;
+  }
+
+  .header {
+    padding: 0 16px;
+  }
+
+  .split-grid-register {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,164 @@
+import React from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth';
+import { ADMIN_ROLES, MANAGEMENT_ROLES } from '../utils/constants';
+import ProtectedRoute from './ProtectedRoute';
+import PublicRoute from './PublicRoute';
+import MainLayout from '../components/layout/MainLayout';
+
+// Pages
+import Login from '../pages/authentication/Login';
+import Register from '../pages/authentication/Register';
+import Dashboard from '../pages/dashboard/Dashboard';
+import Projects from '../pages/projects/Projects';
+import ConstructionSites from '../pages/construction-sites/ConstructionSites';
+import Tasks from '../pages/tasks/Tasks';
+import EstimationDashboard from '../pages/estimation/EstimationDashboard';
+import DocumentsVault from '../pages/documents/DocumentsVault';
+import TeamCollaboration from '../pages/collaboration/TeamCollaboration';
+import UserProfile from '../pages/profile/UserProfile';
+
+// Root Dashboard route dispatcher (Workers don't access dashboard, redirect to /tasks)
+const DashboardRoute = () => {
+  const { user } = useAuth();
+  if (user?.role === 'worker') {
+    return <Navigate to="/tasks" replace />;
+  }
+  return <Dashboard />;
+};
+
+// Global fallback route dispatcher
+const FallbackRoute = () => {
+  const { user } = useAuth();
+  if (user?.role === 'worker') {
+    return <Navigate to="/tasks" replace />;
+  }
+  return <Navigate to="/" replace />;
+};
+
+const AppRoutes = () => {
+  return (
+    <BrowserRouter>
+      <Routes>
+        {/* Public Authentication Routes */}
+        <Route
+          path="/login"
+          element={
+            <PublicRoute>
+              <Login />
+            </PublicRoute>
+          }
+        />
+
+        {/* Builder-only Account Creation & Provisioning Portal */}
+        <Route
+          path="/register"
+          element={
+            <ProtectedRoute allowedRoles={ADMIN_ROLES}>
+              <MainLayout>
+                <Register />
+              </MainLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Secure Internal Portal Routes */}
+        <Route
+          path="/"
+          element={
+            <ProtectedRoute>
+              <MainLayout>
+                <DashboardRoute />
+              </MainLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Projects - Not accessible to worker role */}
+        <Route
+          path="/projects"
+          element={
+            <ProtectedRoute allowedRoles={MANAGEMENT_ROLES}>
+              <MainLayout>
+                <Projects />
+              </MainLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Construction Sites - Not accessible to worker role */}
+        <Route
+          path="/sites"
+          element={
+            <ProtectedRoute allowedRoles={MANAGEMENT_ROLES}>
+              <MainLayout>
+                <ConstructionSites />
+              </MainLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Tasks - Primary operational workbench for workers */}
+        <Route
+          path="/tasks"
+          element={
+            <ProtectedRoute>
+              <MainLayout>
+                <Tasks />
+              </MainLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/calculators"
+          element={
+            <ProtectedRoute>
+              <MainLayout>
+                <EstimationDashboard />
+              </MainLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/documents"
+          element={
+            <ProtectedRoute>
+              <MainLayout>
+                <DocumentsVault />
+              </MainLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/chat"
+          element={
+            <ProtectedRoute>
+              <MainLayout>
+                <TeamCollaboration />
+              </MainLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <MainLayout>
+                <UserProfile />
+              </MainLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Fallback Redirect */}
+        <Route path="*" element={<FallbackRoute />} />
+      </Routes>
+    </BrowserRouter>
+  );
+};
+
+export default AppRoutes;

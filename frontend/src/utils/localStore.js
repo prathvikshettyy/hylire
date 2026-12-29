@@ -1083,9 +1083,11 @@ export const computeDashboardStats = () => {
 
     return {
       id: s.id,
+      siteId: s.id,
       name: s.name,
       projectName: proj ? proj.name : 'Main Project',
       progress,
+      progressPercent: progress,
       status: s.status,
       totalTasks: total,
       completedTasks: completed

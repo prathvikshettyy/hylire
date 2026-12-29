@@ -1,0 +1,249 @@
+/* ==========================================================================
+   HYLIRE DESIGN SYSTEM - THEME VARIABLES & COLOR TOKENS
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  --theme-name: 'dark';
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Base Backgrounds & Surfaces */
+  --bg-color: #0b0e17;
+  --bg-glow: radial-gradient(circle at 10% 20%, rgba(18, 22, 37, 1) 0%, rgba(11, 14, 23, 1) 90%);
+  --bg-card: rgba(18, 22, 37, 0.65);
+  --bg-card-solid: #121625;
+  --bg-card-hover: rgba(26, 31, 51, 0.8);
+  --bg-subtle: rgba(255, 255, 255, 0.03);
+  --bg-subtle-hover: rgba(255, 255, 255, 0.06);
+  --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+
+  /* Borders */
+  --border-color: rgba(255, 255, 255, 0.08);
+  --border-color-hover: rgba(255, 255, 255, 0.16);
+
+  /* Primary, Secondary, Accent */
+  --primary-color: #6366f1;
+  --primary-hover: #4f46e5;
+  --primary-glow: rgba(99, 102, 241, 0.18);
+  --secondary-color: #ec4899;
+  --accent-color: #06b6d4;
+  --accent-glow: rgba(6, 182, 212, 0.18);
+
+  /* Status Colors */
+  --color-success: #10b981;
+  --color-success-bg: rgba(16, 185, 129, 0.12);
+  --color-warning: #f59e0b;
+  --color-warning-bg: rgba(245, 158, 11, 0.12);
+  --color-error: #ef4444;
+  --color-error-bg: rgba(239, 68, 68, 0.12);
+  --color-info: #3b82f6;
+  --color-info-bg: rgba(59, 130, 246, 0.12);
+
+  /* Typography */
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  --logo-text-gradient: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+
+  /* Layout Components */
+  --sidebar-bg: rgba(15, 18, 30, 0.85);
+  --header-bg: rgba(11, 14, 23, 0.7);
+  --input-bg: rgba(255, 255, 255, 0.04);
+  --input-border: rgba(255, 255, 255, 0.1);
+  --column-bg: rgba(15, 18, 30, 0.6);
+  --card-sub-bg: rgba(255, 255, 255, 0.025);
+  --chat-bg: rgba(15, 18, 30, 0.6);
+  --chat-received-bg: rgba(255, 255, 255, 0.06);
+  --chat-input-bar-bg: rgba(11, 14, 23, 0.65);
+  --auth-card-bg: rgba(18, 22, 37, 0.75);
+  --modal-bg: #121625;
+  --bg-secondary: #121625;
+  --hi-vis: rgba(245, 158, 11, 0.14);
+  --hi-vis-text: #f59e0b;
+  --modal-overlay: rgba(0, 0, 0, 0.75);
+  --tooltip-bg: #1e1b4b;
+  --tooltip-text: #ffffff;
+  --orb-opacity: 0.35;
+  --orb-blend: screen;
+  --grid-line: rgba(255, 255, 255, 0.06);
+  --scrollbar-thumb: rgba(255, 255, 255, 0.15);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.3);
+
+  /* Layout Constants */
+  --sidebar-width: 260px;
+  --header-height: 70px;
+
+  /* Universal Component Tokens */
+  --panel: #121625;
+  --soft: rgba(255, 255, 255, 0.04);
+  --line: rgba(255, 255, 255, 0.1);
+  --ink: #f8fafc;
+  --muted: #94a3b8;
+  --danger: #ef4444;
+  --success: #10b981;
+  --info: #3b82f6;
+  --warning: #f59e0b;
+
+  /* Transitions */
+  --transition-smooth: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-bounce: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+[data-theme="light"] {
+  --theme-name: 'light';
+
+  /* Base Backgrounds & Surfaces */
+  --bg-color: #f1f5f9;
+  --bg-glow: radial-gradient(circle at 10% 20%, #e0e7ff 0%, #f1f5f9 60%, #f8fafc 100%);
+  --bg-card: rgba(255, 255, 255, 0.95);
+  --bg-card-solid: #ffffff;
+  --bg-card-hover: #ffffff;
+  --bg-subtle: rgba(15, 23, 42, 0.04);
+  --bg-subtle-hover: rgba(15, 23, 42, 0.08);
+  --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+
+  /* Borders */
+  --border-color: rgba(15, 23, 42, 0.09);
+  --border-color-hover: rgba(15, 23, 42, 0.18);
+
+  /* Primary, Secondary, Accent */
+  --primary-color: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-glow: rgba(79, 70, 229, 0.12);
+  --secondary-color: #db2777;
+  --accent-color: #0891b2;
+  --accent-glow: rgba(8, 145, 178, 0.12);
+
+  /* Status Colors */
+  --color-success: #059669;
+  --color-success-bg: rgba(5, 150, 105, 0.1);
+  --color-warning: #d97706;
+  --color-warning-bg: rgba(217, 119, 6, 0.1);
+  --color-error: #dc2626;
+  --color-error-bg: rgba(220, 38, 38, 0.1);
+  --color-info: #2563eb;
+  --color-info-bg: rgba(37, 99, 235, 0.1);
+
+  /* Typography */
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --text-dim: #94a3b8;
+  --logo-text-gradient: linear-gradient(135deg, #0f172a 0%, #334155 100%);
+
+  /* Layout Components */
+  --sidebar-bg: rgba(255, 255, 255, 0.92);
+  --header-bg: rgba(255, 255, 255, 0.88);
+  --input-bg: #ffffff;
+  --input-border: rgba(15, 23, 42, 0.15);
+  --column-bg: rgba(241, 245, 249, 0.95);
+  --card-sub-bg: rgba(248, 250, 252, 0.9);
+  --chat-bg: rgba(255, 255, 255, 0.95);
+  --chat-received-bg: #e2e8f0;
+  --chat-input-bar-bg: rgba(255, 255, 255, 0.95);
+  --auth-card-bg: rgba(255, 255, 255, 0.96);
+  --modal-bg: #ffffff;
+  --bg-secondary: #ffffff;
+  --hi-vis: rgba(217, 119, 6, 0.12);
+  --hi-vis-text: #d97706;
+  --modal-overlay: rgba(15, 23, 42, 0.5);
+  --tooltip-bg: #0f172a;
+  --tooltip-text: #ffffff;
+  --orb-opacity: 0.22;
+  --orb-blend: multiply;
+  --grid-line: rgba(15, 23, 42, 0.08);
+  --scrollbar-thumb: rgba(15, 23, 42, 0.2);
+  --scrollbar-thumb-hover: rgba(15, 23, 42, 0.35);
+
+  /* Universal Component Tokens */
+  --panel: #ffffff;
+  --soft: #f8fafc;
+  --line: rgba(15, 23, 42, 0.12);
+  --ink: #0f172a;
+  --muted: #64748b;
+  --danger: #dc2626;
+  --success: #059669;
+  --info: #2563eb;
+  --warning: #d97706;
+}
+
+[data-theme="cream"],
+body[data-theme="cream"] {
+  --theme-name: 'cream';
+
+  /* Base Backgrounds & Surfaces */
+  --bg-color: #f7f5ef;
+  --bg-glow: radial-gradient(circle at 10% 20%, #f1ece1 0%, #f7f5ef 60%, #faf8f5 100%);
+  --bg-card: rgba(255, 255, 255, 0.85);
+  --bg-card-solid: #ffffff;
+  --bg-card-hover: rgba(255, 255, 255, 0.98);
+  --bg-subtle: rgba(139, 128, 115, 0.08);
+  --bg-subtle-hover: rgba(139, 128, 115, 0.14);
+  --card-shadow: 0 4px 20px rgba(139, 128, 115, 0.1), 0 1px 3px rgba(139, 128, 115, 0.06);
+
+  /* Borders */
+  --border-color: rgba(139, 128, 115, 0.16);
+  --border-color-hover: rgba(139, 128, 115, 0.3);
+
+  /* Primary, Secondary, Accent */
+  --primary-color: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-glow: rgba(79, 70, 229, 0.15);
+  --secondary-color: #db2777;
+  --accent-color: #0891b2;
+  --accent-glow: rgba(8, 145, 178, 0.1);
+
+  /* Status Colors for Cream Theme */
+  --color-success: #059669;
+  --color-success-bg: rgba(5, 150, 105, 0.08);
+  --color-warning: #d97706;
+  --color-warning-bg: rgba(217, 119, 6, 0.08);
+  --color-error: #dc2626;
+  --color-error-bg: rgba(220, 38, 38, 0.08);
+  --color-info: #2563eb;
+  --color-info-bg: rgba(37, 99, 235, 0.08);
+
+  /* Typography for Cream Theme */
+  --text-primary: #2b2621;
+  --text-secondary: #4a4238;
+  --text-muted: #6e6459;
+  --text-dim: #948b7f;
+  --logo-text-gradient: linear-gradient(135deg, #2b2621 0%, #6e6459 100%);
+
+  /* Layout Components */
+  --sidebar-bg: rgba(243, 238, 227, 0.85);
+  --header-bg: rgba(243, 238, 227, 0.65);
+  --input-bg: rgba(255, 255, 255, 0.8);
+  --input-border: rgba(139, 128, 115, 0.22);
+  --column-bg: rgba(243, 238, 227, 0.7);
+  --card-sub-bg: rgba(139, 128, 115, 0.04);
+  --chat-bg: rgba(243, 238, 227, 0.75);
+  --chat-received-bg: rgba(255, 255, 255, 0.9);
+  --chat-input-bar-bg: rgba(243, 238, 227, 0.85);
+  --auth-card-bg: rgba(255, 255, 255, 0.9);
+  --modal-bg: #fdfcf9;
+  --bg-secondary: #fdfcf9;
+  --hi-vis: rgba(217, 119, 6, 0.12);
+  --hi-vis-text: #d97706;
+  --modal-overlay: rgba(43, 38, 33, 0.45);
+  --tooltip-bg: #2b2621;
+  --tooltip-text: #ffffff;
+  --orb-opacity: 0.2;
+  --orb-blend: multiply;
+  --grid-line: rgba(139, 128, 115, 0.1);
+  --scrollbar-thumb: rgba(139, 128, 115, 0.25);
+  --scrollbar-thumb-hover: rgba(139, 128, 115, 0.4);
+
+  /* Universal Component Tokens */
+  --panel: #ffffff;
+  --soft: #faf8f5;
+  --line: rgba(139, 128, 115, 0.2);
+  --ink: #2b2621;
+  --muted: #6e6459;
+  --danger: #dc2626;
+  --success: #059669;
+  --info: #2563eb;
+  --warning: #d97706;
+}
