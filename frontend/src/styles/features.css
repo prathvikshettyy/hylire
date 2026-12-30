@@ -5,7 +5,7 @@
 /* Dashboard Grids & Stats */
 .dashboard-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 20px;
 }
 
@@ -62,26 +62,59 @@
 
 @media (max-width: 768px) {
   .dashboard-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
   }
 
-  .stat-card {
-    gap: 12px;
-    padding: 14px;
+  .dashboard-grid .stat-card {
+    min-width: 0;
+  }
+
+  /* Row 1: 3 compact cards (Projects, Active Sites, Tasks Done) */
+  .dashboard-grid .stat-card:nth-child(-n + 3) {
+    grid-column: span 2;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+    padding: 12px 6px;
+  }
+
+  .dashboard-grid .stat-card:nth-child(-n + 3) .stat-info {
+    align-items: center;
+  }
+
+  /* Row 2: 2 wider cards (Budget Allocated, Budget Spent) */
+  .dashboard-grid .stat-card:nth-child(n + 4) {
+    grid-column: span 3;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 10px;
   }
 
   .stat-icon {
-    width: 40px;
-    height: 40px;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  .stat-icon svg {
+    width: 17px;
+    height: 17px;
   }
 
   .stat-value {
-    font-size: 1.2rem;
+    font-size: 1.05rem;
+    line-height: 1.2;
+    white-space: nowrap;
   }
 
   .stat-label {
-    font-size: 0.72rem;
+    font-size: 0.66rem;
+    line-height: 1.25;
+    white-space: normal;
   }
 
   .kanban-board {
@@ -95,9 +128,19 @@
   }
 }
 
-@media (max-width: 390px) {
-  .dashboard-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 380px) {
+  .dashboard-grid .stat-card:nth-child(n + 4) {
+    gap: 7px;
+    padding: 10px 8px;
+  }
+
+  .stat-icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .stat-value {
+    font-size: 0.96rem;
   }
 }
 

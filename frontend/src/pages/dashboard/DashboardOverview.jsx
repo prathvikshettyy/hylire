@@ -12,7 +12,7 @@ const DashboardOverview = ({ stats }) => {
   const isOverBudget = totalSpent > totalBudget && totalBudget > 0;
 
   return (
-    <div className="dashboard-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
+    <div className="dashboard-grid">
       <div className="card stat-card">
         <div className="stat-icon" style={{ color: 'var(--primary-color)', background: 'var(--primary-glow)' }}>
           <Building size={24} />
