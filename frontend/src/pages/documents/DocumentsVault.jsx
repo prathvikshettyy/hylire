@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { FolderOpen, CheckCircle2 } from 'lucide-react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { FolderOpen, CheckCircle2, X } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useDocuments } from '../../hooks/useDocuments';
 import ConfirmationDialog from '../../components/common/ConfirmationDialog';
@@ -25,10 +25,31 @@ const DocumentsVault = () => {
   const [previewDoc, setPreviewDoc] = useState(null);
   const [docToDelete, setDocToDelete] = useState(null);
 
+  useEffect(() => {
+    if (!msg) return undefined;
+    const timer = window.setTimeout(() => setMsg(''), 4000);
+    return () => window.clearTimeout(timer);
+  }, [msg]);
+
+  const counts = useMemo(() => {
+    const c = {
+      all: documents.length,
+      drawings: 0,
+      contracts: 0,
+      safety: 0
+    };
+    documents.forEach((d) => {
+      if (d.category === 'Blueprints' || d.category === 'Structural') c.drawings += 1;
+      else if (d.category === 'Contracts' || d.category === 'Invoices') c.contracts += 1;
+      else if (d.category === 'Safety' || d.category === 'Photos') c.safety += 1;
+    });
+    return c;
+  }, [documents]);
+
   const handleUpload = async (payload) => {
     setMsg('');
     await addDocument(payload);
-    setMsg('File uploaded and securely archived in the Document Vault!');
+    setMsg('File uploaded and archived in the Document Vault.');
   };
 
   const confirmDelete = async () => {
@@ -39,25 +60,27 @@ const DocumentsVault = () => {
   };
 
   return (
-    <div className="main-view" style={{ maxWidth: 1280 }}>
+    <div className="main-view ops-view">
       {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
-        <div>
-          <h1 className="header-title" style={{ fontSize: '2rem', display: 'flex', alignItems: 'center', gap: 10 }}>
-            <FolderOpen size={28} color="var(--primary-color)" /> Project Document Vault
+      <header className="ops-header">
+        <div className="ops-header-copy">
+          <span className="dash-eyebrow">Project Documentation</span>
+          <h1 className="dash-title" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <FolderOpen size={26} strokeWidth={1.85} style={{ color: 'var(--primary-color)' }} aria-hidden="true" />
+            <span>Document Vault</span>
           </h1>
-          <p style={{ color: 'var(--text-muted)' }}>
-            Real connected cloud file storage for architectural blueprints, structural drawings, contracts, and BOQs
+          <p className="dash-subtitle">
+            Centralized cloud archive for blueprints, structural drawings, vendor contracts, invoices, and site records.
           </p>
         </div>
 
-        {/* Project Selector */}
-        <div className="page-controls-row">
-          <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 600 }}>Active Project:</span>
+        <div className="ops-header-actions">
           <select
-            className="form-select responsive-select"
+            className="ops-select-compact"
             value={selectedProjectId}
             onChange={(e) => setSelectedProjectId(e.target.value)}
+            aria-label="Active project"
+            style={{ minWidth: 190, height: 39 }}
           >
             {projects.length === 0 ? (
               <option value="">No projects available</option>
@@ -70,30 +93,52 @@ const DocumentsVault = () => {
             )}
           </select>
         </div>
-      </div>
+      </header>
 
-      {/* Success Notification */}
+      {/* Overview Strip */}
+      <section className="ops-summary-grid" aria-label="Document vault summary">
+        <div className="ops-summary-card">
+          <span className="ops-summary-label">Total Documents</span>
+          <span className="ops-summary-value is-copper">{counts.all}</span>
+          <span className="ops-summary-sub">Archived for selected project</span>
+        </div>
+        <div className="ops-summary-card">
+          <span className="ops-summary-label">Drawings &amp; CAD</span>
+          <span className="ops-summary-value">{counts.drawings}</span>
+          <span className="ops-summary-sub">Blueprints &amp; structural plans</span>
+        </div>
+        <div className="ops-summary-card">
+          <span className="ops-summary-label">Contracts &amp; BOQ</span>
+          <span className="ops-summary-value">{counts.contracts}</span>
+          <span className="ops-summary-sub">Vendor agreements &amp; invoices</span>
+        </div>
+        <div className="ops-summary-card">
+          <span className="ops-summary-label">Safety &amp; Site Media</span>
+          <span className="ops-summary-value">{counts.safety}</span>
+          <span className="ops-summary-sub">Compliance &amp; photographs</span>
+        </div>
+      </section>
+
+      {/* Success Banner */}
       {msg && (
-        <div
-          style={{
-            background: 'rgba(16, 185, 129, 0.15)',
-            color: '#10b981',
-            padding: '12px 18px',
-            borderRadius: '10px',
-            fontSize: '0.88rem',
-            border: '1px solid rgba(16, 185, 129, 0.3)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10
-          }}
-        >
-          <CheckCircle2 size={18} />
-          <span>{msg}</span>
+        <div className="ops-banner is-success" role="status">
+          <span className="ops-banner-main">
+            <CheckCircle2 size={16} aria-hidden="true" />
+            <span>{msg}</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => setMsg('')}
+            className="ops-banner-close"
+            aria-label="Dismiss notification"
+          >
+            <X size={15} />
+          </button>
         </div>
       )}
 
-      {/* Main Grid: Upload Sidebar + Document Browser */}
-      <div className="split-grid-documents">
+      {/* Main Grid: Upload Panel + Document Browser */}
+      <div className="doc-grid">
         <DocumentUpload
           selectedProjectId={selectedProjectId}
           user={user}
@@ -113,7 +158,7 @@ const DocumentsVault = () => {
         />
       </div>
 
-      {/* In-App Document Preview Modal */}
+      {/* In-App Preview Modal */}
       <DocumentPreview document={previewDoc} onClose={() => setPreviewDoc(null)} />
 
       {/* Delete Confirmation Dialog */}

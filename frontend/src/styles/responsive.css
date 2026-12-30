@@ -106,14 +106,13 @@
   }
 
   .main-view {
-    padding: 16px 14px calc(88px + env(safe-area-inset-bottom));
+    padding: 16px 14px 20px;
     gap: 16px;
   }
 
-  /* Scale down oversized headings */
-  .header-title,
-  .main-view h1 {
-    font-size: 1.45rem !important;
+  /* Scale down oversized headings without breaking intentional module hierarchy */
+  .header-title {
+    font-size: 1.45rem;
     line-height: 1.25;
   }
 

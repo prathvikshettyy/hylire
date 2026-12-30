@@ -1,93 +1,129 @@
-import React from 'react';
-import { MapPin, UserCheck } from 'lucide-react';
+import React, { useState } from 'react';
+import { MapPin, UserCheck, CheckCircle2, PauseCircle, Activity } from 'lucide-react';
 
-const SiteCard = ({ site, projectName, engineerName, isAuthorized, onStatusChange }) => {
-  const badgeClass =
-    site.status === 'completed'
-      ? 'badge-success'
-      : site.status === 'paused'
-        ? 'badge-warning'
-        : 'badge-info';
+const SiteCard = ({
+  site,
+  projectName,
+  engineerName,
+  progressInfo,
+  isAuthorized,
+  onStatusChange
+}) => {
+  const [updatingStatus, setUpdatingStatus] = useState(null);
+
+  const normalizedStatus = String(site.status || 'active').toLowerCase();
+  const isCompleted = normalizedStatus === 'completed';
+  const isPaused = normalizedStatus === 'paused';
+
+  const statusClass = isCompleted ? 'is-success' : isPaused ? 'is-warning' : 'is-copper';
+  const StatusIcon = isCompleted ? CheckCircle2 : isPaused ? PauseCircle : Activity;
+
+  const totalTasks = progressInfo?.total || 0;
+  const completedTasks = progressInfo?.completed || 0;
+  const progressPct = progressInfo?.percent || 0;
+
+  const handleAction = async (nextStatus) => {
+    setUpdatingStatus(nextStatus);
+    try {
+      await onStatusChange(site.id, nextStatus);
+    } finally {
+      setUpdatingStatus(null);
+    }
+  };
 
   return (
-    <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 4 }}>
-          <span
-            style={{
-              fontSize: '0.75rem',
-              textTransform: 'uppercase',
-              letterSpacing: '0.05em',
-              color: 'var(--primary-color)',
-              fontWeight: 700
-            }}
-          >
-            {projectName}
-          </span>
-          <span className={`badge ${badgeClass}`}>{site.status}</span>
-        </div>
-        <h3 style={{ fontSize: '1.2rem', fontWeight: 700, fontFamily: 'var(--font-display)', marginBottom: 8 }}>
-          {site.name}
-        </h3>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: '0.825rem', color: 'var(--text-muted)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <MapPin size={14} style={{ color: 'var(--accent-color)' }} />
-            <span>{site.address}</span>
+    <article className="ops-card">
+      <div className="ops-card-body">
+        <div className="ops-card-head">
+          <div className="ops-card-titles">
+            <span className="ops-card-eyebrow" title={projectName}>
+              {projectName}
+            </span>
+            <h3 className="ops-card-title">{site.name}</h3>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <UserCheck size={14} style={{ color: 'var(--secondary-color)' }} />
+          <span className={`dash-pill ${statusClass}`}>
+            <StatusIcon size={12} strokeWidth={2} aria-hidden="true" />
+            <span>{site.status || 'active'}</span>
+          </span>
+        </div>
+
+        {/* Location & Supervisor */}
+        <div className="ops-meta-list">
+          <div className="ops-meta-row">
+            <MapPin size={14} strokeWidth={1.85} aria-hidden="true" />
+            <span className="ops-meta-text" title={site.address || 'Address not specified'}>
+              {site.address || 'Address not specified'}
+            </span>
+          </div>
+          <div className="ops-meta-row">
+            <UserCheck size={14} strokeWidth={1.85} aria-hidden="true" />
             <span>
               Supervisor: <strong>{engineerName}</strong>
             </span>
           </div>
         </div>
+
+        {/* Task Progress Inset */}
+        <div className="ops-inset">
+          <div className="ops-inset-head">
+            <span>Task Progress</span>
+            <span style={{ color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums' }}>
+              {totalTasks > 0 ? `${progressPct}%` : '—'}
+            </span>
+          </div>
+          <div className="dash-progress-track" aria-hidden="true">
+            <div
+              className={`dash-progress-fill ${progressPct >= 100 && totalTasks > 0 ? 'is-success' : ''}`}
+              style={{ width: `${Math.min(100, Math.max(0, progressPct))}%` }}
+            />
+          </div>
+          <div className="ops-summary-sub">
+            {totalTasks > 0
+              ? `${completedTasks} of ${totalTasks} tasks completed`
+              : 'No tasks assigned to this site yet'}
+          </div>
+        </div>
       </div>
 
-      {/* Status toggles for Builders/Admins */}
+      {/* Authorized Status Controls */}
       {isAuthorized && (
-        <div
-          style={{
-            display: 'flex',
-            gap: 8,
-            borderTop: '1px solid var(--border-color)',
-            paddingTop: 14,
-            justifyContent: 'flex-end'
-          }}
-        >
-          {site.status !== 'active' && (
-            <button
-              type="button"
-              onClick={() => onStatusChange(site.id, 'active')}
-              className="btn btn-secondary"
-              style={{ padding: '6px 12px', fontSize: '0.775rem' }}
-            >
-              Activate
-            </button>
-          )}
-          {site.status !== 'paused' && site.status !== 'completed' && (
-            <button
-              type="button"
-              onClick={() => onStatusChange(site.id, 'paused')}
-              className="btn btn-secondary"
-              style={{ padding: '6px 12px', fontSize: '0.775rem' }}
-            >
-              Pause
-            </button>
-          )}
-          {site.status !== 'completed' && (
-            <button
-              type="button"
-              onClick={() => onStatusChange(site.id, 'completed')}
-              className="btn btn-primary"
-              style={{ padding: '6px 12px', fontSize: '0.775rem' }}
-            >
-              Complete
-            </button>
-          )}
-        </div>
+        <footer className="ops-card-footer" style={{ justifyContent: 'flex-end' }}>
+          <div className="ops-card-actions">
+            {normalizedStatus !== 'active' && (
+              <button
+                type="button"
+                disabled={Boolean(updatingStatus)}
+                onClick={() => handleAction('active')}
+                className="dash-btn-outline"
+              >
+                {updatingStatus === 'active' ? 'Updating…' : 'Activate'}
+              </button>
+            )}
+            {normalizedStatus !== 'paused' && normalizedStatus !== 'completed' && (
+              <button
+                type="button"
+                disabled={Boolean(updatingStatus)}
+                onClick={() => handleAction('paused')}
+                className="dash-btn-outline"
+              >
+                {updatingStatus === 'paused' ? 'Updating…' : 'Pause'}
+              </button>
+            )}
+            {normalizedStatus !== 'completed' && (
+              <button
+                type="button"
+                disabled={Boolean(updatingStatus)}
+                onClick={() => handleAction('completed')}
+                className="dash-btn-copper"
+                style={{ padding: '6px 12px', fontSize: 'var(--text-xs)' }}
+              >
+                {updatingStatus === 'completed' ? 'Updating…' : 'Complete'}
+              </button>
+            )}
+          </div>
+        </footer>
       )}
-    </div>
+    </article>
   );
 };
 

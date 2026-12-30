@@ -9,20 +9,19 @@ const UserProfile = () => {
   if (!user) return null;
 
   return (
-    <div className="main-view" style={{ maxWidth: 840, margin: '0 auto', width: '100%' }}>
-      <div>
-        <h1 className="header-title" style={{ fontSize: '2rem' }}>
-          User Profile
-        </h1>
-        <p style={{ color: 'var(--text-muted)' }}>
-          Configure account preferences, theme modes, and verify security clearances
-        </p>
-      </div>
+    <div className="main-view ops-view" style={{ maxWidth: 920 }}>
+      <header className="ops-header">
+        <div className="ops-header-copy">
+          <span className="dash-eyebrow">Account &amp; Access</span>
+          <h1 className="dash-title">User Profile</h1>
+          <p className="dash-subtitle">
+            Review your account identity, choose your interface theme, and inspect assigned role clearances.
+          </p>
+        </div>
+      </header>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 24 }}>
-        <AccountSettings user={user} />
-        <SecuritySettings role={user.role} />
-      </div>
+      <AccountSettings user={user} />
+      <SecuritySettings role={user.role} />
     </div>
   );
 };

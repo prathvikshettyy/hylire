@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Upload, HardDrive } from 'lucide-react';
+import { Upload, HardDrive, AlertCircle } from 'lucide-react';
 import { formatBytes } from '../../utils/formatters';
 
 const DocumentUpload = ({ selectedProjectId, user, documentsCount, onUpload }) => {
@@ -7,24 +7,36 @@ const DocumentUpload = ({ selectedProjectId, user, documentsCount, onUpload }) =
   const [customDocName, setCustomDocName] = useState('');
   const [docCategory, setDocCategory] = useState('Blueprints');
   const [uploading, setUploading] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
   const fileInputRef = useRef(null);
 
+  const applyFile = (file) => {
+    if (!file) return;
+    setSelectedFile(file);
+    setCustomDocName(file.name);
+    setErrorMsg('');
+  };
+
   const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      setSelectedFile(file);
-      setCustomDocName(file.name);
-    }
+    applyFile(e.target.files?.[0]);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setIsDragging(false);
+    applyFile(e.dataTransfer?.files?.[0]);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setErrorMsg('');
     if (!selectedProjectId) {
-      alert('Please select or create a project first.');
+      setErrorMsg('Please select or create a project before uploading.');
       return;
     }
-    if (!selectedFile && !customDocName) {
-      alert('Please choose a file to upload.');
+    if (!selectedFile && !customDocName.trim()) {
+      setErrorMsg('Please choose a file to upload.');
       return;
     }
 
@@ -54,30 +66,49 @@ const DocumentUpload = ({ selectedProjectId, user, documentsCount, onUpload }) =
       setSelectedFile(null);
       setCustomDocName('');
       if (fileInputRef.current) fileInputRef.current.value = '';
+    } catch (err) {
+      setErrorMsg(err?.message || 'Upload failed. Please try again.');
     } finally {
       setUploading(false);
     }
   };
 
   return (
-    <div className="card">
-      <h3 className="card-title" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '1.1rem' }}>
-        <Upload size={18} color="var(--primary-color)" /> Upload File to Vault
-      </h3>
+    <aside className="doc-panel" aria-label="Upload file to vault">
+      <div className="est-panel-head">
+        <h2 className="est-panel-title">
+          <Upload size={17} strokeWidth={1.85} aria-hidden="true" />
+          <span>Upload Document</span>
+        </h2>
+      </div>
 
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      {errorMsg && (
+        <div className="ops-banner is-error" role="alert">
+          <span className="ops-banner-main">
+            <AlertCircle size={15} aria-hidden="true" />
+            <span>{errorMsg}</span>
+          </span>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }} noValidate>
         <div
+          role="button"
+          tabIndex={0}
+          className={`doc-dropzone ${selectedFile || isDragging ? 'is-active' : ''}`}
           onClick={() => fileInputRef.current?.click()}
-          style={{
-            border: '2px dashed var(--border-color)',
-            borderRadius: 12,
-            padding: '24px 16px',
-            textAlign: 'center',
-            cursor: 'pointer',
-            background: selectedFile ? 'rgba(234, 88, 12, 0.05)' : 'rgba(255,255,255,0.01)',
-            borderColor: selectedFile ? 'var(--primary-color)' : 'var(--border-color)',
-            transition: 'all 0.2s'
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              fileInputRef.current?.click();
+            }
           }}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDragging(true);
+          }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={handleDrop}
         >
           <input
             type="file"
@@ -87,50 +118,69 @@ const DocumentUpload = ({ selectedProjectId, user, documentsCount, onUpload }) =
             accept=".pdf,.png,.jpg,.jpeg,.dwg,.dxf,.txt,.csv,.xlsx,.docx"
           />
 
-          <Upload
-            size={32}
-            style={{ margin: '0 auto 8px', color: selectedFile ? 'var(--primary-color)' : 'var(--text-dim)' }}
-          />
+          <span className="doc-dropzone-icon" aria-hidden="true">
+            <Upload size={18} strokeWidth={1.85} />
+          </span>
 
           {selectedFile ? (
-            <div>
-              <div style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: '0.9rem', wordBreak: 'break-all' }}>
+            <>
+              <div
+                style={{
+                  fontWeight: 'var(--weight-semibold)',
+                  color: 'var(--text-primary)',
+                  fontSize: 'var(--text-sm)',
+                  wordBreak: 'break-word'
+                }}
+              >
                 {selectedFile.name}
               </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
-                {formatBytes(selectedFile.size)} • {selectedFile.type || 'Document'}
+              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                {formatBytes(selectedFile.size)} · {selectedFile.type || 'Document'}
               </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--primary-color)', marginTop: 6 }}>
-                Click to choose a different file
-              </div>
-            </div>
+              <span style={{ fontSize: '0.72rem', color: 'var(--primary-color)', fontWeight: 600 }}>
+                Click or drop to replace
+              </span>
+            </>
           ) : (
-            <div>
-              <div style={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--text-primary)' }}>
-                Click to browse or drag file here
+            <>
+              <div style={{ fontWeight: 'var(--weight-semibold)', fontSize: 'var(--text-sm)', color: 'var(--text-primary)' }}>
+                Click to browse or drop file
               </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
-                PDF, PNG, JPG, CAD/DWG, Excel, Word (Up to 50 MB)
+              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                PDF, PNG, JPG, CAD/DWG, Excel, Word (up to 50 MB)
               </div>
-            </div>
+            </>
           )}
         </div>
 
-        <div className="form-group">
-          <label className="form-label">Document Display Name</label>
+        <div className="ops-field">
+          <label htmlFor="doc-display-name" className="ops-label">
+            Display Name<span className="ops-req">*</span>
+          </label>
           <input
+            id="doc-display-name"
             type="text"
             className="form-input"
-            placeholder="e.g. Ground_Floor_Structural_Plan_Rev3.pdf"
+            placeholder="e.g. Ground_Floor_Plan_Rev3.pdf"
             value={customDocName}
-            onChange={(e) => setCustomDocName(e.target.value)}
+            onChange={(e) => {
+              setCustomDocName(e.target.value);
+              if (errorMsg) setErrorMsg('');
+            }}
             required
           />
         </div>
 
-        <div className="form-group">
-          <label className="form-label">Document Classification Category</label>
-          <select className="form-select" value={docCategory} onChange={(e) => setDocCategory(e.target.value)}>
+        <div className="ops-field">
+          <label htmlFor="doc-category" className="ops-label">
+            Category
+          </label>
+          <select
+            id="doc-category"
+            className="form-select"
+            value={docCategory}
+            onChange={(e) => setDocCategory(e.target.value)}
+          >
             <option value="Blueprints">Architectural Blueprints &amp; CAD</option>
             <option value="Structural">Structural &amp; RCC Drawings</option>
             <option value="Contracts">Vendor &amp; Contractor Agreements</option>
@@ -142,46 +192,30 @@ const DocumentUpload = ({ selectedProjectId, user, documentsCount, onUpload }) =
 
         <button
           type="submit"
-          className="btn btn-primary"
-          style={{
-            width: '100%',
-            padding: '12px',
-            marginTop: 4,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 8
-          }}
           disabled={uploading}
+          className="dash-btn-copper"
+          style={{ width: '100%', minHeight: 42 }}
         >
-          <Upload size={16} />
-          <span>{uploading ? 'Archiving & Storing File...' : 'Upload & Archive Document'}</span>
+          <Upload size={15} aria-hidden="true" />
+          <span>{uploading ? 'Archiving File…' : 'Upload & Archive'}</span>
         </button>
       </form>
 
-      {/* Quick Storage Stats Widget */}
-      <div
-        style={{
-          marginTop: 24,
-          padding: 14,
-          background: 'rgba(255,255,255,0.02)',
-          border: '1px solid var(--border-color)',
-          borderRadius: 10
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
-          <HardDrive size={16} color="var(--primary-color)" /> Vault Capacity &amp; Stats
+      <div className="doc-storage-card">
+        <div className="doc-storage-head">
+          <HardDrive size={15} style={{ color: 'var(--primary-color)' }} aria-hidden="true" />
+          <span>Vault Status</span>
         </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 8 }}>
-          <span>Total Documents:</span>
-          <strong style={{ color: 'var(--text-primary)' }}>{documentsCount} files</strong>
+        <div className="doc-storage-row">
+          <span>Project Documents</span>
+          <strong>{documentsCount} files</strong>
         </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 4 }}>
-          <span>Storage Node:</span>
-          <span style={{ color: '#10b981', fontWeight: 600 }}>Active (Persistent Disk)</span>
+        <div className="doc-storage-row">
+          <span>Storage</span>
+          <span style={{ color: 'var(--color-success)', fontWeight: 600 }}>Active</span>
         </div>
       </div>
-    </div>
+    </aside>
   );
 };
 

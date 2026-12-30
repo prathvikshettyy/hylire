@@ -1,14 +1,27 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { MessageSquare, Send } from 'lucide-react';
+import { Hash, MessageSquare, Send } from 'lucide-react';
+import { getInitials } from '../../utils/formatters';
+
+const formatDayLabel = (iso) => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const today = new Date();
+  if (d.toDateString() === today.toDateString()) return 'Today';
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  if (d.toDateString() === yesterday.toDateString()) return 'Yesterday';
+  return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+};
 
 const Chat = ({ projectName, user, messages = [], onSendMessage }) => {
   const [typedMessage, setTypedMessage] = useState('');
   const [isSending, setIsSending] = useState(false);
-  const chatHistoryRef = useRef(null);
+  const feedRef = useRef(null);
 
   useEffect(() => {
-    if (chatHistoryRef.current) {
-      chatHistoryRef.current.scrollTop = chatHistoryRef.current.scrollHeight;
+    if (feedRef.current) {
+      feedRef.current.scrollTop = feedRef.current.scrollHeight;
     }
   }, [messages]);
 
@@ -29,95 +42,101 @@ const Chat = ({ projectName, user, messages = [], onSendMessage }) => {
     }
   };
 
-  return (
-    <div className="chat-container">
-      {/* Header */}
-      <div
-        style={{
-          padding: '16px 20px',
-          background: 'var(--chat-input-bar-bg)',
-          borderBottom: '1px solid var(--border-color)',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 10
-        }}
-      >
-        <div
-          style={{
-            width: 10,
-            height: 10,
-            borderRadius: '50%',
-            background: 'var(--color-success)',
-            boxShadow: '0 0 10px var(--color-success)'
-          }}
-        />
-        <span style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--text-primary)' }}>
-          {projectName} Chatroom
-        </span>
-      </div>
+  let lastDay = '';
 
-      {/* History */}
-      <div className="chat-history" ref={chatHistoryRef}>
+  return (
+    <section className="col-chat-shell" aria-label={`${projectName} messages`}>
+      {/* Channel Header */}
+      <header className="col-chat-header">
+        <div className="col-chat-title-wrap">
+          <span className="col-channel-icon" aria-hidden="true">
+            <Hash size={15} strokeWidth={2.2} />
+          </span>
+          <div style={{ minWidth: 0 }}>
+            <h2 className="col-chat-title">{projectName}</h2>
+            <div className="col-chat-sub">
+              {messages.length} {messages.length === 1 ? 'message' : 'messages'} in channel
+            </div>
+          </div>
+        </div>
+
+        <span className="dash-pill is-success" title="Channel connected">
+          <span className="header-status-dot" aria-hidden="true" />
+          <span>Active</span>
+        </span>
+      </header>
+
+      {/* Message Feed */}
+      <div className="col-feed" ref={feedRef}>
         {messages.length === 0 ? (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              height: '100%',
-              color: 'var(--text-dim)',
-              textAlign: 'center'
-            }}
-          >
-            <MessageSquare size={36} style={{ opacity: 0.3, marginBottom: 8 }} />
-            <p>No messages in this project room yet. Start the conversation!</p>
+          <div className="dash-empty" style={{ margin: 'auto 0', borderStyle: 'dashed' }}>
+            <MessageSquare size={30} strokeWidth={1.5} aria-hidden="true" />
+            <p className="dash-empty-title">No messages in {projectName} yet</p>
+            <p className="dash-empty-desc">
+              Share a site update, inspection note, or schedule announcement below.
+            </p>
           </div>
         ) : (
           messages.map((msg) => {
             const isMe = Boolean(user && msg.senderId === user.id);
+            const dayLabel = formatDayLabel(msg.createdAt);
+            const showDay = dayLabel && dayLabel !== lastDay;
+            if (showDay) lastDay = dayLabel;
+
+            const timeStr = msg.createdAt
+              ? new Date(msg.createdAt).toLocaleTimeString([], {
+                  hour: '2-digit',
+                  minute: '2-digit'
+                })
+              : '';
+
             return (
-              <div key={msg.id} className={`chat-bubble ${isMe ? 'sent' : 'received'}`}>
-                {!isMe && (
-                  <div className="chat-sender">
-                    {msg.senderName} {msg.role ? `(${msg.role})` : ''}
-                  </div>
-                )}
-                <div>{msg.messageText}</div>
-                <div className="chat-meta">
-                  <span />
-                  <span>
-                    {msg.createdAt
-                      ? new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-                      : ''}
+              <React.Fragment key={msg.id}>
+                {showDay && <div className="col-date-sep">{dayLabel}</div>}
+                <article className={`col-msg ${isMe ? 'is-own' : ''}`}>
+                  <span className={`col-avatar ${isMe ? 'is-own' : ''}`} aria-hidden="true">
+                    {getInitials(msg.senderName || 'U')}
                   </span>
-                </div>
-              </div>
+
+                  <div className="col-msg-content">
+                    <div className="col-msg-head">
+                      <div className="col-msg-author">
+                        <strong>{isMe ? `${msg.senderName || 'You'} (You)` : msg.senderName}</strong>
+                        {msg.role && <span className="col-msg-role">{msg.role}</span>}
+                      </div>
+                      {timeStr && <time className="col-msg-time">{timeStr}</time>}
+                    </div>
+                    <p className="col-msg-text">{msg.messageText}</p>
+                  </div>
+                </article>
+              </React.Fragment>
             );
           })
         )}
       </div>
 
-      {/* Typing Bar */}
-      <form onSubmit={handleSend} className="chat-input-bar">
+      {/* Composer */}
+      <form onSubmit={handleSend} className="col-composer">
         <input
           type="text"
           className="form-input"
-          placeholder="Type your project update here..."
+          placeholder={`Message ${projectName}...`}
+          aria-label={`Message ${projectName}`}
           value={typedMessage}
           onChange={(e) => setTypedMessage(e.target.value)}
-          style={{ background: 'var(--input-bg, rgba(255,255,255,0.02))' }}
         />
         <button
           type="submit"
-          className="btn btn-primary"
-          style={{ padding: '0 18px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+          className="dash-btn-copper"
+          style={{ minHeight: 42, padding: '0 16px', flexShrink: 0 }}
           disabled={!typedMessage.trim() || isSending}
+          aria-label="Send message"
         >
-          <Send size={16} />
+          <Send size={15} aria-hidden="true" />
+          <span>{isSending ? 'Sending…' : 'Send'}</span>
         </button>
       </form>
-    </div>
+    </section>
   );
 };
 

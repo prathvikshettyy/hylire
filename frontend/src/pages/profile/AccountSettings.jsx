@@ -1,157 +1,130 @@
 import React from 'react';
-import { Palette, Moon, Sun, Shield } from 'lucide-react';
+import { Palette, Moon, Sun, Coffee, Shield } from 'lucide-react';
 import { useTheme } from '../../hooks/useTheme';
+import { getInitials } from '../../utils/formatters';
+
+const THEME_OPTIONS = [
+  {
+    id: 'dark',
+    label: 'Dark',
+    subtitle: 'Carbon Obsidian',
+    desc: 'Near-neutral obsidian glass with hairline luminance borders and restrained cobalt accents.',
+    icon: Moon,
+    swatches: ['#09090b', '#111114', '#2563eb']
+  },
+  {
+    id: 'light',
+    label: 'Light',
+    subtitle: 'Architectural White',
+    desc: 'Crisp cool-white daytime workspace accented with executive cobalt blue.',
+    icon: Sun,
+    swatches: ['#f4f6f9', '#ffffff', '#1d4ed8']
+  },
+  {
+    id: 'cream',
+    label: 'Cream',
+    subtitle: 'Limestone & Navy',
+    desc: 'Warm architectural limestone tones grounded with deep slate navy.',
+    icon: Coffee,
+    swatches: ['#f5f3ee', '#ffffff', '#1e3a5f']
+  }
+];
 
 const AccountSettings = ({ user }) => {
-  const { setTheme, isDark } = useTheme();
+  const { theme, setTheme } = useTheme();
 
   return (
     <>
-      {/* User Card Info */}
-      <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 24, padding: 32 }}>
-        <div
-          style={{
-            width: 72,
-            height: 72,
-            borderRadius: '50%',
-            background: 'linear-gradient(135deg, var(--primary-color), var(--secondary-color))',
-            color: '#fff',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: '1.8rem',
-            fontWeight: 800,
-            boxShadow: '0 4px 16px var(--primary-glow)',
-            flexShrink: 0
-          }}
-        >
-          {user.fullName ? user.fullName[0].toUpperCase() : 'U'}
+      {/* Identity Summary Card */}
+      <section className="usr-panel" aria-label="Account identity">
+        <div className="prof-identity">
+          <span className="usr-avatar usr-avatar-lg" aria-hidden="true">
+            {getInitials(user.fullName || user.email)}
+          </span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+            <h2
+              style={{
+                fontFamily: 'var(--font-display)',
+                fontSize: 'var(--text-2xl)',
+                fontWeight: 'var(--weight-bold)',
+                color: 'var(--text-primary)',
+                margin: 0
+              }}
+            >
+              {user.fullName}
+            </h2>
+            <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-sm)', margin: '0 0 6px 0' }}>
+              {user.email}
+            </p>
+            <span className="dash-pill is-copper" style={{ alignSelf: 'flex-start' }}>
+              <Shield size={12} strokeWidth={2} aria-hidden="true" />
+              <span>{user.role}</span>
+            </span>
+          </div>
         </div>
-        <div>
-          <h2
-            style={{
-              fontSize: '1.45rem',
-              fontWeight: 700,
-              fontFamily: 'var(--font-display)',
-              color: 'var(--text-primary)'
-            }}
-          >
-            {user.fullName}
-          </h2>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: 8 }}>{user.email}</p>
-          <span className="badge badge-info" style={{ display: 'inline-flex', gap: 6, padding: '6px 12px' }}>
-            <Shield size={12} />
-            <span>Role: {user.role}</span>
+      </section>
+
+      {/* Theme Appearance Preferences */}
+      <section className="usr-panel" aria-label="Interface appearance">
+        <div className="est-panel-head">
+          <h3 className="est-panel-title">
+            <Palette size={17} strokeWidth={1.85} aria-hidden="true" />
+            <span>Interface Appearance</span>
+          </h3>
+          <span className="dash-pill is-info" style={{ textTransform: 'capitalize' }}>
+            {theme} active
           </span>
         </div>
-      </div>
 
-      {/* Theme & Appearance Settings */}
-      <div className="card">
-        <h3 className="card-title" style={{ color: 'var(--primary-color)' }}>
-          <Palette size={18} /> Appearance & Theme Mode
-        </h3>
-        <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', marginBottom: 20 }}>
-          Choose your preferred interface theme. Your choice is automatically saved and synchronized across all sessions.
+        <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', margin: 0 }}>
+          Choose your preferred interface theme. Your selection is saved automatically for future visits.
         </p>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
-          {/* Dark Mode Card */}
-          <div
-            onClick={() => setTheme('dark')}
-            style={{
-              padding: '20px',
-              borderRadius: '14px',
-              border: isDark ? '2px solid var(--primary-color)' : '1px solid var(--border-color)',
-              background: isDark ? 'var(--primary-glow)' : 'var(--bg-subtle)',
-              cursor: 'pointer',
-              transition: 'var(--transition-smooth)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 12
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div
-                  style={{
-                    width: 36,
-                    height: 36,
-                    borderRadius: 8,
-                    background: '#0b0e17',
-                    color: '#818cf8',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}
-                >
-                  <Moon size={18} />
+        <div className="prof-theme-grid" role="radiogroup" aria-label="Select interface theme">
+          {THEME_OPTIONS.map((opt) => {
+            const Icon = opt.icon;
+            const active = theme === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => setTheme(opt.id)}
+                className={`prof-theme-card ${active ? 'is-active' : ''}`}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                    <Icon
+                      size={16}
+                      strokeWidth={1.85}
+                      style={{ color: active ? 'var(--primary-color)' : 'var(--text-secondary)' }}
+                      aria-hidden="true"
+                    />
+                    <span style={{ fontWeight: 'var(--weight-semibold)', color: 'var(--text-primary)', fontSize: 'var(--text-sm)' }}>
+                      {opt.label}
+                    </span>
+                  </div>
+                  {active && <span className="dash-pill is-copper">Active</span>}
                 </div>
-                <div>
-                  <h4 style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)' }}>Dark Theme</h4>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>Deep Charcoal & Indigo</span>
-                </div>
-              </div>
-              {isDark && (
-                <span className="badge badge-success" style={{ fontSize: '0.65rem' }}>
-                  Active
-                </span>
-              )}
-            </div>
-            <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', lineHeight: 1.4 }}>
-              Sleek dark interface designed for low-light environments and long engineering work sessions.
-            </p>
-          </div>
 
-          {/* Light Mode Card */}
-          <div
-            onClick={() => setTheme('light')}
-            style={{
-              padding: '20px',
-              borderRadius: '14px',
-              border: !isDark ? '2px solid var(--primary-color)' : '1px solid var(--border-color)',
-              background: !isDark ? 'var(--primary-glow)' : 'var(--bg-subtle)',
-              cursor: 'pointer',
-              transition: 'var(--transition-smooth)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 12
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div
-                  style={{
-                    width: 36,
-                    height: 36,
-                    borderRadius: 8,
-                    background: '#ffffff',
-                    color: '#f59e0b',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
-                  }}
-                >
-                  <Sun size={18} />
+                <div className="prof-theme-swatch" aria-hidden="true">
+                  {opt.swatches.map((hex) => (
+                    <span key={hex} style={{ background: hex }} />
+                  ))}
+                  <span style={{ width: 'auto', border: 'none', background: 'none', fontSize: '0.68rem', color: 'var(--text-muted)', marginLeft: 4 }}>
+                    {opt.subtitle}
+                  </span>
                 </div>
-                <div>
-                  <h4 style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)' }}>Light Theme</h4>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>Crisp Clean & Vibrant</span>
-                </div>
-              </div>
-              {!isDark && (
-                <span className="badge badge-success" style={{ fontSize: '0.65rem' }}>
-                  Active
-                </span>
-              )}
-            </div>
-            <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', lineHeight: 1.4 }}>
-              High-contrast, crystal-clear daytime layout tailored for bright site inspections and readability.
-            </p>
-          </div>
+
+                <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', lineHeight: 1.45, margin: 0 }}>
+                  {opt.desc}
+                </p>
+              </button>
+            );
+          })}
         </div>
-      </div>
+      </section>
     </>
   );
 };

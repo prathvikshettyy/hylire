@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Sparkles } from 'lucide-react';
+import { Eye, EyeOff, AlertCircle, ArrowUpRight, RefreshCw } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { DEMO_LOGINS } from '../../utils/constants';
 import ThemeToggle from '../../components/common/ThemeToggle';
@@ -8,10 +8,30 @@ import ThemeToggle from '../../components/common/ThemeToggle';
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { user, login } = useAuth();
   const navigate = useNavigate();
+  const spotlightRef = useRef(null);
+  const rafRef = useRef(null);
+
+  const handlePointerMove = useCallback((e) => {
+    const el = spotlightRef.current;
+    if (!el || rafRef.current) return;
+    const { clientX, clientY } = e;
+    rafRef.current = window.requestAnimationFrame(() => {
+      el.style.setProperty('--ambient-x', `${clientX}px`);
+      el.style.setProperty('--ambient-y', `${clientY}px`);
+      rafRef.current = null;
+    });
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (user) {
@@ -24,7 +44,7 @@ const Login = () => {
     setError('');
 
     if (!email || !password) {
-      setError('Please fill in all fields.');
+      setError('Please enter both your email address and password.');
       return;
     }
 
@@ -37,176 +57,167 @@ const Login = () => {
         result.user?.role || JSON.parse(localStorage.getItem('hylire_user') || '{}')?.role;
       navigate(activeRole === 'worker' ? '/tasks' : '/');
     } else {
-      setError(result.error || 'Login failed. Please check credentials.');
+      setError(result.error || 'Sign in failed. Please check your credentials.');
     }
   };
 
   const handleQuickLogin = (demoEmail) => {
     setEmail(demoEmail);
     setPassword('password123');
+    setError('');
   };
 
   return (
-    <div className="auth-wrapper" style={{ position: 'relative' }}>
-      {/* Dynamic Ambient Background orbs */}
-      <div className="bg-glow-container">
-        <div className="bg-orb orb-1" />
-        <div className="bg-orb orb-2" />
+    <div className="auth-page" onPointerMove={handlePointerMove}>
+      <div className="ambient-canvas" aria-hidden="true">
+        <span className="ambient-orb ambient-orb-1" />
+        <span className="ambient-orb ambient-orb-2" />
+        <span className="ambient-orb ambient-orb-3" />
+        <span ref={spotlightRef} className="ambient-spotlight" />
       </div>
 
-      {/* Floating Showcase Link */}
-      <Link
-        to="/showcase"
-        className="auth-theme-floating"
-        style={{
-          position: 'absolute',
-          top: '24px',
-          left: '24px',
-          right: 'auto',
-          zIndex: 10,
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 6,
-          textDecoration: 'none',
-          color: 'var(--text-primary)',
-          fontSize: '0.8rem',
-          fontWeight: 600,
-          padding: '8px 14px'
-        }}
-      >
-        <Sparkles size={14} style={{ color: 'var(--primary-color)' }} />
-        <span>Showcase</span>
-      </Link>
-
-      {/* Floating Theme Selector */}
-      <div
-        className="auth-theme-floating"
-        style={{
-          position: 'absolute',
-          top: '24px',
-          right: '24px',
-          zIndex: 10,
-          display: 'flex',
-          alignItems: 'center',
-          gap: 8
-        }}
-      >
-        <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>Theme</span>
-        <ThemeToggle variant="icon" />
-      </div>
-
-      <div className="auth-card">
-        <div className="auth-header">
-          <div className="logo-icon" style={{ margin: '0 auto', width: 48, height: 48 }}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" style={{ width: 24, height: 24 }}>
+      <header className="auth-topbar">
+        <Link to="/showcase" className="auth-brand-link" aria-label="Hylire showcase">
+          <div className="logo-icon logo-icon-sm">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+              style={{ width: 15, height: 15 }}
+              aria-hidden="true"
+            >
               <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
             </svg>
           </div>
-          <h1 className="auth-title">Hylire Portal</h1>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginTop: 6 }}>
-            Sign in to manage projects, sites, and estimations
-          </p>
+          <span className="logo-text" style={{ fontSize: '1.08rem' }}>Hylire</span>
+        </Link>
+
+        <div className="auth-topbar-right">
+          <Link to="/showcase" className="dash-btn-outline">
+            <span>Showcase</span>
+            <ArrowUpRight size={13} aria-hidden="true" />
+          </Link>
+          <ThemeToggle variant="icon" />
         </div>
+      </header>
 
-        {error && (
-          <div
-            style={{
-              background: 'var(--color-error-bg)',
-              color: 'var(--color-error)',
-              padding: '12px 16px',
-              borderRadius: '10px',
-              fontSize: '0.85rem',
-              marginBottom: '20px',
-              border: '1px solid rgba(239, 68, 68, 0.2)'
-            }}
-          >
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label className="form-label">Email Address</label>
-            <input
-              type="email"
-              className="form-input"
-              placeholder="e.g. admin@hylire.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
+      <main className="auth-main">
+        <section className="auth-panel" aria-label="Sign in to Hylire">
+          <div className="auth-panel-head">
+            <span className="dash-eyebrow">Member Access</span>
+            <h1 className="auth-panel-title">Sign in to Hylire</h1>
+            <p className="auth-panel-sub">
+              Access your construction projects, site operations, estimations, and team channels.
+            </p>
           </div>
 
-          <div className="form-group" style={{ marginBottom: 24 }}>
-            <label className="form-label">Password</label>
-            <input
-              type="password"
-              className="form-input"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
+          {error && (
+            <div className="ops-banner is-error" role="alert">
+              <span className="ops-banner-main">
+                <AlertCircle size={16} aria-hidden="true" />
+                <span>{error}</span>
+              </span>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="auth-form" noValidate>
+            <div className="ops-field">
+              <label htmlFor="login-email" className="ops-label">
+                Email Address
+              </label>
+              <input
+                id="login-email"
+                type="email"
+                className="form-input"
+                placeholder="name@company.com"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (error) setError('');
+                }}
+                required
+              />
+            </div>
+
+            <div className="ops-field">
+              <label htmlFor="login-password" className="ops-label">
+                Password
+              </label>
+              <div className="auth-pw-wrap">
+                <input
+                  id="login-password"
+                  type={showPassword ? 'text' : 'password'}
+                  className="form-input"
+                  placeholder="Enter your password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (error) setError('');
+                  }}
+                  required
+                />
+                <button
+                  type="button"
+                  className="auth-pw-toggle"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
+                >
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              aria-busy={loading}
+              className="dash-btn-copper"
+              style={{ width: '100%', minHeight: 44, marginTop: 4 }}
+            >
+              {loading ? (
+                <>
+                  <RefreshCw size={15} className="spin-anim" aria-hidden="true" />
+                  <span>Signing In…</span>
+                </>
+              ) : (
+                <span>Sign In</span>
+              )}
+            </button>
+          </form>
+
+          <div className="auth-notice">
+            New accounts can only be provisioned by an authorized <strong>Builder</strong> or{' '}
+            <strong>Admin</strong>. Contact your project administrator for credentials.
           </div>
 
-          <button
-            type="submit"
-            className="btn btn-primary"
-            style={{ width: '100%', padding: '12px' }}
-            disabled={loading}
-          >
-            {loading ? 'Signing In...' : 'Sign In'}
-          </button>
-        </form>
-
-        <div
-          style={{
-            marginTop: '24px',
-            textAlign: 'center',
-            fontSize: '0.82rem',
-            color: 'var(--text-muted)',
-            lineHeight: 1.5,
-            padding: '10px 14px',
-            background: 'var(--bg-subtle)',
-            borderRadius: '8px',
-            border: '1px solid var(--border-color)'
-          }}
-        >
-          <span>
-            Need an account? New accounts can only be created by a <strong>Builder</strong>. Contact your project
-            administrator for credentials.
-          </span>
-        </div>
-
-        <div
-          style={{
-            marginTop: '24px',
-            padding: '14px',
-            background: 'var(--bg-subtle)',
-            border: '1px solid var(--border-color)',
-            borderRadius: '10px',
-            fontSize: '0.78rem',
-            color: 'var(--text-dim)'
-          }}
-        >
-          <div style={{ fontWeight: 600, marginBottom: 8, color: 'var(--text-secondary)' }}>
-            Quick Demo Logins (Password: <code>password123</code>):
+          <div className="auth-demo-box">
+            <span className="auth-demo-label">
+              Demo Credentials (password: <code>password123</code>)
+            </span>
+            <div className="auth-demo-chips">
+              {DEMO_LOGINS.map((demo) => (
+                <button
+                  key={demo.email}
+                  type="button"
+                  onClick={() => handleQuickLogin(demo.email)}
+                  className="dash-btn-outline"
+                >
+                  {demo.label}
+                </button>
+              ))}
+            </div>
           </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-            {DEMO_LOGINS.map((demo) => (
-              <button
-                key={demo.email}
-                type="button"
-                onClick={() => handleQuickLogin(demo.email)}
-                className="btn-secondary"
-                style={{ padding: '4px 8px', fontSize: '0.75rem', borderRadius: '6px', cursor: 'pointer' }}
-              >
-                {demo.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
+        </section>
+      </main>
+
+      <footer className="auth-footer">
+        Hylire Construction Management Platform · Role-based authenticated access
+      </footer>
     </div>
   );
 };

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Building, MapPin, CheckCircle, IndianRupee } from 'lucide-react';
+import { Building2, MapPin, CheckSquare, Wallet, IndianRupee } from 'lucide-react';
 import { formatCompactCurrency } from '../../utils/formatters';
 
 const DashboardOverview = ({ stats }) => {
@@ -9,73 +9,116 @@ const DashboardOverview = ({ stats }) => {
 
   const totalBudget = Number(stats.totalBudget) || 0;
   const totalSpent = Number(stats.totalSpent) || 0;
+  const utilization = Number(stats.budgetUtilizationPercent) || 0;
   const isOverBudget = totalSpent > totalBudget && totalBudget > 0;
+  const isHighSpend = !isOverBudget && utilization >= 85;
+
+  const spendBarClass = isOverBudget
+    ? 'is-danger'
+    : isHighSpend
+      ? 'is-warning'
+      : 'is-copper';
+
+  const spendIconClass = isOverBudget
+    ? 'is-danger'
+    : isHighSpend
+      ? 'is-warning'
+      : 'is-copper';
 
   return (
-    <div className="dashboard-grid">
-      <div className="card stat-card">
-        <div className="stat-icon" style={{ color: 'var(--primary-color)', background: 'var(--primary-glow)' }}>
-          <Building size={24} />
-        </div>
-        <div className="stat-info">
-          <span className="value stat-value">{stats.totalProjects}</span>
-          <span className="stat-label">Total Projects</span>
-        </div>
-      </div>
-
-      <div className="card stat-card">
-        <div className="stat-icon" style={{ color: 'var(--accent-color)', background: 'var(--accent-glow)' }}>
-          <MapPin size={24} />
-        </div>
-        <div className="stat-info">
-          <span className="value stat-value">{stats.activeSites}</span>
-          <span className="stat-label">Active Sites</span>
-        </div>
-      </div>
-
-      <div className="card stat-card">
-        <div className="stat-icon" style={{ color: 'var(--color-success)', background: 'var(--color-success-bg)' }}>
-          <CheckCircle size={24} />
-        </div>
-        <div className="stat-info">
-          <span className="value stat-value">{taskPercentage}%</span>
-          <span className="stat-label">
-            Tasks Done ({completedTasks}/{totalTasks})
+    <section className="dash-kpi-grid" aria-label="Key performance indicators">
+      <div className="dash-kpi-card">
+        <div className="dash-kpi-top">
+          <span className="dash-kpi-label">Total Projects</span>
+          <span className="dash-kpi-icon is-copper" aria-hidden="true">
+            <Building2 size={16} strokeWidth={1.85} />
           </span>
         </div>
-      </div>
-
-      <div className="card stat-card">
-        <div className="stat-icon" style={{ color: 'var(--ink)', background: 'var(--soft)' }}>
-          <IndianRupee size={24} />
-        </div>
-        <div className="stat-info">
-          <span className="value stat-value">₹{(totalBudget / 10000000).toFixed(2)} Cr</span>
-          <span className="stat-label">Total Budget Allocated</span>
+        <div className="dash-kpi-value">{stats.totalProjects}</div>
+        <div className="dash-kpi-foot">
+          <div className="dash-kpi-meta">
+            <span>Active portfolio</span>
+          </div>
         </div>
       </div>
 
-      <div
-        className="card stat-card"
-        style={{ border: isOverBudget ? '2px solid var(--danger)' : undefined }}
-      >
-        <div
-          className="stat-icon"
-          style={{
-            color: isOverBudget ? 'var(--danger)' : 'var(--hi-vis-text)',
-            background: isOverBudget ? 'var(--soft)' : 'var(--hi-vis)'
-          }}
-        >
-          <IndianRupee size={24} />
-        </div>
-        <div className="stat-info">
-          <span className="value stat-value" style={{ color: isOverBudget ? 'var(--danger)' : undefined }}>
-            {formatCompactCurrency(totalSpent)}
+      <div className="dash-kpi-card">
+        <div className="dash-kpi-top">
+          <span className="dash-kpi-label">Active Sites</span>
+          <span className="dash-kpi-icon" aria-hidden="true">
+            <MapPin size={16} strokeWidth={1.85} />
           </span>
-          <span className="stat-label">Total Budget Spent ({stats.budgetUtilizationPercent || 0}%)</span>
+        </div>
+        <div className="dash-kpi-value">{stats.activeSites}</div>
+        <div className="dash-kpi-foot">
+          <div className="dash-kpi-meta">
+            <span>Field locations</span>
+          </div>
         </div>
       </div>
-    </div>
+
+      <div className="dash-kpi-card">
+        <div className="dash-kpi-top">
+          <span className="dash-kpi-label">Tasks Completed</span>
+          <span className="dash-kpi-icon is-success" aria-hidden="true">
+            <CheckSquare size={16} strokeWidth={1.85} />
+          </span>
+        </div>
+        <div className="dash-kpi-value">{taskPercentage}%</div>
+        <div className="dash-kpi-foot">
+          <div className="dash-progress-track" aria-hidden="true">
+            <div
+              className="dash-progress-fill is-success"
+              style={{ width: `${Math.min(100, Math.max(0, taskPercentage))}%` }}
+            />
+          </div>
+          <div className="dash-kpi-meta">
+            <span>
+              {completedTasks} of {totalTasks} completed
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div className="dash-kpi-card">
+        <div className="dash-kpi-top">
+          <span className="dash-kpi-label">Total Budget Allocated</span>
+          <span className="dash-kpi-icon" aria-hidden="true">
+            <Wallet size={16} strokeWidth={1.85} />
+          </span>
+        </div>
+        <div className="dash-kpi-value">₹{(totalBudget / 10000000).toFixed(2)} Cr</div>
+        <div className="dash-kpi-foot">
+          <div className="dash-kpi-meta">
+            <span>Authorized capital</span>
+          </div>
+        </div>
+      </div>
+
+      <div className={`dash-kpi-card ${isOverBudget ? 'is-danger' : ''}`}>
+        <div className="dash-kpi-top">
+          <span className="dash-kpi-label">Total Budget Spent</span>
+          <span className={`dash-kpi-icon ${spendIconClass}`} aria-hidden="true">
+            <IndianRupee size={16} strokeWidth={1.85} />
+          </span>
+        </div>
+        <div className={`dash-kpi-value ${isOverBudget ? 'is-danger' : ''}`}>
+          {formatCompactCurrency(totalSpent)}
+        </div>
+        <div className="dash-kpi-foot">
+          <div className="dash-progress-track" aria-hidden="true">
+            <div
+              className={`dash-progress-fill ${spendBarClass}`}
+              style={{ width: `${Math.min(100, Math.max(0, utilization))}%` }}
+            />
+          </div>
+          <div className={`dash-kpi-meta ${isOverBudget ? 'is-danger' : ''}`}>
+            <span>{utilization}% utilized</span>
+            {isOverBudget && <span>Over budget</span>}
+          </div>
+        </div>
+      </div>
+    </section>
   );
 };
 

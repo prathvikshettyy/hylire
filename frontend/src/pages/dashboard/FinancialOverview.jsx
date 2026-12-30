@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Building, UserPlus } from 'lucide-react';
+import { Landmark, Wallet, IndianRupee, ShieldCheck, UserPlus } from 'lucide-react';
+import { formatCompactCurrency } from '../../utils/formatters';
 
 const FinancialOverview = ({ stats }) => {
   const totalSpentFromProjects =
@@ -8,117 +9,161 @@ const FinancialOverview = ({ stats }) => {
       ? ((stats.projectComparison.reduce((acc, p) => acc + p.spent, 0) || 0) * 100000).toLocaleString('en-IN')
       : '0';
 
+  const totalBudget = Number(stats.totalBudget) || 0;
+  const totalSpent = Number(stats.totalSpent) || 0;
+  const remainingBudget =
+    stats.remainingBudget !== undefined
+      ? Number(stats.remainingBudget) || 0
+      : Math.max(0, totalBudget - totalSpent);
+  const utilization = Number(stats.budgetUtilizationPercent) || 0;
+  const isOverBudget = totalSpent > totalBudget && totalBudget > 0;
+  const isHighSpend = !isOverBudget && utilization >= 85;
+  const overrunAmount = isOverBudget ? totalSpent - totalBudget : 0;
+
+  const statusPillClass = isOverBudget
+    ? 'is-danger'
+    : isHighSpend
+      ? 'is-warning'
+      : totalBudget > 0
+        ? 'is-success'
+        : 'is-info';
+
+  const statusLabel = isOverBudget
+    ? 'Over Budget'
+    : isHighSpend
+      ? 'High Utilization'
+      : totalBudget > 0
+        ? 'Within Budget'
+        : 'No Budget Set';
+
+  const barClass = isOverBudget
+    ? 'is-danger'
+    : isHighSpend
+      ? 'is-warning'
+      : 'is-copper';
+
+  const projectCount = Number(stats.totalProjects) || 0;
+  const completedTasks = Number(stats.completedTasks) || 0;
+  const totalTasks = Number(stats.totalTasks) || 0;
+
   return (
-    <div
-      className="card dashboard-cockpit-card"
-      style={{
-        marginTop: 24
-      }}
-    >
-      <h2 className="card-title" style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--primary-color)' }}>
-        <Building size={20} />
-        Owner&apos;s Financial Cockpit &amp; Risk Center
-      </h2>
-      <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: 20 }}>
-        Executive oversight tools for monitoring project safety margins, legal compliance checklists, and contractor
-        performance.
-      </p>
+    <section className="dash-panel dash-financial" aria-label="Financial overview">
+      <div className="dash-panel-header">
+        <div className="dash-panel-heading">
+          <h2 className="dash-panel-title">
+            <Landmark size={18} strokeWidth={1.85} className="is-copper" aria-hidden="true" />
+            Financial Overview
+          </h2>
+          <p className="dash-panel-subtitle">
+            Executive summary of portfolio budget allocation, recorded expenditure, and account provisioning.
+          </p>
+        </div>
+        <span className={`dash-pill ${statusPillClass}`}>{statusLabel}</span>
+      </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 20 }}>
-        {/* Profit Margin Forecast */}
-        <div className="card glass-nested-card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-            <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Project Safety Margins</span>
-            <span className="badge badge-success" style={{ fontSize: '0.65rem' }}>
-              Healthy
+      {/* Portfolio Utilization Summary Strip */}
+      <div className="dash-fin-summary">
+        <div className="dash-fin-summary-top">
+          <span className="dash-fin-summary-label">Portfolio Budget Utilization</span>
+          <span className={`dash-fin-summary-pct ${isOverBudget ? 'is-danger' : ''}`}>
+            {utilization}%
+          </span>
+        </div>
+        <div className="dash-progress-track is-lg" aria-hidden="true">
+          <div
+            className={`dash-progress-fill ${barClass}`}
+            style={{ width: `${Math.min(100, Math.max(0, utilization))}%` }}
+          />
+        </div>
+        <div className="dash-fin-summary-foot">
+          <span>
+            Allocated: <strong>₹{totalBudget.toLocaleString('en-IN')}</strong>
+          </span>
+          <span>
+            Recorded Spend: <strong>₹{totalSpent.toLocaleString('en-IN')}</strong>
+          </span>
+          <span>
+            Tasks Completed: <strong>{completedTasks} / {totalTasks}</strong>
+          </span>
+        </div>
+      </div>
+
+      {/* Executive Breakdown Cards */}
+      <div className="dash-fin-grid">
+        <div className="dash-fin-card">
+          <div className="dash-fin-card-top">
+            <span className="dash-fin-card-label">
+              <Wallet size={14} strokeWidth={1.85} aria-hidden="true" />
+              Allocated Capital
             </span>
           </div>
-          <div style={{ fontSize: '1.45rem', fontWeight: 700, fontFamily: 'var(--font-display)', marginBottom: 6 }}>
-            62.4% Safety Margin
-          </div>
-          <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-            Based on actual project costs of ₹{totalSpentFromProjects} vs total budget allocations.
+          <div className="dash-fin-card-value">{formatCompactCurrency(totalBudget)}</div>
+          <p className="dash-fin-card-desc">
+            Combined budget across {projectCount} {projectCount === 1 ? 'project' : 'projects'}.
           </p>
         </div>
 
-        {/* Compliance Audits */}
-        <div className="card glass-nested-card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-            <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Legal &amp; Regulatory Clearance</span>
-            <span className="badge badge-warning" style={{ fontSize: '0.65rem' }}>
-              Pending Audits
+        <div className="dash-fin-card">
+          <div className="dash-fin-card-top">
+            <span className="dash-fin-card-label">
+              <IndianRupee size={14} strokeWidth={1.85} aria-hidden="true" />
+              Actual Expenditure
+            </span>
+            <span className={`dash-pill ${isOverBudget ? 'is-danger' : 'is-info'}`}>
+              {utilization}%
             </span>
           </div>
-          <div style={{ fontSize: '1.45rem', fontWeight: 700, fontFamily: 'var(--font-display)', marginBottom: 6 }}>
-            4 / 5 Approvals Cleared
+          <div className={`dash-fin-card-value ${isOverBudget ? 'is-danger' : ''}`}>
+            {formatCompactCurrency(totalSpent)}
           </div>
-          <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-            NOC, environmental compliance, and soil testing passed. Fire safety clearance pending.
+          <p className="dash-fin-card-desc">
+            Project records total ₹{totalSpentFromProjects} across active budgets.
           </p>
         </div>
 
-        {/* Contractor Performance Index */}
-        <div className="card glass-nested-card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-            <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Contractor Velocity</span>
-            <span className="badge badge-info" style={{ fontSize: '0.65rem' }}>
-              On Schedule
+        <div className="dash-fin-card">
+          <div className="dash-fin-card-top">
+            <span className="dash-fin-card-label">
+              <ShieldCheck size={14} strokeWidth={1.85} aria-hidden="true" />
+              {isOverBudget ? 'Budget Variance' : 'Remaining Capacity'}
+            </span>
+            <span className={`dash-pill ${isOverBudget ? 'is-danger' : 'is-success'}`}>
+              {isOverBudget ? 'Alert' : 'Available'}
             </span>
           </div>
-          <div style={{ fontSize: '1.45rem', fontWeight: 700, fontFamily: 'var(--font-display)', marginBottom: 6 }}>
-            87.5% Performance Index
+          <div className={`dash-fin-card-value ${isOverBudget ? 'is-danger' : 'is-success'}`}>
+            {formatCompactCurrency(isOverBudget ? overrunAmount : remainingBudget)}
           </div>
-          <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-            Task velocity is healthy. Raft foundations and structural columns are leading current schedules.
+          <p className="dash-fin-card-desc">
+            {isOverBudget
+              ? 'Total recorded expenditure exceeds authorized portfolio budget.'
+              : 'Unallocated headroom remaining across current projects.'}
           </p>
         </div>
 
-        {/* User Account Provisioning (Builder Only) */}
-        <div
-          className="card glass-nested-card glass-nested-accent"
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between'
-          }}
-        >
+        <div className="dash-fin-card is-accent">
           <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-              <span style={{ fontSize: '0.85rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
-                <UserPlus size={16} style={{ color: 'var(--primary-color)' }} />
+            <div className="dash-fin-card-top" style={{ marginBottom: 8 }}>
+              <span className="dash-fin-card-label">
+                <UserPlus size={14} strokeWidth={1.85} style={{ color: 'var(--primary-color)' }} aria-hidden="true" />
                 Account Provisioning
               </span>
-              <span className="badge badge-info" style={{ fontSize: '0.65rem' }}>
-                Builder Access
-              </span>
+              <span className="dash-pill is-copper">Builder</span>
             </div>
-            <div style={{ fontSize: '1.25rem', fontWeight: 700, fontFamily: 'var(--font-display)', marginBottom: 6 }}>
-              Team &amp; Client Accounts
+            <div className="dash-fin-card-value" style={{ fontSize: '1.1rem', marginBottom: 6 }}>
+              Team &amp; Client Access
             </div>
-            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 14 }}>
-              Only Builders are authorized to register new user accounts for Engineers, Contractors, Workers, and Clients.
+            <p className="dash-fin-card-desc">
+              Register accounts for Engineers, Contractors, Workers, and Clients.
             </p>
           </div>
-          <Link
-            to="/register"
-            className="btn btn-primary"
-            style={{
-              padding: '8px 14px',
-              fontSize: '0.8rem',
-              textAlign: 'center',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 6,
-              textDecoration: 'none'
-            }}
-          >
-            <UserPlus size={14} />
-            Create User Account
+          <Link to="/register" className="dash-btn-copper" style={{ width: '100%' }}>
+            <UserPlus size={14} strokeWidth={2} aria-hidden="true" />
+            <span>Create User Account</span>
           </Link>
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 

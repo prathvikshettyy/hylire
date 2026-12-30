@@ -1,5 +1,13 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { Calculator, FolderClock, CheckCircle2, Printer, Sparkles } from 'lucide-react';
+import {
+  Calculator,
+  FolderClock,
+  CheckCircle2,
+  AlertCircle,
+  Printer,
+  Sparkles,
+  X
+} from 'lucide-react';
 import { useEstimations } from '../../hooks/useEstimations';
 import { calculateAiMultiModelEstimate } from '../../utils/estimationFormulas';
 import ConfirmationDialog from '../../components/common/ConfirmationDialog';
@@ -46,6 +54,7 @@ const EstimationDashboard = () => {
   const [aiRunning, setAiRunning] = useState(false);
   const [saveLoading, setSaveLoading] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
   const [estimateToDelete, setEstimateToDelete] = useState(null);
 
   const [aiResult, setAiResult] = useState(() => {
@@ -80,6 +89,7 @@ const EstimationDashboard = () => {
   const handleInputChange = useCallback((field, value) => {
     setAiInputs((prev) => ({ ...prev, [field]: value }));
     setAiResult(null);
+    setErrorMsg('');
   }, []);
 
   const computeLocalAiEstimate = useCallback(
@@ -94,6 +104,7 @@ const EstimationDashboard = () => {
 
   const handleRunAiEstimation = async () => {
     setAiRunning(true);
+    setErrorMsg('');
     const payload = {
       floorArea: aiInputs.aiFloorArea,
       numFloors: aiInputs.aiNumFloors,
@@ -116,10 +127,10 @@ const EstimationDashboard = () => {
     try {
       const data = await runAiEstimationApi(payload);
       setAiResult(data);
-      setSaveSuccess('AI Multi-Model ML inference executed successfully (XGBoost R²=0.9946)!');
+      setSaveSuccess('AI Multi-Model inference completed successfully (XGBoost R²=0.9946).');
     } catch {
       setAiResult(computeLocalAiEstimate());
-      setSaveSuccess('Live calculation computed with multi-model estimation metrics!');
+      setSaveSuccess('Live calculation computed using multi-model estimation metrics.');
     } finally {
       setAiRunning(false);
     }
@@ -127,10 +138,11 @@ const EstimationDashboard = () => {
 
   const handleSaveAiEstimate = async () => {
     if (!projectId) {
-      alert('Please select a project first to save this estimate.');
+      setErrorMsg('Please select a project before saving this estimate to the vault.');
       return;
     }
 
+    setErrorMsg('');
     const current = activeAiResult;
     setSaveLoading(true);
     try {
@@ -154,8 +166,10 @@ const EstimationDashboard = () => {
         }
       });
       setSaveSuccess(
-        `AI Multi-Model estimate (₹${(current.primary_cost / 100000).toFixed(2)} Lakhs) archived to project vault!`
+        `AI Multi-Model estimate (₹${(current.primary_cost / 100000).toFixed(2)} Lakhs) archived to project vault.`
       );
+    } catch (err) {
+      setErrorMsg(err?.message || 'Could not save estimate to vault. Please try again.');
     } finally {
       setSaveLoading(false);
     }
@@ -193,7 +207,7 @@ const EstimationDashboard = () => {
     setAiResult(estimate);
     setActiveTab('ai_estimator');
     setSaveSuccess(
-      `Loaded estimate (₹${(Number(estimate.primary_cost || 0) / 100000).toFixed(2)} Lakhs) into AI Estimator!`
+      `Loaded estimate (₹${(Number(estimate.primary_cost || 0) / 100000).toFixed(2)} Lakhs) into AI Estimator.`
     );
   };
 
@@ -209,119 +223,149 @@ const EstimationDashboard = () => {
     (savedEstimates.materials?.length || 0) +
     (savedEstimates.bricks?.length || 0);
 
+  const builtUpArea =
+    activeAiResult?.input_summary?.built_up_area_sqft ||
+    (parseFloat(aiInputs.aiFloorArea) || 0) * (parseInt(aiInputs.aiNumFloors, 10) || 1);
+
   return (
-    <div className="main-view" style={{ maxWidth: 1400 }}>
-      {/* Top Header */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: 16,
-          marginBottom: 20
-        }}
-      >
-        <div>
-          <h1
-            className="header-title"
-            style={{ fontSize: '1.9rem', display: 'flex', alignItems: 'center', gap: 10, margin: 0 }}
-          >
-            <Calculator size={28} color="var(--primary-color)" /> Civil Engineering Estimator Suite
+    <div className="main-view est-view">
+      {/* Header */}
+      <header className="ops-header">
+        <div className="ops-header-copy">
+          <span className="dash-eyebrow">Pre-Construction Engineering</span>
+          <h1 className="dash-title" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <Calculator size={26} strokeWidth={1.85} style={{ color: 'var(--primary-color)' }} aria-hidden="true" />
+            <span>Estimation Suite</span>
           </h1>
-          <p style={{ color: 'var(--text-muted)', margin: '4px 0 0 0', fontSize: '0.88rem' }}>
-            Real structural volume calculations, IS standard mix grades, steel bar schedules, and project BOQs
+          <p className="dash-subtitle">
+            Structural volume calculations, IS mix grades, material quantity schedules, and saved project estimates.
           </p>
         </div>
 
-        {/* Project Selector, Site Selector & Print Export */}
-        <div className="page-controls-row">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 600, whiteSpace: 'nowrap' }}>
-              Project:
-            </span>
-            <select
-              className="form-select responsive-select"
-              style={{ height: 38, padding: '0 12px', fontSize: '0.85rem' }}
-              value={projectId}
-              onChange={(e) => {
-                setProjectId(e.target.value);
-                setSiteId('');
-              }}
-            >
-              {projects.map((p) => (
+        <div className="ops-header-actions">
+          <select
+            className="ops-select-compact"
+            aria-label="Active project"
+            value={projectId}
+            onChange={(e) => {
+              setProjectId(e.target.value);
+              setSiteId('');
+              setErrorMsg('');
+            }}
+            style={{ minWidth: 160 }}
+          >
+            {projects.length === 0 ? (
+              <option value="">No Projects</option>
+            ) : (
+              projects.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
                 </option>
-              ))}
-            </select>
-          </div>
+              ))
+            )}
+          </select>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 600, whiteSpace: 'nowrap' }}>
-              Target Site:
-            </span>
-            <select
-              className="form-select responsive-select"
-              style={{ height: 38, padding: '0 12px', fontSize: '0.85rem' }}
-              value={siteId}
-              onChange={(e) => setSiteId(e.target.value)}
-            >
-              <option value="">All Sites / General Site</option>
-              {sites
-                .filter((s) => !projectId || s.projectId === projectId)
-                .map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-            </select>
-          </div>
+          <select
+            className="ops-select-compact"
+            aria-label="Target construction site"
+            value={siteId}
+            onChange={(e) => setSiteId(e.target.value)}
+            style={{ minWidth: 150 }}
+          >
+            <option value="">All Sites / General</option>
+            {sites
+              .filter((s) => !projectId || s.projectId === projectId)
+              .map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+          </select>
 
           <button
             type="button"
             onClick={() => window.print()}
-            className="btn btn-secondary"
-            style={{ display: 'flex', alignItems: 'center', gap: 6, height: 38, padding: '0 16px', fontSize: '0.85rem' }}
+            className="dash-sync-btn"
           >
-            <Printer size={16} /> Print / Export
+            <Printer size={15} strokeWidth={2} aria-hidden="true" />
+            <span>Print / Export</span>
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* Success Alert Banner */}
-      {saveSuccess && (
-        <div
-          style={{
-            background: 'var(--color-success-bg)',
-            color: 'var(--color-success)',
-            padding: '12px 18px',
-            borderRadius: 12,
-            fontSize: '0.88rem',
-            border: '1px solid rgba(16, 185, 129, 0.3)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            animation: 'slide-up-card 0.2s ease'
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontWeight: 600 }}>
-            <CheckCircle2 size={18} /> {saveSuccess}
-          </div>
+      {/* Alerts */}
+      {errorMsg && (
+        <div className="ops-banner is-error" role="alert">
+          <span className="ops-banner-main">
+            <AlertCircle size={16} aria-hidden="true" />
+            <span>{errorMsg}</span>
+          </span>
           <button
             type="button"
-            onClick={() => setSaveSuccess('')}
-            style={{ background: 'none', border: 'none', color: 'var(--color-success)', cursor: 'pointer', fontWeight: 700 }}
+            onClick={() => setErrorMsg('')}
+            className="ops-banner-close"
+            aria-label="Dismiss error"
           >
-            ✕
+            <X size={15} />
           </button>
         </div>
       )}
 
+      {saveSuccess && (
+        <div className="ops-banner is-success" role="status">
+          <span className="ops-banner-main">
+            <CheckCircle2 size={16} aria-hidden="true" />
+            <span>{saveSuccess}</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => setSaveSuccess('')}
+            className="ops-banner-close"
+            aria-label="Dismiss notification"
+          >
+            <X size={15} />
+          </button>
+        </div>
+      )}
+
+      {/* Estimation Overview Strip */}
+      <section className="ops-summary-grid" aria-label="Estimation overview">
+        <div className="ops-summary-card">
+          <span className="ops-summary-label">Total Built-Up Area</span>
+          <span className="ops-summary-value">{builtUpArea.toLocaleString('en-IN')} sq ft</span>
+          <span className="ops-summary-sub">
+            {aiInputs.aiNumFloors} {Number(aiInputs.aiNumFloors) === 1 ? 'floor' : 'floors'} · {aiInputs.aiQuality} tier
+          </span>
+        </div>
+        <div className="ops-summary-card">
+          <span className="ops-summary-label">Primary Cost Estimate</span>
+          <span className="ops-summary-value is-copper">
+            ₹{((activeAiResult.primary_cost || 0) / 100000).toFixed(2)} L
+          </span>
+          <span className="ops-summary-sub">
+            ₹{Number(activeAiResult.rate_per_sqft || 0).toLocaleString('en-IN')} / sq ft
+          </span>
+        </div>
+        <div className="ops-summary-card">
+          <span className="ops-summary-label">Concrete &amp; Steel Spec</span>
+          <span className="ops-summary-value">{aiInputs.aiConcreteGrade}</span>
+          <span className="ops-summary-sub">
+            {aiInputs.aiSlabThickness}&quot; slab · {aiInputs.aiSteelPercent}% steel
+          </span>
+        </div>
+        <div className="ops-summary-card">
+          <span className="ops-summary-label">Vault Records</span>
+          <span className="ops-summary-value">{vaultCount}</span>
+          <span className="ops-summary-sub">
+            {savedEstimates.aiEstimations?.length || 0} AI estimates saved
+          </span>
+        </div>
+      </section>
+
       {/* Tool Navigation Tabs */}
-      <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4, borderBottom: '1px solid var(--border-color)' }}>
+      <nav className="est-tabs" aria-label="Estimation tools">
         {[
-          { id: 'ai_estimator', label: '🤖 AI Multi-Model Estimator', icon: Sparkles },
+          { id: 'ai_estimator', label: 'AI Multi-Model Estimator', icon: Sparkles },
           { id: 'vault', label: 'Saved Estimates Vault', icon: FolderClock, badge: vaultCount }
         ].map((tab) => {
           const Icon = tab.icon;
@@ -331,33 +375,18 @@ const EstimationDashboard = () => {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                padding: '12px 18px',
-                borderRadius: '12px 12px 0 0',
-                border: 'none',
-                cursor: 'pointer',
-                background: isActive ? 'var(--primary-glow)' : 'transparent',
-                color: isActive ? 'var(--primary-color)' : 'var(--text-muted)',
-                fontWeight: isActive ? 700 : 500,
-                borderBottom: isActive ? '3px solid var(--primary-color)' : '3px solid transparent',
-                whiteSpace: 'nowrap',
-                transition: 'var(--transition-smooth)'
-              }}
+              aria-current={isActive ? 'page' : undefined}
+              className={`est-tab ${isActive ? 'is-active' : ''}`}
             >
-              <Icon size={17} />
+              <Icon size={16} strokeWidth={1.85} aria-hidden="true" />
               <span>{tab.label}</span>
               {tab.badge !== undefined && tab.badge > 0 && (
-                <span className="badge badge-info" style={{ fontSize: '0.65rem', padding: '2px 6px' }}>
-                  {tab.badge}
-                </span>
+                <span className="est-tab-count">{tab.badge}</span>
               )}
             </button>
           );
         })}
-      </div>
+      </nav>
 
       {activeTab === 'ai_estimator' && (
         <AiEstimator

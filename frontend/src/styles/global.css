@@ -1,31 +1,94 @@
 /* ==========================================================================
-   GLOBAL RESET, SCROLLBARS, AMBIENT BACKGROUND & ANIMATIONS
+   GLOBAL RESET, TYPOGRAPHY HIERARCHY, SCROLLBARS & BASE UTILITIES
    ========================================================================== */
 
-* {
+*,
+*::before,
+*::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
-.hazard-stripe {
-  background: repeating-linear-gradient(
-    -45deg,
-    #dc2626,
-    #dc2626 8px,
-    #f59e0b 8px,
-    #f59e0b 16px
-  );
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
   font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: var(--weight-normal);
   background-color: var(--bg-color);
   color: var(--text-primary);
   min-height: 100vh;
-  line-height: 1.5;
+  line-height: var(--leading-normal);
   overflow-x: hidden;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Base Typography Hierarchy */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  color: var(--text-primary);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-tight);
+  font-weight: var(--weight-semibold);
+}
+
+h1 {
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-bold);
+}
+
+h2 {
+  font-size: var(--text-2xl);
+}
+
+h3 {
+  font-size: var(--text-xl);
+}
+
+h4 {
+  font-size: var(--text-lg);
+}
+
+h5 {
+  font-size: var(--text-md);
+}
+
+h6 {
+  font-size: var(--text-base);
+  letter-spacing: var(--tracking-normal);
+}
+
+p {
+  line-height: var(--leading-normal);
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.85em;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  padding: 1px 5px;
+  border-radius: var(--radius-xs);
+  color: var(--text-primary);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Status hazard bar for budget overrun indicators */
+.hazard-stripe {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--color-error),
+    var(--color-error) 6px,
+    var(--color-warning) 6px,
+    var(--color-warning) 12px
+  );
 }
 
 /* Scrollbar Customization */
@@ -40,7 +103,7 @@ body {
 
 ::-webkit-scrollbar-thumb {
   background: var(--scrollbar-thumb);
-  border-radius: 9999px;
+  border-radius: var(--radius-full);
   transition: var(--transition-smooth);
 }
 
@@ -48,50 +111,179 @@ body {
   background: var(--scrollbar-thumb-hover);
 }
 
-/* Ambient glow background */
+/* Layered Ambient Light Field (sits behind frosted glass surfaces) */
+.ambient-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--bg-color);
+  transition: background-color 0.25s ease;
+}
+
+/* Precision architectural dot-grid micro-texture in Dark Mode */
+[data-theme="dark"] .ambient-canvas::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 80% 65% at 50% 0%, #000 0%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 65% at 50% 0%, #000 0%, transparent 80%);
+  pointer-events: none;
+}
+
+/* Subtle top studio zenith wash in Dark Mode */
+[data-theme="dark"] .ambient-canvas::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse 65% 42% at 50% -10%, rgba(59, 130, 246, 0.14), transparent 72%);
+  pointer-events: none;
+}
+
+.ambient-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(88px);
+  pointer-events: none;
+  will-change: transform;
+  opacity: var(--orb-opacity);
+}
+
+.ambient-orb-1 {
+  width: 52vw;
+  height: 52vw;
+  min-width: 340px;
+  min-height: 340px;
+  top: -16%;
+  left: -6%;
+  background: radial-gradient(circle, var(--glass-orb-a) 0%, transparent 66%);
+  animation: ambient-drift-a 24s ease-in-out infinite alternate;
+}
+
+.ambient-orb-2 {
+  width: 48vw;
+  height: 48vw;
+  min-width: 320px;
+  min-height: 320px;
+  top: 18%;
+  right: -12%;
+  background: radial-gradient(circle, var(--glass-orb-b) 0%, transparent 66%);
+  animation: ambient-drift-b 28s ease-in-out infinite alternate;
+}
+
+.ambient-orb-3 {
+  width: 44vw;
+  height: 44vw;
+  min-width: 300px;
+  min-height: 300px;
+  bottom: -14%;
+  left: 26%;
+  background: radial-gradient(circle, var(--glass-orb-c) 0%, transparent 68%);
+  animation: ambient-drift-c 30s ease-in-out infinite alternate;
+}
+
+.ambient-spotlight {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    560px circle at var(--ambient-x, 60vw) var(--ambient-y, 26vh),
+    var(--ambient-spotlight) 0%,
+    transparent 65%
+  );
+  transition: background 0.15s ease-out;
+}
+
+@media (hover: none) {
+  .ambient-spotlight {
+    background: radial-gradient(
+      400px circle at 50% 14%,
+      var(--ambient-spotlight) 0%,
+      transparent 68%
+    );
+  }
+}
+
+@keyframes ambient-drift-a {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(8vw, 6vh, 0) scale(1.08); }
+}
+
+@keyframes ambient-drift-b {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-7vw, 8vh, 0) scale(1.06); }
+}
+
+@keyframes ambient-drift-c {
+  0% { transform: translate3d(0, 0, 0) scale(0.96); }
+  100% { transform: translate3d(6vw, -7vh, 0) scale(1.05); }
+}
+
+@media (max-width: 768px) {
+  .ambient-orb {
+    filter: blur(68px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-orb {
+    animation: none;
+  }
+}
+
+@media print {
+  .ambient-canvas {
+    display: none !important;
+  }
+}
+
+/* Legacy glow container kept compatible */
 .bg-glow-container {
   position: fixed;
   top: 0;
   left: 0;
   width: 100vw;
   height: 100vh;
-  z-index: -1;
+  z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  background: var(--bg-glow);
-  transition: background 0.4s ease;
+  background: var(--bg-color);
+  transition: background 0.2s ease;
 }
 
 .bg-orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(120px);
   opacity: var(--orb-opacity);
   mix-blend-mode: var(--orb-blend);
-  transition: opacity 0.4s ease, mix-blend-mode 0.4s ease;
+  pointer-events: none;
+  filter: blur(80px);
 }
 
 .orb-1 {
-  width: 45vw;
-  height: 45vw;
-  background: radial-gradient(circle, rgba(99, 102, 241, 0.45) 0%, transparent 70%);
-  top: -10%;
-  right: -5%;
+  width: 44vw;
+  height: 44vw;
+  background: radial-gradient(circle, var(--glass-orb-a) 0%, transparent 70%);
+  top: -12%;
+  right: -8%;
 }
 
 .orb-2 {
-  width: 35vw;
-  height: 35vw;
-  background: radial-gradient(circle, rgba(236, 72, 153, 0.3) 0%, transparent 70%);
-  bottom: -5%;
-  left: -5%;
+  width: 38vw;
+  height: 38vw;
+  background: radial-gradient(circle, var(--glass-orb-b) 0%, transparent 70%);
+  bottom: -10%;
+  left: -6%;
 }
 
 /* Shared Keyframe Animations */
 @keyframes slide-up-card {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
 
   to {

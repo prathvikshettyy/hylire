@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { AlertCircle, Plus, Send, Trash2 } from 'lucide-react';
+import { Activity, Plus, Send, Trash2 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { getLocalProjects } from '../../services/projectService';
 import {
@@ -62,51 +62,41 @@ const RecentActivities = () => {
   };
 
   return (
-    <div className="card" style={{ display: 'flex', flexDirection: 'column' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h2 className="card-title" style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <AlertCircle size={18} color="var(--primary-color)" /> Real-Time Project Updates
-        </h2>
+    <section className="dash-panel" aria-label="Recent activities">
+      <div className="dash-panel-header">
+        <div className="dash-panel-heading">
+          <h2 className="dash-panel-title">
+            <Activity size={18} strokeWidth={1.85} aria-hidden="true" />
+            Recent Activities
+          </h2>
+          <p className="dash-panel-subtitle">
+            {updates.length > 0
+              ? `${updates.length} project ${updates.length === 1 ? 'update' : 'updates'} logged`
+              : 'Live field notices and milestones'}
+          </p>
+        </div>
         <button
           type="button"
-          onClick={() => setShowAddUpdate(!showAddUpdate)}
-          className="btn btn-secondary"
-          style={{
-            fontSize: '0.78rem',
-            padding: '5px 12px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 6,
-            borderRadius: 8
-          }}
+          onClick={() => setShowAddUpdate((prev) => !prev)}
+          aria-expanded={showAddUpdate}
+          className="dash-btn-outline"
         >
-          <Plus size={14} /> {showAddUpdate ? 'Close' : 'Post Update'}
+          <Plus size={14} strokeWidth={2} aria-hidden="true" />
+          <span>{showAddUpdate ? 'Close' : 'Post Update'}</span>
         </button>
       </div>
 
-      {/* Quick Update Creator Form */}
+      {/* Quick Update Composer */}
       {showAddUpdate && (
-        <form
-          onSubmit={handleCreateUpdate}
-          style={{
-            marginTop: 14,
-            padding: 14,
-            background: 'var(--bg-subtle)',
-            borderRadius: 10,
-            border: '1px solid var(--border-color)',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 10
-          }}
-        >
-          <div className="form-grid-2" style={{ gap: 8 }}>
+        <form onSubmit={handleCreateUpdate} className="dash-update-form">
+          <div className="form-grid-2">
             <div>
-              <label style={{ fontSize: '0.72rem', color: 'var(--text-dim)', display: 'block', marginBottom: 2 }}>
+              <label htmlFor="dash-update-project" className="dash-field-label">
                 Project
               </label>
               <select
+                id="dash-update-project"
                 className="form-select"
-                style={{ fontSize: '0.8rem', padding: '4px 8px', height: 32, width: '100%' }}
                 value={updateProjectId}
                 onChange={(e) => setUpdateProjectId(e.target.value)}
               >
@@ -119,12 +109,12 @@ const RecentActivities = () => {
               </select>
             </div>
             <div>
-              <label style={{ fontSize: '0.72rem', color: 'var(--text-dim)', display: 'block', marginBottom: 2 }}>
-                Update Category
+              <label htmlFor="dash-update-category" className="dash-field-label">
+                Category
               </label>
               <select
+                id="dash-update-category"
                 className="form-select"
-                style={{ fontSize: '0.8rem', padding: '4px 8px', height: 32, width: '100%' }}
                 value={updateCategory}
                 onChange={(e) => setUpdateCategory(e.target.value)}
               >
@@ -137,103 +127,93 @@ const RecentActivities = () => {
             </div>
           </div>
           <div>
+            <label htmlFor="dash-update-message" className="dash-field-label">
+              Update Note
+            </label>
             <textarea
+              id="dash-update-message"
               className="form-input"
               rows={2}
               placeholder="Enter live site update, inspection report, or field notice..."
               value={updateMessage}
               onChange={(e) => setUpdateMessage(e.target.value)}
-              style={{ fontSize: '0.85rem', width: '100%', resize: 'vertical' }}
+              style={{ resize: 'vertical' }}
               required
             />
           </div>
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+          <div className="dash-update-actions">
             <button
               type="button"
               onClick={() => setShowAddUpdate(false)}
-              className="btn btn-secondary"
-              style={{ fontSize: '0.78rem', padding: '5px 12px' }}
+              className="dash-btn-outline"
             >
               Cancel
             </button>
-            <button
-              type="submit"
-              className="btn btn-primary"
-              style={{ fontSize: '0.78rem', padding: '5px 14px', display: 'flex', alignItems: 'center', gap: 6 }}
-            >
-              <Send size={13} /> Broadcast Update
+            <button type="submit" className="dash-btn-copper">
+              <Send size={13} strokeWidth={2} aria-hidden="true" />
+              <span>Post Update</span>
             </button>
           </div>
         </form>
       )}
 
-      {/* Live Updates Stream */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, overflowY: 'auto', maxHeight: 380, flex: 1, marginTop: 14 }}>
-        {!updates || updates.length === 0 ? (
-          <div style={{ padding: 24, textAlign: 'center', color: 'var(--text-dim)', fontSize: '0.85rem' }}>
-            No project updates posted yet. Click <strong>Post Update</strong> above to broadcast a notice.
-          </div>
-        ) : (
-          updates.map((upd) => {
+      {/* Activity Feed */}
+      {!updates || updates.length === 0 ? (
+        <div className="dash-empty">
+          <Activity size={28} strokeWidth={1.5} aria-hidden="true" />
+          <p className="dash-empty-title">No recent activity</p>
+          <p className="dash-empty-desc">
+            Select Post Update above to log a site milestone, inspection note, or notice.
+          </p>
+        </div>
+      ) : (
+        <div className="dash-activity-list">
+          {updates.map((upd) => {
             const borderCol =
               upd.accentColor ||
               UPDATE_CATEGORY_COLORS[upd.category] ||
               'var(--primary-color)';
+            const canDelete =
+              user?.role === 'builder' ||
+              user?.role === 'admin' ||
+              user?.fullName === upd.senderName;
+
             return (
-              <div
+              <article
                 key={upd.id}
-                className="glass-nested-item"
-                style={{
-                  padding: '12px 14px',
-                  borderLeft: `3px solid ${borderCol}`,
-                  borderRadius: '4px 12px 12px 4px',
-                  transition: 'var(--transition-smooth)'
-                }}
+                className="dash-activity-item"
+                style={{ borderLeftColor: borderCol }}
               >
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    fontSize: '0.75rem',
-                    color: 'var(--text-dim)',
-                    marginBottom: 5
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                    <strong style={{ color: 'var(--text-primary)' }}>{upd.senderName}</strong>
-                    {upd.role && (
-                      <span className="badge" style={{ fontSize: '0.65rem', padding: '1px 6px', textTransform: 'capitalize' }}>
-                        {upd.role}
-                      </span>
-                    )}
+                <div className="dash-activity-head">
+                  <div className="dash-activity-author">
+                    <strong>{upd.senderName}</strong>
+                    {upd.role && <span className="dash-activity-role">{upd.role}</span>}
                     {upd.projectName && (
-                      <span style={{ color: 'var(--primary-color)', fontSize: '0.72rem' }}>• {upd.projectName}</span>
+                      <span className="dash-activity-project">{upd.projectName}</span>
                     )}
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <div className="dash-activity-right">
                     <span>{formatTimeAgo(upd.createdAt)}</span>
-                    {(user?.role === 'builder' || user?.role === 'admin' || user?.fullName === upd.senderName) && (
+                    {canDelete && (
                       <button
                         type="button"
                         onClick={() => handleDeleteUpdate(upd.id)}
-                        style={{ background: 'none', border: 'none', color: 'var(--text-dim)', cursor: 'pointer', padding: 2 }}
+                        className="dash-activity-del"
                         title="Delete update"
+                        aria-label="Delete update"
                       >
-                        <Trash2 size={13} />
+                        <Trash2 size={13} strokeWidth={1.85} />
                       </button>
                     )}
                   </div>
                 </div>
-                <p style={{ fontSize: '0.85rem', color: 'var(--text-primary)', margin: 0, lineHeight: 1.45 }}>
-                  {upd.message || upd.messageText}
-                </p>
-              </div>
+                <p className="dash-activity-body">{upd.message || upd.messageText}</p>
+              </article>
             );
-          })
-        )}
-      </div>
-    </div>
+          })}
+        </div>
+      )}
+    </section>
   );
 };
 

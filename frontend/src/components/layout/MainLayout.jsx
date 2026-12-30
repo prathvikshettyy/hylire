@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Header from './Header';
@@ -7,6 +7,25 @@ import MobileBottomNav from './MobileBottomNav';
 const MainLayout = ({ children }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
+  const spotlightRef = useRef(null);
+  const rafRef = useRef(null);
+
+  const handlePointerMove = useCallback((e) => {
+    const el = spotlightRef.current;
+    if (!el || rafRef.current) return;
+    const { clientX, clientY } = e;
+    rafRef.current = window.requestAnimationFrame(() => {
+      el.style.setProperty('--ambient-x', `${clientX}px`);
+      el.style.setProperty('--ambient-y', `${clientY}px`);
+      rafRef.current = null;
+    });
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
 
   // Automatically close drawer on route change
   useEffect(() => {
@@ -29,11 +48,13 @@ const MainLayout = ({ children }) => {
   }, [mobileMenuOpen]);
 
   return (
-    <div className="app-container">
-      {/* Dynamic Ambient Background orbs */}
-      <div className="bg-glow-container">
-        <div className="bg-orb orb-1" />
-        <div className="bg-orb orb-2" />
+    <div className="app-container" onPointerMove={handlePointerMove}>
+      {/* Layer 0: Fixed Ambient Light Field */}
+      <div className="ambient-canvas" aria-hidden="true">
+        <span className="ambient-orb ambient-orb-1" />
+        <span className="ambient-orb ambient-orb-2" />
+        <span className="ambient-orb ambient-orb-3" />
+        <span ref={spotlightRef} className="ambient-spotlight" />
       </div>
 
       {/* Mobile Drawer Backdrop */}
@@ -45,7 +66,7 @@ const MainLayout = ({ children }) => {
         />
       )}
 
-      {/* Sidebar Navigation (Slide-out drawer on mobile) */}
+      {/* Layer 1: Glass Sidebar Navigation */}
       <Sidebar isOpen={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
 
       {/* Main Content Area */}
@@ -54,7 +75,7 @@ const MainLayout = ({ children }) => {
         <main className="app-main">{children}</main>
       </div>
 
-      {/* Fixed Bottom Tab Bar for Mobile */}
+      {/* Fixed Glass Bottom Tab Bar for Mobile */}
       <MobileBottomNav />
     </div>
   );

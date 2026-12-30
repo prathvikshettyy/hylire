@@ -1,29 +1,44 @@
 import React from 'react';
-import { Lock, CheckCircle } from 'lucide-react';
+import { Lock, CheckCircle2, Info } from 'lucide-react';
 import { ROLE_CAPABILITIES } from '../../utils/constants';
 
 const SecuritySettings = ({ role }) => {
   const capabilities = ROLE_CAPABILITIES[role] || ['Standard platform reader access.'];
 
   return (
-    <div className="card">
-      <h3 className="card-title" style={{ color: 'var(--primary-color)' }}>
-        <Lock size={18} /> System Clearances & Permissions
-      </h3>
-      <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: 20 }}>
-        Your account is assigned the <strong>{role}</strong> credential set. Below are your cleared activities within
-        the Hylire portal:
+    <section className="usr-panel" aria-label="Security settings and role clearances">
+      <div className="est-panel-head">
+        <h3 className="est-panel-title">
+          <Lock size={17} strokeWidth={1.85} aria-hidden="true" />
+          <span>Role Permissions &amp; Security</span>
+        </h3>
+        <span className="dash-pill is-info" style={{ textTransform: 'capitalize' }}>
+          {role}
+        </span>
+      </div>
+
+      <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', margin: 0 }}>
+        Your account holds the <strong style={{ color: 'var(--text-primary)', textTransform: 'capitalize' }}>{role}</strong>{' '}
+        credential set. Below are the actions authorized for your role inside Hylire:
       </p>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div className="prof-cap-list">
         {capabilities.map((cap, idx) => (
-          <div key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-            <CheckCircle size={16} style={{ color: 'var(--color-success)', marginTop: 2, flexShrink: 0 }} />
-            <span style={{ fontSize: '0.875rem', lineHeight: 1.45, color: 'var(--text-secondary)' }}>{cap}</span>
+          <div key={idx} className="prof-cap-item">
+            <CheckCircle2 size={15} strokeWidth={2} aria-hidden="true" />
+            <span>{cap}</span>
           </div>
         ))}
       </div>
-    </div>
+
+      <div className="auth-notice" style={{ display: 'flex', alignItems: 'flex-start', gap: 9 }}>
+        <Info size={15} style={{ color: 'var(--primary-color)', flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
+        <span>
+          Account credentials and role changes are managed centrally by authorized <strong>Builder</strong> or{' '}
+          <strong>Admin</strong> accounts. Contact your administrator if you need a password reset or role update.
+        </span>
+      </div>
+    </section>
   );
 };
 

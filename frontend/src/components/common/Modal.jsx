@@ -26,9 +26,9 @@ const Modal = ({ isOpen = true, onClose, children, maxWidth = 800, zIndex = 9999
         left: 0,
         right: 0,
         bottom: 0,
-        backgroundColor: 'var(--modal-overlay, rgba(15, 23, 42, 0.75))',
-        backdropFilter: 'blur(8px)',
-        WebkitBackdropFilter: 'blur(8px)',
+        backgroundColor: 'var(--modal-overlay, rgba(2, 6, 23, 0.72))',
+        backdropFilter: 'blur(10px)',
+        WebkitBackdropFilter: 'blur(10px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -38,16 +38,20 @@ const Modal = ({ isOpen = true, onClose, children, maxWidth = 800, zIndex = 9999
     >
       <div
         className="modal-dialog"
+        role="dialog"
+        aria-modal="true"
         style={{
-          backgroundColor: 'var(--panel)',
-          border: '1px solid var(--line)',
-          borderRadius: 14,
+          background: 'linear-gradient(145deg, var(--glass-surface-elevated), var(--glass-bg-bottom))',
+          backdropFilter: 'blur(24px) saturate(165%)',
+          WebkitBackdropFilter: 'blur(24px) saturate(165%)',
+          border: '1px solid var(--glass-border)',
+          borderRadius: 16,
           maxWidth,
           width: '100%',
-          maxHeight: '90vh',
+          maxHeight: '90dvh',
           overflowY: 'auto',
           position: 'relative',
-          boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--line)'
+          boxShadow: 'var(--shadow-lg), inset 0 1px 0 var(--glass-highlight)'
         }}
       >
         {children}

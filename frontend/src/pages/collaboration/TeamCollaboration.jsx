@@ -1,4 +1,5 @@
 import React from 'react';
+import { MessageSquare } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useCollaboration } from '../../hooks/useCollaboration';
 import Chat from './Chat';
@@ -10,7 +11,7 @@ const TeamCollaboration = () => {
 
   const getProjectName = () => {
     const proj = projects.find((p) => p.id === selectedProjectId);
-    return proj ? proj.name : projects[0]?.name || 'Collaboration Channel';
+    return proj ? proj.name : projects[0]?.name || 'General Channel';
   };
 
   const handleSendMessage = async (textToSend) => {
@@ -28,40 +29,53 @@ const TeamCollaboration = () => {
   };
 
   return (
-    <div className="main-view">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-        <div>
-          <h1 className="header-title" style={{ fontSize: '2rem' }}>
-            Collaboration Desk
+    <div className="main-view ops-view">
+      {/* Header */}
+      <header className="ops-header">
+        <div className="ops-header-copy">
+          <span className="dash-eyebrow">Project Communication</span>
+          <h1 className="dash-title" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <MessageSquare size={26} strokeWidth={1.85} style={{ color: 'var(--primary-color)' }} aria-hidden="true" />
+            <span>Team Collaboration</span>
           </h1>
-          <p style={{ color: 'var(--text-muted)' }}>Project-wide team instant messenger and sharing platform</p>
+          <p className="dash-subtitle">
+            Project-scoped channels for coordination between builders, engineers, contractors, and site teams.
+          </p>
         </div>
 
-        <select
-          className="form-select responsive-select"
-          value={selectedProjectId}
-          onChange={(e) => setSelectedProjectId(e.target.value)}
-        >
-          {projects.length > 0 ? (
-            projects.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))
-          ) : (
-            <option value="">General Project Channel</option>
-          )}
-        </select>
-      </div>
+        <div className="ops-header-actions">
+          <select
+            className="ops-select-compact"
+            value={selectedProjectId}
+            onChange={(e) => setSelectedProjectId(e.target.value)}
+            aria-label="Select project channel"
+            style={{ minWidth: 190, height: 39 }}
+          >
+            {projects.length > 0 ? (
+              projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))
+            ) : (
+              <option value="">General Project Channel</option>
+            )}
+          </select>
+        </div>
+      </header>
 
-      <div className="split-grid-chat">
+      <div className="col-layout">
         <Chat
           projectName={getProjectName()}
           user={user}
           messages={messages}
           onSendMessage={handleSendMessage}
         />
-        <TeamMembers />
+        <TeamMembers
+          projects={projects}
+          selectedProjectId={selectedProjectId}
+          onSelectProject={setSelectedProjectId}
+        />
       </div>
     </div>
   );

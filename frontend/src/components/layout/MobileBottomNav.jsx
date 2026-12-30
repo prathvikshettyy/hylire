@@ -45,7 +45,7 @@ const MobileBottomNav = () => {
             end={item.path === '/'}
             className={({ isActive }) => `mobile-bottom-nav-item ${isActive ? 'active' : ''}`}
           >
-            <Icon size={20} strokeWidth={2} />
+            <Icon size={19} strokeWidth={1.85} />
             <span>{item.label}</span>
           </NavLink>
         );

@@ -4,12 +4,12 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 
 const PALETTE = [
-  new THREE.Color('#d9b892'),
-  new THREE.Color('#c47a52'),
-  new THREE.Color('#e8cfae'),
-  new THREE.Color('#a86848'),
-  new THREE.Color('#f4ece2'),
-  new THREE.Color('#c99a6e')
+  new THREE.Color('#60a5fa'),
+  new THREE.Color('#3b82f6'),
+  new THREE.Color('#93c5fd'),
+  new THREE.Color('#2563eb'),
+  new THREE.Color('#f1f5f9'),
+  new THREE.Color('#94a3b8')
 ];
 
 const PARTICLE_VERT = `
@@ -21,6 +21,7 @@ uniform float uIntro;
 uniform float uTime;
 uniform float uProgress;
 uniform vec2 uCursor;
+uniform float uReduced;
 varying float vOpacity;
 varying float vScale;
 varying vec3 vPos;
@@ -37,26 +38,27 @@ void main() {
   vec3 cursor = vec3(uCursor.xy, wPos.z);
 
   float wave = sin(smoothstep(0.08, 0.92, fractProgress) * 3.14159265);
-  wave *= wave * wave;
+  wave *= wave * wave * (1.0 - uReduced * 0.85);
   vWave = wave;
 
-  vec4 pos = vec4(mixedPosition * (1.0 + wave * 2.2), 1.0);
+  vec4 pos = vec4(mixedPosition * (1.0 + wave * 1.8), 1.0);
   vec4 modelPosition = modelMatrix * pos;
 
   float sinOffset = scale * 10.0;
   float scaleFactor = scale * 2.0 - 1.0;
 
   vec3 safeNorm = length(normal) > 0.001 ? normalize(normal) : vec3(0.0, 1.0, 0.0);
-  modelPosition.xyz += safeNorm * wave * 4.5 * scale;
+  modelPosition.xyz += safeNorm * wave * 3.6 * scale;
 
-  float intensity = (0.045 + wave * 0.16) * scaleFactor;
+  float motionMul = 1.0 - uReduced;
+  float intensity = (0.032 + wave * 0.12) * scaleFactor * motionMul;
   modelPosition.x += sin(uTime * max(0.2, scale) + sinOffset) * intensity;
   modelPosition.y += cos(uTime * max(0.2, scale) + sinOffset) * intensity;
 
   vec2 diff = modelPosition.xy - cursor.xy;
   float diffLength = length(diff);
-  float distTpc = 1.0 - smoothstep(0.0, 3.8, diffLength);
-  modelPosition.xyz += normalize(vec3(diff, 1.0)) * distTpc * (0.45 + wave * 0.9);
+  float distTpc = (1.0 - smoothstep(0.0, 3.4, diffLength)) * motionMul;
+  modelPosition.xyz += normalize(vec3(diff, 1.0)) * distTpc * (0.35 + wave * 0.7);
 
   vec4 viewPosition = viewMatrix * modelPosition;
   gl_Position = projectionMatrix * viewPosition;
@@ -66,8 +68,8 @@ void main() {
   vPos = modelPosition.xyz;
   vColor = color;
 
-  float baseSize = clamp(5.6 * scale, 1.8, 5.8);
-  gl_PointSize = 1.35 * (baseSize + (sin(uTime * 4.2 + sinOffset) * 0.5 + 0.5) * 1.6 * scaleFactor - 1.1 * wave * scaleFactor) + distTpc * 10.0;
+  float baseSize = clamp(4.8 * scale, 1.6, 5.2);
+  gl_PointSize = 1.25 * (baseSize + (sin(uTime * 3.4 + sinOffset) * 0.5 + 0.5) * 1.2 * scaleFactor * motionMul - 0.9 * wave * scaleFactor) + distTpc * 7.5;
 }`;
 
 const PARTICLE_FRAG = `
@@ -95,13 +97,13 @@ float noise(vec3 p){
 }
 void main() {
   float strength = distance(gl_PointCoord, vec2(0.5)) * 2.0;
-  strength = smoothstep(0.68, 0.82, 1.0 - strength);
+  strength = smoothstep(0.68, 0.84, 1.0 - strength);
   if (strength <= 0.001) discard;
-  float pct = noise((vPos + uTime * 0.4) * 0.45) * 2.0 - 0.4;
+  float pct = noise((vPos + uTime * 0.3) * 0.42) * 2.0 - 0.4;
   vec3 tint = mix(uColorD, uColorA, clamp(pct, 0.0, 1.0));
   vec3 col = mix(tint, vColor, 0.35);
   float alpha = vScale * vOpacity * uIntro;
-  alpha *= (1.0 - smoothstep(1.2, -3.5, vPos.z) * 0.72) * (1.0 - vWave * 0.25);
+  alpha *= (1.0 - smoothstep(1.4, -3.6, vPos.z) * 0.72) * (1.0 - vWave * 0.25);
   alpha *= uOpacity;
   gl_FragColor = vec4(col * strength, alpha);
 }`;
@@ -113,8 +115,7 @@ const GRAIN_SHADER = {
     uIntro: { value: 0 },
     uResolution: { value: new THREE.Vector2(1, 1) },
     uSize: { value: 240 },
-    dpr: { value: 1 },
-    uBg: { value: new THREE.Color('#120f0b') }
+    uBg: { value: new THREE.Color('#09090b') }
   },
   vertexShader: `varying vec2 vUv; void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); vUv = uv; }`,
   fragmentShader: `
@@ -122,7 +123,6 @@ const GRAIN_SHADER = {
     uniform float uTime;
     uniform float uIntro;
     uniform float uSize;
-    uniform float dpr;
     uniform vec2 uResolution;
     uniform vec3 uBg;
     varying vec2 vUv;
@@ -135,9 +135,9 @@ const GRAIN_SHADER = {
       vec4 color = texture2D(tDiffuse, vUv);
       st *= uSize;
       vec2 ipos = floor(st);
-      float g = random(ipos + fract(uTime * 0.37) * 100.0);
-      float vignette = clamp(1.0 - length(vec2(0.5, 0.5 * aspect) - sti) * 1.15, 0.15, 1.0);
-      vec3 base = uBg + vec3(g * 0.032 * vignette * uIntro);
+      float g = random(ipos + fract(uTime * 0.25) * 100.0);
+      float vignette = clamp(1.0 - length(vec2(0.5, 0.5 * aspect) - sti) * 1.12, 0.16, 1.0);
+      vec3 base = uBg + vec3(g * 0.022 * vignette * uIntro);
       float glowMask = smoothstep(0.0, 0.28, max(max(color.r, color.g), color.b));
       gl_FragColor = vec4(mix(base + color.rgb, uBg + color.rgb, glowMask * 0.45), 1.0);
     }`
@@ -362,29 +362,43 @@ export function mountLithoScene(canvasContainer, options = {}) {
   const {
     onProgress = () => {},
     onReady = () => {},
+    onFallback = () => {},
     reducedMotion = false,
     cursorEl = null
   } = options;
 
+  const noop = {
+    setScrollProgress: () => {},
+    setCursorTarget: () => {},
+    dispose: () => {}
+  };
+
+  if (!canvasContainer) {
+    onFallback();
+    onProgress(100);
+    onReady();
+    return noop;
+  }
+
   let isMobile = window.innerWidth <= 768;
   let disposed = false;
+  let contextLost = false;
+  let pageHidden = document.hidden;
   let rafId = null;
 
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({
-      antialias: window.devicePixelRatio < 2,
-      powerPreference: 'high-performance',
+      antialias: !isMobile && window.devicePixelRatio < 2,
+      powerPreference: isMobile ? 'default' : 'high-performance',
       alpha: false
     });
-  } catch (err) {
+    renderer.setClearColor(0x09090b, 1);
+  } catch {
+    onFallback();
     onProgress(100);
     onReady();
-    return {
-      setScrollProgress: () => {},
-      setCursorTarget: () => {},
-      dispose: () => {}
-    };
+    return noop;
   }
 
   renderer.domElement.className = 'hl-litho-canvas';
@@ -392,35 +406,45 @@ export function mountLithoScene(canvasContainer, options = {}) {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 200);
-  camera.position.set(0, 0, reducedMotion ? 12 : 42);
+  camera.position.set(0, 0, reducedMotion ? 12.6 : 38);
 
-  const composer = new EffectComposer(renderer);
-  composer.addPass(new RenderPass(scene, camera));
+  // Skip post-processing pass on mobile and reduced-motion for smoother battery/GPU performance
+  let useComposer = !isMobile && !reducedMotion;
+  let composer = null;
+  let grainPass = null;
+
+  if (useComposer) {
+    composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    grainPass = new ShaderPass(GRAIN_SHADER);
+    grainPass.uniforms.uIntro.value = reducedMotion ? 1 : 0;
+    composer.addPass(grainPass);
+  }
+
+  const getBaseOpacity = () => (isMobile ? 0.36 : 0.6);
 
   const sharedUniforms = {
-    uOpacity: { value: isMobile ? 0.65 : 1.0 },
+    uOpacity: { value: getBaseOpacity() },
     uProgress: { value: 0 },
     uIntro: { value: reducedMotion ? 1 : 0 },
     uTime: { value: 0 },
+    uReduced: { value: reducedMotion ? 1 : 0 },
     uCursor: { value: new THREE.Vector2(0, 0) },
-    uColorA: { value: new THREE.Color('#d9b892') },
-    uColorD: { value: new THREE.Color('#c47a52') }
+    uColorA: { value: new THREE.Color('#93c5fd') },
+    uColorD: { value: new THREE.Color('#3b82f6') }
   };
 
-  const grainPass = new ShaderPass(GRAIN_SHADER);
-  grainPass.uniforms.uIntro.value = reducedMotion ? 1 : 0;
-  composer.addPass(grainPass);
-
-  const dustCount = isMobile ? 380 : 720;
+  // Ambient dust field
+  const dustCount = isMobile ? 220 : 520;
   const dustGeo = new THREE.BufferGeometry();
   const dustPos = new Float32Array(dustCount * 3);
   const dustNorm = new Float32Array(dustCount * 3);
-  const dustOp = new Float32Array(dustCount).fill(0.95);
+  const dustOp = new Float32Array(dustCount).fill(0.75);
   const dustCol = new Float32Array(dustCount * 3);
   const dustScale = new Float32Array(dustCount);
 
   for (let i = 0; i < dustCount; i++) {
-    dustPos[i * 3] = (Math.random() - 0.5) * 22;
+    dustPos[i * 3] = (Math.random() - 0.5) * 24;
     dustPos[i * 3 + 1] = (Math.random() - 0.5) * 20;
     dustPos[i * 3 + 2] = (Math.random() - 0.5) * 18;
     const v = new THREE.Vector3().randomDirection();
@@ -431,7 +455,7 @@ export function mountLithoScene(canvasContainer, options = {}) {
     dustCol[i * 3] = c.r;
     dustCol[i * 3 + 1] = c.g;
     dustCol[i * 3 + 2] = c.b;
-    dustScale[i] = Math.random() * 1.8;
+    dustScale[i] = Math.random() * 1.4;
   }
 
   dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
@@ -455,34 +479,18 @@ export function mountLithoScene(canvasContainer, options = {}) {
   const dustPoints = new THREE.Points(dustGeo, dustMat);
   scene.add(dustPoints);
 
-  let glowSprite = null;
-  if (!isMobile) {
-    const gc = document.createElement('canvas');
-    gc.width = gc.height = 256;
-    const gctx = gc.getContext('2d');
-    const grad = gctx.createRadialGradient(128, 128, 8, 128, 128, 124);
-    grad.addColorStop(0, 'rgba(244, 236, 226, 0.35)');
-    grad.addColorStop(1, 'rgba(244, 236, 226, 0)');
-    gctx.fillStyle = grad;
-    gctx.fillRect(0, 0, 256, 256);
-    const tex = new THREE.CanvasTexture(gc);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    glowSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0.45 }));
-    glowSprite.scale.setScalar(0);
-    scene.add(glowSprite);
-  }
-
+  // Subtle architectural framing offset so hero text on left remains clear
   const STOPS = [
-    new THREE.Vector3(0.4, 1.55, 0),
-    new THREE.Vector3(0, -0.45, 0),
-    new THREE.Vector3(4.8, -0.15, 0)
+    new THREE.Vector3(2.8, 0.4, 0),
+    new THREE.Vector3(0.4, -0.3, 0),
+    new THREE.Vector3(4.2, -0.1, 0)
   ];
 
   let morphPoints = null;
   let morphGeo = null;
   let morphMat = null;
 
-  const pointer = new THREE.Vector2(-0.4, -0.2);
+  const pointer = new THREE.Vector2(0, 0);
   const raycaster = new THREE.Raycaster();
   const hitPlane = new THREE.Mesh(
     new THREE.PlaneGeometry(200, 200),
@@ -495,10 +503,84 @@ export function mountLithoScene(canvasContainer, options = {}) {
   let smoothProgress = 0;
   let introProgress = reducedMotion ? 1 : 0;
   let introActive = false;
-  let cursorSizeTarget = 16;
-  let cursorSizeCurrent = 16;
-  let glowTarget = 2.6;
+  let cursorSizeTarget = 14;
+  let cursorSizeCurrent = 14;
   const clock = new THREE.Clock();
+  const tempPos = new THREE.Vector3();
+
+  const renderFrame = () => {
+    if (disposed || contextLost) return;
+    if (useComposer && composer) {
+      composer.render();
+    } else {
+      renderer.render(scene, camera);
+    }
+  };
+
+  const applyTransform = (delta, elapsed) => {
+    sharedUniforms.uTime.value = elapsed;
+    if (grainPass) grainPass.uniforms.uTime.value = elapsed;
+
+    if (introActive && !reducedMotion && introProgress < 1) {
+      introProgress = Math.min(1, introProgress + delta * 0.65);
+      const easedIntro = 1 - Math.pow(1 - introProgress, 3);
+      sharedUniforms.uIntro.value = easedIntro;
+      if (grainPass) grainPass.uniforms.uIntro.value = easedIntro;
+      camera.position.z = THREE.MathUtils.lerp(38, 12.6, easedIntro);
+    }
+
+    smoothProgress = THREE.MathUtils.lerp(
+      smoothProgress,
+      targetProgress,
+      reducedMotion ? 1 : Math.min(1, delta * 4.8)
+    );
+    sharedUniforms.uProgress.value = smoothProgress;
+
+    if (!reducedMotion) {
+      const camTargetX = pointer.x * (isMobile ? 0.35 : 2.1);
+      const camTargetY = pointer.y * (isMobile ? 0.25 : 1.4);
+      camera.position.x = THREE.MathUtils.lerp(camera.position.x, camTargetX, delta * 3.0);
+      camera.position.y = THREE.MathUtils.lerp(camera.position.y, camTargetY, delta * 3.0);
+      camera.lookAt(0, 0, 0);
+
+      raycaster.setFromCamera(pointer, camera);
+      const hit = raycaster.intersectObject(hitPlane)[0];
+      if (hit) {
+        sharedUniforms.uCursor.value.lerp(new THREE.Vector2(hit.point.x, hit.point.y), delta * 4.0);
+      }
+
+      if (cursorEl && !isMobile) {
+        cursorSizeCurrent = THREE.MathUtils.lerp(cursorSizeCurrent, cursorSizeTarget, delta * 10);
+        cursorEl.style.width = `${cursorSizeCurrent.toFixed(1)}px`;
+      }
+    }
+
+    if (morphPoints) {
+      const mobileScale = isMobile ? 0.52 : 1;
+      const k = Math.min(1.999, Math.max(0, smoothProgress * 2));
+      const idx = Math.floor(k);
+      const localT = k - idx;
+      const easedT = localT < 0.5 ? 2 * localT * localT : 1 - Math.pow(-2 * localT + 2, 2) / 2;
+      if (isMobile) {
+        tempPos.set(0, 0.35, 0);
+      } else {
+        tempPos.lerpVectors(STOPS[idx], STOPS[Math.min(2, idx + 1)], easedT).multiplyScalar(mobileScale);
+      }
+      morphPoints.position.lerp(tempPos, reducedMotion ? 1 : delta * 5.2);
+      if (!reducedMotion) {
+        morphPoints.rotation.y = Math.sin(elapsed * 0.32) * 0.16;
+        morphPoints.rotation.z = Math.sin(-elapsed * 0.26) * 0.05;
+      } else {
+        morphPoints.rotation.y = -0.1;
+        morphPoints.rotation.z = 0;
+      }
+      const fitScale = Math.min(1, camera.aspect / 1.32, window.innerHeight / 720);
+      morphPoints.scale.setScalar(Math.max(0.5, fitScale));
+    }
+
+    dustPoints.rotation.y = smoothProgress * Math.PI * 1.1 + (reducedMotion ? 0 : elapsed * 0.018);
+    dustPoints.rotation.x = smoothProgress * Math.PI * 0.4;
+  };
 
   const handleResize = () => {
     if (disposed) return;
@@ -507,21 +589,24 @@ export function mountLithoScene(canvasContainer, options = {}) {
     const h = window.innerHeight;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
     renderer.setSize(w, h);
     renderer.setPixelRatio(dpr);
-    composer.setSize(w, h);
-    composer.setPixelRatio(dpr);
-    sharedUniforms.uOpacity.value = isMobile ? 0.62 : 1.0;
-    grainPass.uniforms.uResolution.value.set(w, h);
-    grainPass.uniforms.dpr.value = dpr;
-    grainPass.uniforms.uSize.value = w < 540 ? 60 : w < 900 ? 120 : 240;
+    sharedUniforms.uOpacity.value = getBaseOpacity();
+    if (composer && grainPass) {
+      composer.setSize(w, h);
+      composer.setPixelRatio(dpr);
+      grainPass.uniforms.uResolution.value.set(w, h);
+      grainPass.uniforms.uSize.value = w < 540 ? 80 : w < 900 ? 140 : 240;
+    }
+    if (reducedMotion) renderFrame();
   };
 
   handleResize();
   window.addEventListener('resize', handleResize);
 
   const handleMouseMove = (ev) => {
+    if (reducedMotion) return;
     pointer.x = (2 * ev.clientX) / window.innerWidth - 1;
     pointer.y = (-2 * ev.clientY) / window.innerHeight + 1;
     if (cursorEl && !isMobile) {
@@ -531,21 +616,55 @@ export function mountLithoScene(canvasContainer, options = {}) {
   };
   window.addEventListener('mousemove', handleMouseMove, { passive: true });
 
+  const handleContextLost = (e) => {
+    e.preventDefault();
+    contextLost = true;
+    if (rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    onFallback();
+  };
+  renderer.domElement.addEventListener('webglcontextlost', handleContextLost, false);
+
+  const animate = () => {
+    if (disposed || contextLost || pageHidden || reducedMotion) return;
+    rafId = window.requestAnimationFrame(animate);
+    const delta = Math.min(clock.getDelta(), 0.05);
+    const elapsed = clock.getElapsedTime();
+    applyTransform(delta, elapsed);
+    renderFrame();
+  };
+
+  const handleVisibility = () => {
+    pageHidden = document.hidden;
+    if (pageHidden) {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    } else if (!disposed && !contextLost && !reducedMotion && !rafId) {
+      clock.getDelta();
+      animate();
+    }
+  };
+  document.addEventListener('visibilitychange', handleVisibility);
+
   const buildGeometry = async () => {
-    const count = isMobile ? 18000 : 48000;
-    onProgress(22);
-    await new Promise((r) => window.setTimeout(r, 40));
+    const count = isMobile ? 14000 : 40000;
+    onProgress(24);
+    await new Promise((r) => window.setTimeout(r, reducedMotion ? 0 : 24));
     if (disposed) return;
 
     const attr1 = generateTowerPavilion(count);
     shuffleAttribute(attr1);
-    onProgress(52);
-    await new Promise((r) => window.setTimeout(r, 40));
+    onProgress(56);
+    await new Promise((r) => window.setTimeout(r, reducedMotion ? 0 : 24));
     if (disposed) return;
 
     const attr2 = generateGeodesicDome(count);
-    onProgress(78);
-    await new Promise((r) => window.setTimeout(r, 40));
+    onProgress(82);
+    await new Promise((r) => window.setTimeout(r, reducedMotion ? 0 : 24));
     if (disposed) return;
 
     const attr3 = generateFlutedColumn(count);
@@ -569,7 +688,7 @@ export function mountLithoScene(canvasContainer, options = {}) {
       col[i * 3] = c.r;
       col[i * 3 + 1] = c.g;
       col[i * 3 + 2] = c.b;
-      sc[i] = 0.2 + Math.random() * 0.85;
+      sc[i] = 0.2 + Math.random() * 0.8;
     }
 
     morphGeo.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
@@ -590,109 +709,49 @@ export function mountLithoScene(canvasContainer, options = {}) {
 
     morphPoints = new THREE.Points(morphGeo, morphMat);
     morphPoints.frustumCulled = false;
-    morphPoints.position.copy(STOPS[0].clone().multiplyScalar(isMobile ? 0.5 : 1));
+    morphPoints.position.copy(
+      isMobile ? new THREE.Vector3(0, 0.35, 0) : STOPS[0]
+    );
     scene.add(morphPoints);
 
     onProgress(100);
     introActive = true;
+    applyTransform(0.016, 0);
+    renderFrame();
     onReady();
   };
 
   buildGeometry();
-
-  const tempPos = new THREE.Vector3();
-
-  const animate = () => {
-    if (disposed) return;
-    rafId = window.requestAnimationFrame(animate);
-
-    const delta = Math.min(clock.getDelta(), 0.05);
-    const elapsed = clock.getElapsedTime();
-
-    sharedUniforms.uTime.value = elapsed;
-    grainPass.uniforms.uTime.value = elapsed;
-
-    if (introActive && !reducedMotion && introProgress < 1) {
-      introProgress = Math.min(1, introProgress + delta * 0.55);
-      const easedIntro = 1 - Math.pow(1 - introProgress, 3);
-      sharedUniforms.uIntro.value = easedIntro;
-      grainPass.uniforms.uIntro.value = easedIntro;
-      camera.position.z = THREE.MathUtils.lerp(42, 12.2, easedIntro);
-    }
-
-    smoothProgress = THREE.MathUtils.lerp(
-      smoothProgress,
-      targetProgress,
-      reducedMotion ? 1 : Math.min(1, delta * 5.2)
-    );
-    sharedUniforms.uProgress.value = smoothProgress;
-
-    const camTargetX = pointer.x * (isMobile ? 0.6 : 2.8);
-    const camTargetY = pointer.y * (isMobile ? 0.4 : 2.0);
-    camera.position.x = THREE.MathUtils.lerp(camera.position.x, camTargetX, delta * 3.5);
-    camera.position.y = THREE.MathUtils.lerp(camera.position.y, camTargetY, delta * 3.5);
-    camera.lookAt(0, 0, 0);
-
-    raycaster.setFromCamera(pointer, camera);
-    const hit = raycaster.intersectObject(hitPlane)[0];
-    if (hit) {
-      sharedUniforms.uCursor.value.lerp(new THREE.Vector2(hit.point.x, hit.point.y), delta * 4.5);
-      if (glowSprite && !isMobile) {
-        glowSprite.scale.setScalar(THREE.MathUtils.lerp(glowSprite.scale.x, glowTarget, delta * 8));
-        glowSprite.position.lerp(new THREE.Vector3(hit.point.x, hit.point.y, 1), delta * 6);
-      }
-    }
-
-    if (cursorEl && !isMobile) {
-      cursorSizeCurrent = THREE.MathUtils.lerp(cursorSizeCurrent, cursorSizeTarget, delta * 10);
-      cursorEl.style.width = `${cursorSizeCurrent.toFixed(1)}px`;
-    }
-
-    if (morphPoints) {
-      const mobileScale = isMobile ? 0.55 : 1;
-      const k = Math.min(1.999, Math.max(0, smoothProgress * 2));
-      const idx = Math.floor(k);
-      const localT = k - idx;
-      const easedT = localT < 0.5 ? 2 * localT * localT : 1 - Math.pow(-2 * localT + 2, 2) / 2;
-      tempPos.lerpVectors(STOPS[idx], STOPS[Math.min(2, idx + 1)], easedT).multiplyScalar(mobileScale);
-      morphPoints.position.lerp(tempPos, delta * 6);
-      morphPoints.rotation.y = Math.sin(elapsed * 0.42) * 0.2;
-      morphPoints.rotation.z = Math.sin(-elapsed * 0.35) * 0.08;
-      const fitScale = Math.min(1, camera.aspect / 1.25, window.innerHeight / 700);
-      morphPoints.scale.setScalar(Math.max(0.55, fitScale));
-    }
-
-    dustPoints.rotation.y = smoothProgress * Math.PI * 1.4 + elapsed * 0.025;
-    dustPoints.rotation.x = smoothProgress * Math.PI * 0.6;
-
-    composer.render();
-  };
-
-  animate();
+  if (!reducedMotion && !pageHidden) {
+    animate();
+  }
 
   return {
     setScrollProgress: (p) => {
       targetProgress = Math.max(0, Math.min(1, p));
+      if (reducedMotion) {
+        smoothProgress = targetProgress;
+        applyTransform(0.016, 0);
+        renderFrame();
+      }
     },
-    setCursorTarget: (sizePx, glowScale = 0) => {
+    setCursorTarget: (sizePx) => {
       cursorSizeTarget = sizePx;
-      glowTarget = glowScale;
     },
     dispose: () => {
       disposed = true;
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
       if (morphGeo) morphGeo.dispose();
       if (morphMat) morphMat.dispose();
       dustGeo.dispose();
       dustMat.dispose();
       hitPlane.geometry.dispose();
       hitPlane.material.dispose();
-      if (glowSprite) {
-        glowSprite.material.map?.dispose();
-        glowSprite.material.dispose();
-      }
+      if (composer) composer.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode) {
         renderer.domElement.parentNode.removeChild(renderer.domElement);

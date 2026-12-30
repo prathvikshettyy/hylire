@@ -1,129 +1,117 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { BarChart2, Receipt } from 'lucide-react';
+import { BarChart3, Receipt, ArrowRight } from 'lucide-react';
 
 const BudgetComparisonChart = ({ projectCompData = [], onSelectProjectForSpend }) => {
+  const hasProjects = Array.isArray(projectCompData) && projectCompData.length > 0;
+
   return (
-    <div className="card">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-        <h2 className="card-title" style={{ display: 'flex', alignItems: 'center', gap: 8, margin: 0 }}>
-          <BarChart2 size={18} style={{ color: 'var(--accent-color)' }} />
-          Budget vs Spend Breakdown
-        </h2>
-        <Link to="/projects" style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--ink)', textDecoration: 'none' }}>
-          View all →
+    <section className="dash-panel" aria-label="Project budget comparison">
+      <div className="dash-panel-header">
+        <div className="dash-panel-heading">
+          <h2 className="dash-panel-title">
+            <BarChart3 size={18} strokeWidth={1.85} aria-hidden="true" />
+            Project Budget Comparison
+          </h2>
+          <p className="dash-panel-subtitle">Allocated budget vs. recorded expenditure (₹ Lakhs)</p>
+        </div>
+        <Link to="/projects" className="dash-panel-link">
+          <span>View all</span>
+          <ArrowRight size={13} strokeWidth={2} aria-hidden="true" />
         </Link>
       </div>
 
-      {projectCompData.length > 0 ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {projectCompData.map((p, idx) => {
-            const allocated = Number(p.allocated) || 0;
-            const spent = Number(p.spent) || 0;
-            const spentPercent = allocated > 0 ? Math.min(100, Math.round((spent / allocated) * 100)) : 0;
-            const remaining = Math.max(0, allocated - spent);
-            const isOver = spent > allocated && allocated > 0;
+      {hasProjects ? (
+        <>
+          <div className="dash-legend" aria-hidden="true">
+            <span className="dash-legend-item">
+              <span className="dash-legend-swatch" style={{ background: 'var(--color-success)' }} />
+              On track (&lt;85%)
+            </span>
+            <span className="dash-legend-item">
+              <span className="dash-legend-swatch" style={{ background: 'var(--color-warning)' }} />
+              High (85–100%)
+            </span>
+            <span className="dash-legend-item">
+              <span className="dash-legend-swatch" style={{ background: 'var(--color-error)' }} />
+              Over budget
+            </span>
+          </div>
 
-            return (
-              <div key={p.id || idx} className="glass-nested-row">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6, fontSize: '0.85rem' }}>
-                  <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{p.name}</span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <span style={{ color: isOver ? 'var(--danger)' : 'var(--text-muted)', fontSize: '0.8rem', fontWeight: 600 }}>
-                      Spent: ₹{spent.toFixed(2)}L / <strong style={{ color: 'var(--text-primary)' }}>₹{allocated.toFixed(2)}L</strong>
+          <div className="dash-budget-list">
+            {projectCompData.map((p, idx) => {
+              const allocated = Number(p.allocated) || 0;
+              const spent = Number(p.spent) || 0;
+              const spentPercent = allocated > 0 ? Math.min(100, Math.round((spent / allocated) * 100)) : 0;
+              const remaining = Math.max(0, allocated - spent);
+              const isOver = spent > allocated && allocated > 0;
+
+              return (
+                <div key={p.id || idx} className="dash-budget-row">
+                  <div className="dash-budget-row-top">
+                    <span className="dash-budget-name" title={p.name}>
+                      {p.name}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onSelectProjectForSpend({
-                          id: p.id,
-                          name: p.name,
-                          budget: p.rawAllocated,
-                          spent: p.rawSpent
-                        })
-                      }
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 4,
-                        padding: '4px 8px',
-                        fontSize: '0.75rem',
-                        fontWeight: 700,
-                        backgroundColor: 'var(--soft)',
-                        color: 'var(--ink)',
-                        border: '1px solid var(--line)',
-                        borderRadius: 4,
-                        cursor: 'pointer'
-                      }}
-                    >
-                      <Receipt size={12} />
-                      <span>Breakdown</span>
-                    </button>
+                    <div className="dash-budget-actions">
+                      <span className={`dash-budget-figure ${isOver ? 'is-danger' : ''}`}>
+                        ₹{spent.toFixed(2)}L / <strong>₹{allocated.toFixed(2)}L</strong>
+                      </span>
+                      <button
+                        type="button"
+                        className="dash-btn-outline"
+                        onClick={() =>
+                          onSelectProjectForSpend({
+                            id: p.id,
+                            name: p.name,
+                            budget: p.rawAllocated,
+                            spent: p.rawSpent
+                          })
+                        }
+                      >
+                        <Receipt size={12} strokeWidth={1.9} aria-hidden="true" />
+                        <span>Breakdown</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Utilization Bar */}
+                  <div className="dash-progress-track is-md" aria-hidden="true">
+                    {isOver ? (
+                      <div style={{ display: 'flex', width: '100%', height: '100%' }}>
+                        <div style={{ width: '70%', height: '100%', backgroundColor: 'var(--color-info)' }} />
+                        <div className="hazard-stripe" style={{ width: '30%', height: '100%' }} />
+                      </div>
+                    ) : (
+                      <div
+                        className={`dash-progress-fill ${spentPercent > 85 ? 'is-warning' : 'is-success'}`}
+                        style={{ width: `${spentPercent}%` }}
+                      />
+                    )}
+                  </div>
+
+                  <div className="dash-budget-row-foot">
+                    <span>Utilised: {spentPercent}%</span>
+                    <span className={isOver ? 'is-danger' : ''}>
+                      {isOver
+                        ? `Over budget by ₹${(spent - allocated).toFixed(2)}L`
+                        : `Remaining: ₹${remaining.toFixed(2)}L`}
+                    </span>
                   </div>
                 </div>
-
-                {/* Dual Stacked Progress Bar */}
-                <div
-                  style={{
-                    width: '100%',
-                    height: 12,
-                    background: 'var(--bg-subtle)',
-                    borderRadius: 6,
-                    border: '1px solid var(--line)',
-                    overflow: 'hidden',
-                    position: 'relative'
-                  }}
-                >
-                  {isOver ? (
-                    <div style={{ display: 'flex', width: '100%', height: '100%' }}>
-                      <div style={{ width: '70%', height: '100%', backgroundColor: 'var(--info)' }} />
-                      <div className="hazard-stripe" style={{ width: '30%', height: '100%' }} />
-                    </div>
-                  ) : (
-                    <div
-                      style={{
-                        width: `${spentPercent}%`,
-                        height: '100%',
-                        backgroundColor: spentPercent > 85 ? 'var(--warning)' : 'var(--success)',
-                        borderRadius: 5,
-                        transition: 'width 0.8s ease-in-out'
-                      }}
-                    />
-                  )}
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-dim)' }}>
-                  <span>Utilised: {spentPercent}%</span>
-                  <span>
-                    {isOver
-                      ? `Over budget by ₹${(spent - allocated).toFixed(2)}L`
-                      : `Remaining: ₹${remaining.toFixed(2)}L`}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        </>
       ) : (
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            minHeight: 180,
-            color: 'var(--text-dim)',
-            textAlign: 'center',
-            gap: 8
-          }}
-        >
-          <BarChart2 size={36} style={{ opacity: 0.4 }} />
-          <p style={{ fontSize: '0.85rem' }}>No projects available for budget breakdown graph.</p>
-          <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-            Create a project in the Projects module to track expenditure.
+        <div className="dash-empty">
+          <BarChart3 size={28} strokeWidth={1.5} aria-hidden="true" />
+          <p className="dash-empty-title">No project budgets available</p>
+          <p className="dash-empty-desc">
+            Create a project in the Projects module to compare budgets and expenditure.
           </p>
         </div>
       )}
-    </div>
+    </section>
   );
 };
 

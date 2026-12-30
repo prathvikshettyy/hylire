@@ -1,59 +1,77 @@
 import React from 'react';
 import { MapPin } from 'lucide-react';
 
+const getSiteStatusClass = (status) => {
+  const normalized = String(status || '').toLowerCase();
+  if (normalized === 'active' || normalized === 'completed') return 'is-success';
+  if (normalized === 'paused' || normalized === 'on-hold' || normalized === 'planning') return 'is-warning';
+  if (normalized === 'delayed' || normalized === 'inactive') return 'is-danger';
+  return 'is-info';
+};
+
 const SiteProgressOverview = ({ siteStats = [] }) => {
+  const hasSites = Array.isArray(siteStats) && siteStats.length > 0;
+
   return (
-    <div className="card">
-      <h2 className="card-title">
-        <MapPin size={18} /> Active Sites Progress
-      </h2>
-      {Array.isArray(siteStats) && siteStats.length > 0 ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20, marginTop: 12 }}>
-          {siteStats.map((site) => (
-            <div key={site.siteId || site.id} className="glass-nested-row">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>{site.name}</span>
-                <span className="badge badge-success" style={{ fontSize: '0.65rem' }}>
-                  {site.status}
-                </span>
+    <section className="dash-panel" aria-label="Active sites progress">
+      <div className="dash-panel-header">
+        <div className="dash-panel-heading">
+          <h2 className="dash-panel-title">
+            <MapPin size={18} strokeWidth={1.85} aria-hidden="true" />
+            Active Sites Progress
+          </h2>
+          <p className="dash-panel-subtitle">Task completion status across construction sites</p>
+        </div>
+        {hasSites && (
+          <span className="dash-pill is-info">
+            {siteStats.length} {siteStats.length === 1 ? 'Site' : 'Sites'}
+          </span>
+        )}
+      </div>
+
+      {hasSites ? (
+        <div className="dash-site-list">
+          {siteStats.map((site) => {
+            const pct = Math.min(100, Math.max(0, Number(site.progressPercent ?? site.progress) || 0));
+            return (
+              <div key={site.siteId || site.id} className="dash-site-row">
+                <div className="dash-site-top">
+                  <div>
+                    <div className="dash-site-name">{site.name}</div>
+                    {site.projectName && (
+                      <div className="dash-site-project">{site.projectName}</div>
+                    )}
+                  </div>
+                  <span className={`dash-pill ${getSiteStatusClass(site.status)}`}>
+                    {site.status || 'Unknown'}
+                  </span>
+                </div>
+                <div className="dash-progress-track" aria-hidden="true">
+                  <div
+                    className={`dash-progress-fill ${pct >= 100 ? 'is-success' : ''}`}
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+                <div className="dash-site-meta">
+                  <span>
+                    {site.completedTasks} / {site.totalTasks} tasks completed
+                  </span>
+                  <span className="dash-site-pct">{pct}%</span>
+                </div>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                <span>
-                  Tasks: {site.completedTasks} / {site.totalTasks} completed
-                </span>
-                <span>{site.progressPercent ?? site.progress ?? 0}%</span>
-              </div>
-              <div style={{ width: '100%', height: 6, background: 'var(--bg-subtle)', borderRadius: 3, overflow: 'hidden' }}>
-                <div
-                  style={{
-                    width: `${site.progressPercent ?? site.progress ?? 0}%`,
-                    height: '100%',
-                    background: 'linear-gradient(90deg, var(--primary-color), var(--accent-color))',
-                    borderRadius: 3
-                  }}
-                />
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       ) : (
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            minHeight: 140,
-            color: 'var(--text-dim)',
-            textAlign: 'center',
-            marginTop: 12
-          }}
-        >
-          <MapPin size={32} style={{ opacity: 0.4, marginBottom: 8 }} />
-          <p style={{ fontSize: '0.85rem' }}>No active site task progress logged.</p>
+        <div className="dash-empty">
+          <MapPin size={28} strokeWidth={1.5} aria-hidden="true" />
+          <p className="dash-empty-title">No active site progress yet</p>
+          <p className="dash-empty-desc">
+            Add sites and assign tasks to track execution progress here.
+          </p>
         </div>
       )}
-    </div>
+    </section>
   );
 };
 

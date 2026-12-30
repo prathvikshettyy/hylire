@@ -1,21 +1,20 @@
 import React, { useState } from 'react';
-import { Users } from 'lucide-react';
-import SearchBar from '../../components/common/SearchBar';
+import { Users, Search, X } from 'lucide-react';
 import { getInitials } from '../../utils/formatters';
 
-const getRoleBadgeClass = (role) => {
+const getRolePillClass = (role) => {
   switch (role) {
     case 'builder':
     case 'admin':
-    case 'client':
-      return 'badge-info';
+      return 'is-copper';
     case 'engineer':
-      return 'badge-success';
+      return 'is-success';
     case 'contractor':
-      return 'badge-warning';
+      return 'is-warning';
+    case 'client':
     case 'worker':
     default:
-      return 'badge-secondary';
+      return 'is-info';
   }
 };
 
@@ -23,39 +22,57 @@ const UsersDirectory = ({ users = [] }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
 
+  const q = searchQuery.trim().toLowerCase();
   const filteredUsers = users.filter((u) => {
     const matchesSearch =
-      (u.fullName && u.fullName.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      (u.email && u.email.toLowerCase().includes(searchQuery.toLowerCase()));
+      !q ||
+      (u.fullName && u.fullName.toLowerCase().includes(q)) ||
+      (u.email && u.email.toLowerCase().includes(q));
     const matchesRole = roleFilter === 'all' || u.role === roleFilter;
     return matchesSearch && matchesRole;
   });
 
   return (
-    <div className="card" style={{ padding: 28 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-        <h2 className="card-title" style={{ display: 'flex', alignItems: 'center', gap: 10, margin: 0, fontSize: '1.2rem' }}>
-          <Users size={18} />
-          Active System Users ({filteredUsers.length})
+    <section className="usr-panel" aria-label="Active system users directory">
+      <div className="est-panel-head">
+        <h2 className="est-panel-title">
+          <Users size={17} strokeWidth={1.85} aria-hidden="true" />
+          <span>Users Directory</span>
         </h2>
+        <span className="dash-pill is-info">
+          {filteredUsers.length} of {users.length}
+        </span>
       </div>
 
-      {/* Search and Filters */}
-      <div style={{ display: 'flex', gap: 10, marginBottom: 16, flexWrap: 'wrap' }}>
-        <SearchBar
-          value={searchQuery}
-          onChange={setSearchQuery}
-          placeholder="Search user..."
-          iconSize={14}
-          containerStyle={{ flex: 1, minWidth: 160 }}
-          inputStyle={{ paddingLeft: 30, fontSize: '0.8rem', height: 36 }}
-        />
+      {/* Search and Role Filter */}
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+        <div className="ops-search-wrap" style={{ maxWidth: 'none' }}>
+          <Search size={14} className="ops-search-icon" aria-hidden="true" />
+          <input
+            type="search"
+            className="ops-search-input"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search by name or email..."
+            aria-label="Search users"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              className="ops-search-clear"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
+            >
+              <X size={13} />
+            </button>
+          )}
+        </div>
 
         <select
-          className="form-select"
+          className="ops-select-compact"
           value={roleFilter}
           onChange={(e) => setRoleFilter(e.target.value)}
-          style={{ width: 'auto', fontSize: '0.8rem', height: 36 }}
+          aria-label="Filter users by role"
         >
           <option value="all">All Roles</option>
           <option value="builder">Builder</option>
@@ -66,62 +83,33 @@ const UsersDirectory = ({ users = [] }) => {
         </select>
       </div>
 
-      {/* Users List */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxHeight: 420, overflowY: 'auto', paddingRight: 4 }}>
-        {filteredUsers.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '30px 10px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-            No accounts match the current filter.
-          </div>
-        ) : (
-          filteredUsers.map((u) => (
-            <div
-              key={u.id || u.email}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '10px 14px',
-                background: 'var(--bg-subtle)',
-                borderRadius: 10,
-                border: '1px solid var(--border-color)',
-                transition: 'var(--transition-smooth)'
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <div
-                  style={{
-                    width: 36,
-                    height: 36,
-                    borderRadius: '50%',
-                    background: 'linear-gradient(135deg, var(--primary-color), var(--secondary-color))',
-                    color: '#fff',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontWeight: 700,
-                    fontSize: '0.85rem'
-                  }}
-                >
+      {filteredUsers.length === 0 ? (
+        <div className="dash-empty">
+          <Users size={28} strokeWidth={1.5} aria-hidden="true" />
+          <p className="dash-empty-title">No matching accounts</p>
+          <p className="dash-empty-desc">Try clearing the search query or role filter.</p>
+        </div>
+      ) : (
+        <div className="usr-list">
+          {filteredUsers.map((u) => (
+            <article key={u.id || u.email} className="usr-row">
+              <div className="usr-row-main">
+                <span className="usr-avatar" aria-hidden="true">
                   {getInitials(u.fullName || u.email)}
-                </div>
-                <div>
-                  <div style={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--text-primary)' }}>
-                    {u.fullName || 'User'}
-                  </div>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>{u.email}</div>
-                </div>
-              </div>
-
-              <div>
-                <span className={`badge ${getRoleBadgeClass(u.role)}`} style={{ textTransform: 'capitalize', fontSize: '0.7rem' }}>
-                  {u.role}
                 </span>
+                <div className="usr-meta">
+                  <span className="usr-name">{u.fullName || 'User'}</span>
+                  <span className="usr-email">{u.email}</span>
+                </div>
               </div>
-            </div>
-          ))
-        )}
-      </div>
-    </div>
+              <span className={`dash-pill ${getRolePillClass(u.role)}`}>
+                {u.role}
+              </span>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
   );
 };
 
