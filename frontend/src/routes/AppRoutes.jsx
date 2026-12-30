@@ -8,6 +8,7 @@ import MainLayout from '../components/layout/MainLayout';
 
 // Pages
 import Login from '../pages/authentication/Login';
+import Showcase from '../pages/showcase/Showcase';
 import Register from '../pages/authentication/Register';
 import Dashboard from '../pages/dashboard/Dashboard';
 import Projects from '../pages/projects/Projects';
@@ -40,6 +41,9 @@ const AppRoutes = () => {
   return (
     <BrowserRouter>
       <Routes>
+        {/* Public 3D Architectural Showcase */}
+        <Route path="/showcase" element={<Showcase />} />
+
         {/* Public Authentication Routes */}
         <Route
           path="/login"

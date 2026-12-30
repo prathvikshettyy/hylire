@@ -11,6 +11,7 @@ import {
   User,
   UserPlus,
   LogOut,
+  Sparkles,
   X
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
@@ -28,15 +29,16 @@ const Sidebar = ({ isOpen = false, onClose }) => {
   const links = [
     ...(!isWorker
       ? [
-          { path: '/', label: 'Dashboard', icon: LayoutDashboard },
-          { path: '/projects', label: 'Projects', icon: FolderKanban },
-          { path: '/sites', label: 'Construction Sites', icon: HardHat }
-        ]
+        { path: '/', label: 'Dashboard', icon: LayoutDashboard },
+        { path: '/projects', label: 'Projects', icon: FolderKanban },
+        { path: '/sites', label: 'Construction Sites', icon: HardHat }
+      ]
       : []),
     { path: '/tasks', label: 'Tasks', icon: CheckSquare },
     { path: '/calculators', label: 'Estimator tools', icon: Calculator },
     { path: '/documents', label: 'Document Vault', icon: FileText },
     { path: '/chat', label: 'Team Collaboration', icon: MessageSquare },
+    ...(!isWorker ? [{ path: '/showcase', label: 'Showcase View', icon: Sparkles }] : []),
     ...(isBuilder ? [{ path: '/register', label: 'Create Account', icon: UserPlus }] : []),
     { path: '/profile', label: 'User Profile', icon: User }
   ];

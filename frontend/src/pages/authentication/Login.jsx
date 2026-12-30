@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
+import { Sparkles } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { DEMO_LOGINS } from '../../utils/constants';
 import ThemeToggle from '../../components/common/ThemeToggle';
@@ -52,6 +53,30 @@ const Login = () => {
         <div className="bg-orb orb-1" />
         <div className="bg-orb orb-2" />
       </div>
+
+      {/* Floating Showcase Link */}
+      <Link
+        to="/showcase"
+        className="auth-theme-floating"
+        style={{
+          position: 'absolute',
+          top: '24px',
+          left: '24px',
+          right: 'auto',
+          zIndex: 10,
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 6,
+          textDecoration: 'none',
+          color: 'var(--text-primary)',
+          fontSize: '0.8rem',
+          fontWeight: 600,
+          padding: '8px 14px'
+        }}
+      >
+        <Sparkles size={14} style={{ color: 'var(--primary-color)' }} />
+        <span>Showcase</span>
+      </Link>
 
       {/* Floating Theme Selector */}
       <div
