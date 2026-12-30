@@ -99,7 +99,7 @@ const RecentActivities = () => {
             gap: 10
           }}
         >
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+          <div className="form-grid-2" style={{ gap: 8 }}>
             <div>
               <label style={{ fontSize: '0.72rem', color: 'var(--text-dim)', display: 'block', marginBottom: 2 }}>
                 Project

@@ -16,6 +16,7 @@ const Modal = ({ isOpen = true, onClose, children, maxWidth = 800, zIndex = 9999
 
   return (
     <div
+      className="modal-overlay"
       onClick={(e) => {
         if (e.target === e.currentTarget && onClose) onClose();
       }}
@@ -36,6 +37,7 @@ const Modal = ({ isOpen = true, onClose, children, maxWidth = 800, zIndex = 9999
       }}
     >
       <div
+        className="modal-dialog"
         style={{
           backgroundColor: 'var(--panel)',
           border: '1px solid var(--line)',

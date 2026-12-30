@@ -38,10 +38,9 @@ const Tasks = () => {
           <p style={{ color: 'var(--text-muted)' }}>Organize daily operations and manage workforce checklists</p>
         </div>
 
-        <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+        <div className="page-controls-row">
           <select
-            className="form-select"
-            style={{ width: 'auto', minWidth: 200 }}
+            className="form-select responsive-select"
             value={selectedSiteId}
             onChange={(e) => setSelectedSiteId(e.target.value)}
           >

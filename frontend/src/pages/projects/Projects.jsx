@@ -92,7 +92,7 @@ const Projects = () => {
       {showAddForm ? (
         <CreateProject clients={clients} onCreate={handleCreate} onCancel={() => setShowAddForm(false)} />
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: 20 }}>
+        <div className="cards-grid-lg">
           {projects.map((project) => (
             <ProjectCard
               key={project.id}

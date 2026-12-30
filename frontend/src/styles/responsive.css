@@ -1,5 +1,5 @@
 /* ==========================================================================
-   RESPONSIVE LAYOUT OVERRIDES
+   RESPONSIVE LAYOUT OVERRIDES & MOBILE UTILITIES
    ========================================================================== */
 
 .split-grid-register {
@@ -28,23 +28,205 @@
   gap: 24px;
 }
 
+/* Shared responsive grids for cards and forms */
+.cards-grid-lg {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 20px;
+}
+
+.cards-grid-md {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 24px;
+}
+
+.cards-grid-vault {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 16px;
+}
+
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.form-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.page-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.page-controls-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.responsive-select {
+  width: auto;
+  min-width: 220px;
+}
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 @media (max-width: 1024px) {
   .split-grid-documents,
   .split-grid-chat {
     grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .calc-results-sticky {
+    position: static;
   }
 }
 
 @media (max-width: 768px) {
+  /* Prevent horizontal overflow & give room for fixed bottom nav */
+  html,
+  body {
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+
   .main-view {
-    padding: 20px 16px;
+    padding: 16px 14px calc(88px + env(safe-area-inset-bottom));
+    gap: 16px;
   }
 
-  .header {
-    padding: 0 16px;
+  /* Scale down oversized headings */
+  .header-title,
+  .main-view h1 {
+    font-size: 1.45rem !important;
+    line-height: 1.25;
   }
 
-  .split-grid-register {
+  .card {
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .card-title {
+    font-size: 1.02rem;
+    margin-bottom: 12px;
+  }
+
+  /* Prevent iOS auto-zoom when focusing inputs */
+  .form-input,
+  .form-select,
+  .form-textarea {
+    font-size: 16px;
+    min-height: 44px;
+    padding: 10px 12px;
+  }
+
+  .btn {
+    min-height: 44px;
+    padding: 10px 16px;
+    font-size: 0.9rem;
+  }
+
+  /* Collapse multi-column grids cleanly to single column on phones */
+  .split-grid-register,
+  .split-grid-analytics,
+  .cards-grid-lg,
+  .cards-grid-md,
+  .cards-grid-vault,
+  .form-grid-3 {
     grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .page-header-row {
+    align-items: stretch;
+  }
+
+  .page-controls-row {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .page-controls-row > * {
+    width: 100%;
+  }
+
+  .responsive-select {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  /* Mobile Modal Sheet Sizing */
+  .modal-overlay {
+    padding: 10px !important;
+    align-items: flex-end !important;
+  }
+
+  .modal-dialog {
+    max-height: 92dvh !important;
+    border-radius: 18px 18px 12px 12px !important;
+  }
+
+  .modal-body-pad {
+    padding: 18px 16px !important;
+  }
+
+  /* Auth pages (Login) */
+  .auth-wrapper {
+    padding: 72px 16px 24px;
+    align-items: flex-start;
+  }
+
+  .auth-theme-floating {
+    top: 14px !important;
+    right: 14px !important;
+    padding: 4px 10px;
+  }
+
+  .auth-card {
+    padding: 24px 20px;
+    border-radius: 18px;
+  }
+
+  .auth-header {
+    margin-bottom: 22px;
+  }
+
+  .auth-title {
+    font-size: 1.5rem;
+  }
+
+  /* Compact quick demo buttons & touch targets */
+  .btn-theme-toggle {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (max-width: 520px) {
+  .form-grid-2 {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .header-status-pill {
+    display: none;
   }
 }

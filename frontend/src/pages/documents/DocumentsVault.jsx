@@ -52,11 +52,10 @@ const DocumentsVault = () => {
         </div>
 
         {/* Project Selector */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div className="page-controls-row">
           <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 600 }}>Active Project:</span>
           <select
-            className="form-select"
-            style={{ width: 'auto', minWidth: 260 }}
+            className="form-select responsive-select"
             value={selectedProjectId}
             onChange={(e) => setSelectedProjectId(e.target.value)}
           >

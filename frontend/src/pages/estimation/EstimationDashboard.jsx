@@ -235,14 +235,14 @@ const EstimationDashboard = () => {
         </div>
 
         {/* Project Selector, Site Selector & Print Export */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+        <div className="page-controls-row">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 600, whiteSpace: 'nowrap' }}>
               Project:
             </span>
             <select
-              className="form-select"
-              style={{ width: 'auto', minWidth: 180, height: 38, padding: '0 12px', fontSize: '0.85rem' }}
+              className="form-select responsive-select"
+              style={{ height: 38, padding: '0 12px', fontSize: '0.85rem' }}
               value={projectId}
               onChange={(e) => {
                 setProjectId(e.target.value);
@@ -262,8 +262,8 @@ const EstimationDashboard = () => {
               Target Site:
             </span>
             <select
-              className="form-select"
-              style={{ width: 'auto', minWidth: 200, height: 38, padding: '0 12px', fontSize: '0.85rem' }}
+              className="form-select responsive-select"
+              style={{ height: 38, padding: '0 12px', fontSize: '0.85rem' }}
               value={siteId}
               onChange={(e) => setSiteId(e.target.value)}
             >

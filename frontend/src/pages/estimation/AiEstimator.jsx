@@ -133,7 +133,7 @@ const AiEstimator = ({
             <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--primary-color)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
               1. Architectural Dimensions
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <div className="form-grid-2">
               <div className="form-group">
                 <label className="form-label">Floor Area (Sq Ft)</label>
                 <input
@@ -174,7 +174,7 @@ const AiEstimator = ({
               </strong>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <div className="form-grid-2">
               <div className="form-group">
                 <label className="form-label">Finishing Quality Tier</label>
                 <select
@@ -209,7 +209,7 @@ const AiEstimator = ({
             <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--accent-color)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
               2. Structural RCC &amp; Steel Reinforcement
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 }}>
+            <div className="form-grid-3">
               <div className="form-group">
                 <label className="form-label">Concrete Grade</label>
                 <select
@@ -257,7 +257,7 @@ const AiEstimator = ({
             <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--color-warning)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
               3. Masonry, Openings &amp; Wastage
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <div className="form-grid-2">
               <div className="form-group">
                 <label className="form-label">Wall Thickness</label>
                 <select
@@ -282,7 +282,7 @@ const AiEstimator = ({
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <div className="form-grid-2">
               <div className="form-group">
                 <label className="form-label">Wall Area Ratio</label>
                 <input
@@ -315,7 +315,7 @@ const AiEstimator = ({
             <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--color-success)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
               4. Surface Plaster &amp; Vitrified Flooring
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
+            <div className="form-grid-3">
               <div className="form-group">
                 <label className="form-label">Plaster Thickness</label>
                 <select
@@ -405,10 +405,8 @@ const AiEstimator = ({
 
             {/* 3 Model Comparison Row */}
             <div
+              className="form-grid-3"
               style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(3, 1fr)',
-                gap: 10,
                 marginTop: 18,
                 borderTop: '1px solid var(--border-color)',
                 paddingTop: 14
@@ -472,7 +470,7 @@ const AiEstimator = ({
               </span>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12 }}>
+            <div className="form-grid-2">
               <div style={{ padding: 12, background: 'var(--bg-subtle)', borderRadius: 10, border: '1px solid var(--border-color)' }}>
                 <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 6 }}>
                   📦 Cement Requirement
@@ -557,14 +555,16 @@ const AiEstimator = ({
 
               <div
                 style={{
-                  gridColumn: 'span 2',
+                  gridColumn: '1 / -1',
                   padding: 12,
                   background: 'var(--bg-subtle)',
                   borderRadius: 10,
                   border: '1px solid var(--border-color)',
                   display: 'flex',
                   justifyContent: 'space-between',
-                  alignItems: 'center'
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: 8
                 }}
               >
                 <div>

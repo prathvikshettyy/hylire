@@ -97,7 +97,7 @@ const CreateTask = ({ sites = [], defaultSiteId = '', team = [], onCreate, onCan
           />
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+        <div className="form-grid-2">
           <div className="form-group">
             <label className="form-label">Assign To</label>
             <select className="form-select" value={assignedTo} onChange={(e) => setAssignedTo(e.target.value)}>

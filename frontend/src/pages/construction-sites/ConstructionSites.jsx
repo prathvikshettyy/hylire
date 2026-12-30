@@ -30,7 +30,7 @@ const ConstructionSites = () => {
 
   return (
     <div className="main-view">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div className="page-header-row">
         <div>
           <h1 className="header-title" style={{ fontSize: '2rem' }}>
             Construction Sites
@@ -58,7 +58,7 @@ const ConstructionSites = () => {
           onCancel={() => setShowAddForm(false)}
         />
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: 24 }}>
+        <div className="cards-grid-md">
           {sites.map((site) => (
             <SiteCard
               key={site.id}

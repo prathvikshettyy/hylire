@@ -38,8 +38,7 @@ const TeamCollaboration = () => {
         </div>
 
         <select
-          className="form-select"
-          style={{ width: 'auto', minWidth: 240 }}
+          className="form-select responsive-select"
           value={selectedProjectId}
           onChange={(e) => setSelectedProjectId(e.target.value)}
         >

@@ -38,7 +38,7 @@ const EditProjectModal = ({ project, onSave, onClose }) => {
 
   return (
     <Modal isOpen={Boolean(project)} onClose={onClose} maxWidth={600}>
-      <div style={{ padding: 28 }}>
+      <div className="modal-body-pad" style={{ padding: 28 }}>
         <div
           style={{
             display: 'flex',
@@ -106,7 +106,7 @@ const EditProjectModal = ({ project, onSave, onClose }) => {
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+          <div className="form-grid-2">
             <div className="form-group" style={{ marginBottom: 0 }}>
               <label className="form-label">Allocated Budget (₹)</label>
               <input
@@ -131,7 +131,7 @@ const EditProjectModal = ({ project, onSave, onClose }) => {
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+          <div className="form-grid-2">
             <div className="form-group" style={{ marginBottom: 0 }}>
               <label className="form-label">Start Date</label>
               <input

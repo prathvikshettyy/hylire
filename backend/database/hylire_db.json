@@ -431,6 +431,24 @@
       "messageText": "hi",
       "fileUrl": null,
       "createdAt": "2026-11-06T15:39:07.461Z"
+    },
+    {
+      "id": "msg-1793980520492-358",
+      "projectId": "p-1793822033977",
+      "senderId": "u-1",
+      "senderName": "John Builder",
+      "messageText": "hello",
+      "fileUrl": null,
+      "createdAt": "2026-11-06T15:55:20.492Z"
+    },
+    {
+      "id": "msg-1798649838543-552",
+      "projectId": "p-1789872275372",
+      "senderId": "u-1788355886002",
+      "senderName": "Prathvik A Shetty",
+      "messageText": "hi",
+      "fileUrl": null,
+      "createdAt": "2026-12-30T16:57:18.542Z"
     }
   ],
   "projectUpdates": [

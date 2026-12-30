@@ -27,12 +27,12 @@ const SavedEstimatesVault = ({
             </p>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+          <div className="page-controls-row">
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 600 }}>Active Project:</span>
+              <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 600, whiteSpace: 'nowrap' }}>Active Project:</span>
               <select
-                className="form-select"
-                style={{ width: 'auto', minWidth: 170, height: 36, padding: '0 10px', fontSize: '0.85rem' }}
+                className="form-select responsive-select"
+                style={{ height: 36, padding: '0 10px', fontSize: '0.85rem' }}
                 value={projectId}
                 onChange={(e) => onProjectChange(e.target.value)}
               >
@@ -47,8 +47,8 @@ const SavedEstimatesVault = ({
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 600 }}>Site:</span>
               <select
-                className="form-select"
-                style={{ width: 'auto', minWidth: 170, height: 36, padding: '0 10px', fontSize: '0.85rem' }}
+                className="form-select responsive-select"
+                style={{ height: 36, padding: '0 10px', fontSize: '0.85rem' }}
                 value={siteId}
                 onChange={(e) => onSiteChange(e.target.value)}
               >
@@ -115,7 +115,7 @@ const SavedEstimatesVault = ({
             </button>
           </div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 16 }}>
+          <div className="cards-grid-vault">
             {savedEstimates.aiEstimations.map((a) => {
               const siteObj = sites.find((s) => s.id === (a.siteId || a.site_id));
               const costLakhs = (Number(a.primary_cost || 0) / 100000).toFixed(2);

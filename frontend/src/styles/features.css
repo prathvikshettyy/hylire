@@ -30,6 +30,7 @@
 .stat-info {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .stat-value {
@@ -60,7 +61,42 @@
 }
 
 @media (max-width: 768px) {
+  .dashboard-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .stat-card {
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .stat-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .stat-value {
+    font-size: 1.2rem;
+  }
+
+  .stat-label {
+    font-size: 0.72rem;
+  }
+
   .kanban-board {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .kanban-column {
+    min-height: 160px;
+    padding: 14px;
+  }
+}
+
+@media (max-width: 390px) {
+  .dashboard-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -139,7 +175,11 @@
 @media (max-width: 1180px) {
   .calc-grid {
     grid-template-columns: 1fr;
-    gap: 24px;
+    gap: 20px;
+  }
+
+  .calc-results-sticky {
+    position: static;
   }
 }
 
@@ -214,6 +254,7 @@
   flex: 1;
   padding: 20px;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -225,6 +266,7 @@
   border-radius: 16px;
   font-size: 0.875rem;
   position: relative;
+  word-wrap: break-word;
   animation: slide-up-card 0.3s ease;
 }
 
@@ -252,6 +294,10 @@
   justify-content: space-between;
 }
 
+.chat-bubble.sent .chat-meta {
+  color: rgba(255, 255, 255, 0.8);
+}
+
 .chat-sender {
   font-weight: 700;
   color: var(--text-muted);
@@ -265,4 +311,34 @@
   background: var(--chat-input-bar-bg);
   display: flex;
   gap: 12px;
+}
+
+@media (max-width: 768px) {
+  .calc-grid .form-input,
+  .calc-grid .form-select {
+    font-size: 16px;
+    height: 44px;
+  }
+
+  .chat-container {
+    height: calc(100dvh - 280px);
+    min-height: 360px;
+    max-height: 580px;
+    border-radius: 14px;
+  }
+
+  .chat-history {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .chat-bubble {
+    max-width: 85%;
+    padding: 10px 14px;
+  }
+
+  .chat-input-bar {
+    padding: 10px 12px;
+    gap: 8px;
+  }
 }

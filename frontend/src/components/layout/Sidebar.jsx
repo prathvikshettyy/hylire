@@ -10,13 +10,14 @@ import {
   MessageSquare,
   User,
   UserPlus,
-  LogOut
+  LogOut,
+  X
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { getInitials } from '../../utils/formatters';
 import ThemeToggle from '../common/ThemeToggle';
 
-const Sidebar = () => {
+const Sidebar = ({ isOpen = false, onClose }) => {
   const { user, logout } = useAuth();
 
   if (!user) return null;
@@ -40,8 +41,12 @@ const Sidebar = () => {
     { path: '/profile', label: 'User Profile', icon: User }
   ];
 
+  const handleLinkClick = () => {
+    if (onClose) onClose();
+  };
+
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar ${isOpen ? 'open' : ''}`} aria-label="Main navigation">
       <div className="sidebar-header">
         <div className="sidebar-logo">
           <div className="logo-icon">
@@ -51,7 +56,17 @@ const Sidebar = () => {
           </div>
           <span className="logo-text">Hylire</span>
         </div>
-        <ThemeToggle variant="icon" />
+        <div className="sidebar-header-actions">
+          <ThemeToggle variant="icon" />
+          <button
+            type="button"
+            className="sidebar-close-btn"
+            onClick={onClose}
+            aria-label="Close navigation menu"
+          >
+            <X size={20} />
+          </button>
+        </div>
       </div>
 
       <nav className="sidebar-nav">
@@ -61,6 +76,8 @@ const Sidebar = () => {
             <NavLink
               key={link.path}
               to={link.path}
+              end={link.path === '/'}
+              onClick={handleLinkClick}
               className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
             >
               <Icon size={18} />
@@ -71,7 +88,7 @@ const Sidebar = () => {
       </nav>
 
       <div className="sidebar-footer">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 4px 8px 4px' }}>
+        <div className="sidebar-theme-row">
           <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)' }}>Theme Mode</span>
           <ThemeToggle variant="segmented" />
         </div>
@@ -84,7 +101,7 @@ const Sidebar = () => {
             <span className="user-name">{user.fullName}</span>
             <span className="user-role">{user.role}</span>
           </div>
-          <button onClick={logout} className="btn-logout" title="Log Out">
+          <button onClick={logout} className="btn-logout" title="Log Out" aria-label="Log out">
             <LogOut size={16} />
           </button>
         </div>

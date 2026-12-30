@@ -41,7 +41,7 @@ const CreateProject = ({ clients = [], onCreate, onCancel }) => {
         maxWidth: 640,
         margin: '0 auto',
         width: '100%',
-        padding: 24
+        padding: '20px 18px'
       }}
     >
       <h2

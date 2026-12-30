@@ -76,6 +76,7 @@ const SpentBreakdownModal = ({ project, onClose, onExpenseAdded }) => {
 
   return (
     <div
+      className="modal-overlay"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -96,6 +97,7 @@ const SpentBreakdownModal = ({ project, onClose, onExpenseAdded }) => {
       }}
     >
       <div
+        className="modal-dialog modal-body-pad"
         style={{
           backgroundColor: 'var(--panel)',
           border: '1px solid var(--line)',
