@@ -10,11 +10,9 @@ const FinancialOverview = ({ stats }) => {
 
   return (
     <div
-      className="card"
+      className="card dashboard-cockpit-card"
       style={{
-        marginTop: 24,
-        border: '1px solid rgba(99, 102, 241, 0.2)',
-        background: 'rgba(99, 102, 241, 0.01)'
+        marginTop: 24
       }}
     >
       <h2 className="card-title" style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--primary-color)' }}>
@@ -28,15 +26,7 @@ const FinancialOverview = ({ stats }) => {
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 20 }}>
         {/* Profit Margin Forecast */}
-        <div
-          className="card"
-          style={{
-            padding: 16,
-            borderRadius: 12,
-            background: 'rgba(255, 255, 255, 0.01)',
-            border: '1px solid var(--border-color)'
-          }}
-        >
+        <div className="card glass-nested-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
             <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Project Safety Margins</span>
             <span className="badge badge-success" style={{ fontSize: '0.65rem' }}>
@@ -52,15 +42,7 @@ const FinancialOverview = ({ stats }) => {
         </div>
 
         {/* Compliance Audits */}
-        <div
-          className="card"
-          style={{
-            padding: 16,
-            borderRadius: 12,
-            background: 'rgba(255, 255, 255, 0.01)',
-            border: '1px solid var(--border-color)'
-          }}
-        >
+        <div className="card glass-nested-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
             <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Legal &amp; Regulatory Clearance</span>
             <span className="badge badge-warning" style={{ fontSize: '0.65rem' }}>
@@ -76,15 +58,7 @@ const FinancialOverview = ({ stats }) => {
         </div>
 
         {/* Contractor Performance Index */}
-        <div
-          className="card"
-          style={{
-            padding: 16,
-            borderRadius: 12,
-            background: 'rgba(255, 255, 255, 0.01)',
-            border: '1px solid var(--border-color)'
-          }}
-        >
+        <div className="card glass-nested-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
             <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Contractor Velocity</span>
             <span className="badge badge-info" style={{ fontSize: '0.65rem' }}>
@@ -101,12 +75,8 @@ const FinancialOverview = ({ stats }) => {
 
         {/* User Account Provisioning (Builder Only) */}
         <div
-          className="card"
+          className="card glass-nested-card glass-nested-accent"
           style={{
-            padding: 16,
-            borderRadius: 12,
-            background: 'rgba(99, 102, 241, 0.05)',
-            border: '1px solid rgba(99, 102, 241, 0.3)',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between'

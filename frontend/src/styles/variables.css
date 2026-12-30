@@ -22,6 +22,29 @@
   --border-color: rgba(255, 255, 255, 0.08);
   --border-color-hover: rgba(255, 255, 255, 0.16);
 
+  /* Layered Glass Tokens (Dark) */
+  --glass-bg-top: rgba(34, 42, 70, 0.56);
+  --glass-bg-bottom: rgba(15, 20, 36, 0.42);
+  --glass-bg-hover-top: rgba(44, 54, 88, 0.64);
+  --glass-bg-hover-bottom: rgba(20, 26, 46, 0.5);
+  --glass-nested-top: rgba(255, 255, 255, 0.085);
+  --glass-nested-bottom: rgba(255, 255, 255, 0.03);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-border-hover: rgba(255, 255, 255, 0.28);
+  --glass-highlight: rgba(255, 255, 255, 0.22);
+  --glass-inner-shade: rgba(0, 0, 0, 0.28);
+  --glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 38%, transparent 62%);
+  --glass-shadow: 0 14px 40px -10px rgba(0, 0, 0, 0.5), 0 4px 14px rgba(0, 0, 0, 0.25);
+  --glass-nested-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.4);
+  --glass-hero-tint: linear-gradient(145deg, rgba(99, 102, 241, 0.14) 0%, rgba(18, 22, 37, 0.46) 60%, rgba(6, 182, 212, 0.08) 100%);
+  --glass-orb-a: rgba(99, 102, 241, 0.52);
+  --glass-orb-b: rgba(6, 182, 212, 0.44);
+  --glass-orb-c: rgba(236, 72, 153, 0.36);
+  --glass-orb-d: rgba(139, 92, 246, 0.34);
+  --ambient-spotlight: rgba(99, 102, 241, 0.22);
+  --ambient-rim-line: linear-gradient(90deg, transparent 0%, rgba(99, 102, 241, 0.65) 28%, rgba(6, 182, 212, 0.7) 52%, rgba(236, 72, 153, 0.55) 75%, transparent 100%);
+  --ambient-card-glow: 0 0 28px -8px rgba(99, 102, 241, 0.35);
+
   /* Primary, Secondary, Accent */
   --primary-color: #6366f1;
   --primary-hover: #4f46e5;
@@ -108,6 +131,29 @@
   --border-color: rgba(15, 23, 42, 0.09);
   --border-color-hover: rgba(15, 23, 42, 0.18);
 
+  /* Layered Glass Tokens (Light) */
+  --glass-bg-top: rgba(255, 255, 255, 0.66);
+  --glass-bg-bottom: rgba(248, 250, 255, 0.38);
+  --glass-bg-hover-top: rgba(255, 255, 255, 0.8);
+  --glass-bg-hover-bottom: rgba(248, 250, 255, 0.54);
+  --glass-nested-top: rgba(255, 255, 255, 0.72);
+  --glass-nested-bottom: rgba(255, 255, 255, 0.42);
+  --glass-border: rgba(255, 255, 255, 0.72);
+  --glass-border-hover: rgba(99, 102, 241, 0.35);
+  --glass-highlight: rgba(255, 255, 255, 0.95);
+  --glass-inner-shade: rgba(15, 23, 42, 0.06);
+  --glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.18) 38%, transparent 65%);
+  --glass-shadow: 0 16px 40px -14px rgba(79, 70, 229, 0.16), 0 4px 16px -4px rgba(15, 23, 42, 0.08);
+  --glass-nested-shadow: 0 8px 22px -10px rgba(15, 23, 42, 0.12);
+  --glass-hero-tint: linear-gradient(145deg, rgba(255, 255, 255, 0.7) 0%, rgba(224, 231, 255, 0.42) 55%, rgba(207, 250, 254, 0.38) 100%);
+  --glass-orb-a: rgba(99, 102, 241, 0.38);
+  --glass-orb-b: rgba(6, 182, 212, 0.34);
+  --glass-orb-c: rgba(236, 72, 153, 0.28);
+  --glass-orb-d: rgba(168, 85, 247, 0.26);
+  --ambient-spotlight: rgba(79, 70, 229, 0.14);
+  --ambient-rim-line: linear-gradient(90deg, transparent 0%, rgba(79, 70, 229, 0.5) 28%, rgba(8, 145, 178, 0.55) 52%, rgba(219, 39, 119, 0.42) 75%, transparent 100%);
+  --ambient-card-glow: 0 0 30px -10px rgba(79, 70, 229, 0.25);
+
   /* Primary, Secondary, Accent */
   --primary-color: #4f46e5;
   --primary-hover: #4338ca;
@@ -186,6 +232,29 @@ body[data-theme="cream"] {
   /* Borders */
   --border-color: rgba(139, 128, 115, 0.16);
   --border-color-hover: rgba(139, 128, 115, 0.3);
+
+  /* Layered Glass Tokens (Cream) */
+  --glass-bg-top: rgba(255, 252, 246, 0.68);
+  --glass-bg-bottom: rgba(246, 240, 229, 0.4);
+  --glass-bg-hover-top: rgba(255, 253, 249, 0.82);
+  --glass-bg-hover-bottom: rgba(248, 243, 233, 0.56);
+  --glass-nested-top: rgba(255, 255, 255, 0.72);
+  --glass-nested-bottom: rgba(248, 243, 233, 0.45);
+  --glass-border: rgba(255, 255, 255, 0.72);
+  --glass-border-hover: rgba(139, 128, 115, 0.38);
+  --glass-highlight: rgba(255, 255, 255, 0.92);
+  --glass-inner-shade: rgba(139, 128, 115, 0.09);
+  --glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 252, 246, 0.16) 40%, transparent 66%);
+  --glass-shadow: 0 16px 38px -14px rgba(107, 94, 78, 0.16), 0 4px 14px -4px rgba(43, 38, 33, 0.07);
+  --glass-nested-shadow: 0 8px 22px -10px rgba(107, 94, 78, 0.14);
+  --glass-hero-tint: linear-gradient(145deg, rgba(255, 252, 246, 0.7) 0%, rgba(235, 228, 248, 0.36) 55%, rgba(217, 240, 242, 0.32) 100%);
+  --glass-orb-a: rgba(99, 102, 241, 0.3);
+  --glass-orb-b: rgba(14, 165, 233, 0.26);
+  --glass-orb-c: rgba(245, 158, 11, 0.3);
+  --glass-orb-d: rgba(236, 72, 153, 0.2);
+  --ambient-spotlight: rgba(245, 158, 11, 0.14);
+  --ambient-rim-line: linear-gradient(90deg, transparent 0%, rgba(99, 102, 241, 0.42) 28%, rgba(14, 165, 233, 0.45) 52%, rgba(245, 158, 11, 0.5) 75%, transparent 100%);
+  --ambient-card-glow: 0 0 28px -10px rgba(217, 119, 6, 0.22);
 
   /* Primary, Secondary, Accent */
   --primary-color: #4f46e5;

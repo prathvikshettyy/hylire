@@ -182,11 +182,11 @@ const RecentActivities = () => {
             return (
               <div
                 key={upd.id}
+                className="glass-nested-item"
                 style={{
                   padding: '12px 14px',
-                  background: 'var(--bg-subtle)',
                   borderLeft: `3px solid ${borderCol}`,
-                  borderRadius: '0 8px 8px 0',
+                  borderRadius: '4px 12px 12px 4px',
                   transition: 'var(--transition-smooth)'
                 }}
               >

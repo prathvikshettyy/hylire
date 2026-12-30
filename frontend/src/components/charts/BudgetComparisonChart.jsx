@@ -25,8 +25,8 @@ const BudgetComparisonChart = ({ projectCompData = [], onSelectProjectForSpend }
             const isOver = spent > allocated && allocated > 0;
 
             return (
-              <div key={p.id || idx} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.85rem' }}>
+              <div key={p.id || idx} className="glass-nested-row">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6, fontSize: '0.85rem' }}>
                   <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{p.name}</span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     <span style={{ color: isOver ? 'var(--danger)' : 'var(--text-muted)', fontSize: '0.8rem', fontWeight: 600 }}>

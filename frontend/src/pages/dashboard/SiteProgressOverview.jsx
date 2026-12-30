@@ -10,7 +10,7 @@ const SiteProgressOverview = ({ siteStats = [] }) => {
       {Array.isArray(siteStats) && siteStats.length > 0 ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20, marginTop: 12 }}>
           {siteStats.map((site) => (
-            <div key={site.siteId || site.id} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div key={site.siteId || site.id} className="glass-nested-row">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>{site.name}</span>
                 <span className="badge badge-success" style={{ fontSize: '0.65rem' }}>
