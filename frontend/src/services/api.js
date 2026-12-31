@@ -36,5 +36,7 @@ export const apiRequest = async (path, { method = 'GET', body, token } = {}) => 
     throw err;
   }
 
-  return response.json();
+  if (response.status === 204) return null;
+  const text = await response.text();
+  return text ? JSON.parse(text) : null;
 };

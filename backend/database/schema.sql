@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS projects (
     name VARCHAR(255) NOT NULL,
     description TEXT,
     client_id UUID REFERENCES users(id) ON DELETE SET NULL,
-    status VARCHAR(50) DEFAULT 'planning' CHECK (status IN ('planning', 'in-progress', 'completed', 'on-hold')),
+    status VARCHAR(50) DEFAULT 'planning' CHECK (status IN ('planning', 'active', 'in-progress', 'completed', 'on-hold')),
     start_date DATE,
     end_date DATE,
     budget NUMERIC(15, 2) DEFAULT 0.00,
@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS sites (
     name VARCHAR(255) NOT NULL,
     address TEXT,
     engineer_id UUID REFERENCES users(id) ON DELETE SET NULL,
-    status VARCHAR(50) DEFAULT 'active' CHECK (status IN ('active', 'inactive', 'completed')),
+    status VARCHAR(50) DEFAULT 'active' CHECK (status IN ('active', 'paused', 'inactive', 'completed')),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS tasks (
     name VARCHAR(255) NOT NULL,
     description TEXT,
     assigned_to UUID REFERENCES users(id) ON DELETE SET NULL,
-    status VARCHAR(50) DEFAULT 'todo' CHECK (status IN ('todo', 'in-progress', 'done')),
+    status VARCHAR(50) DEFAULT 'todo' CHECK (status IN ('todo', 'in-progress', 'in_progress', 'in-review', 'in_review', 'done', 'completed')),
     priority VARCHAR(50) DEFAULT 'medium' CHECK (priority IN ('low', 'medium', 'high', 'urgent')),
     deadline DATE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
@@ -96,6 +96,8 @@ CREATE TABLE IF NOT EXISTS documents (
     name VARCHAR(255) NOT NULL,
     file_url TEXT NOT NULL,
     file_type VARCHAR(100) NOT NULL,
+    file_size VARCHAR(50),
+    category VARCHAR(100) DEFAULT 'General',
     uploaded_by UUID REFERENCES users(id) ON DELETE SET NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
@@ -107,6 +109,18 @@ CREATE TABLE IF NOT EXISTS chat_messages (
     sender_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     message_text TEXT NOT NULL,
     file_url TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 10. EXPENSES TABLE
+CREATE TABLE IF NOT EXISTS expenses (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    project_id UUID NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    amount NUMERIC(15, 2) NOT NULL CHECK (amount > 0),
+    category VARCHAR(100) DEFAULT 'General Expense',
+    description TEXT,
+    vendor VARCHAR(255),
+    date TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 

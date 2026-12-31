@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { X, DollarSign, Receipt, PlusCircle, CheckCircle2, Layers, Edit3 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { EXPENSE_CATEGORIES } from '../../utils/constants';
@@ -7,6 +7,11 @@ import {
   recordProjectExpense,
   updateProject
 } from '../../services/projectService';
+import AnimatedNumber from './AnimatedNumber';
+import { Skeleton } from './Skeleton';
+
+const EXIT_MS = 180;
+const INITIAL_LOAD_MS = 240;
 
 const SpentBreakdownModal = ({ project, onClose, onExpenseAdded }) => {
   const [expenseAmount, setExpenseAmount] = useState('');
@@ -14,17 +19,73 @@ const SpentBreakdownModal = ({ project, onClose, onExpenseAdded }) => {
   const [expenseDesc, setExpenseDesc] = useState('');
   const [expenseVendor, setExpenseVendor] = useState('');
   const [expenseSuccess, setExpenseSuccess] = useState('');
+  const [expenseError, setExpenseError] = useState('');
   const { token } = useAuth();
   const [isEditingBudget, setIsEditingBudget] = useState(false);
   const [editBudgetAmount, setEditBudgetAmount] = useState('');
+  const [closing, setClosing] = useState(false);
+  const [savingBudget, setSavingBudget] = useState(false);
+  const [addingExpense, setAddingExpense] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(() => {
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+    return false;
+  });
+  const closeTimerRef = useRef(null);
+  const loadTimerRef = useRef(null);
+  const successTimerRef = useRef(null);
+
+  const requestClose = useCallback(() => {
+    if (closing) return;
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      if (onClose) onClose();
+      return;
+    }
+    setClosing(true);
+    closeTimerRef.current = window.setTimeout(() => {
+      if (onClose) onClose();
+    }, EXIT_MS);
+  }, [closing, onClose]);
+
+  useEffect(() => {
+    if (!project) return undefined;
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      setInitialLoading(false);
+      return undefined;
+    }
+    setInitialLoading(true);
+    loadTimerRef.current = window.setTimeout(() => {
+      setInitialLoading(false);
+    }, INITIAL_LOAD_MS);
+    return () => {
+      if (loadTimerRef.current) window.clearTimeout(loadTimerRef.current);
+    };
+  }, [project]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') requestClose();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+  }, [requestClose]);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+      if (loadTimerRef.current) window.clearTimeout(loadTimerRef.current);
+      if (successTimerRef.current) window.clearTimeout(successTimerRef.current);
+    };
+  }, []);
 
   if (!project) return null;
 
@@ -32,53 +93,72 @@ const SpentBreakdownModal = ({ project, onClose, onExpenseAdded }) => {
   const modalDetails = getProjectSpentDetails(projectId);
   const isOver = modalDetails.spent > modalDetails.allocated && modalDetails.allocated > 0;
   const progressPercent = modalDetails.percent;
+  const isBusy = initialLoading || savingBudget || addingExpense;
+
+  const showSuccessTemporarily = (msg) => {
+    setExpenseError('');
+    setExpenseSuccess(msg);
+    if (successTimerRef.current) window.clearTimeout(successTimerRef.current);
+    successTimerRef.current = window.setTimeout(() => setExpenseSuccess(''), 3500);
+  };
 
   const handleSaveBudget = async (e) => {
     e.preventDefault();
     const newBud = parseFloat(editBudgetAmount) || 0;
-    if (newBud <= 0) return;
-    await updateProject(projectId, { budget: newBud }, token);
-    setIsEditingBudget(false);
-    setExpenseSuccess(`Allocated budget updated to ₹${newBud.toLocaleString('en-IN')} successfully!`);
-    if (onExpenseAdded) onExpenseAdded();
-    setTimeout(() => setExpenseSuccess(''), 3500);
+    if (newBud <= 0 || savingBudget) return;
+    setSavingBudget(true);
+    setExpenseError('');
+    try {
+      await updateProject(projectId, { budget: newBud }, token);
+      setIsEditingBudget(false);
+      showSuccessTemporarily(`Allocated budget updated to ₹${newBud.toLocaleString('en-IN')} successfully!`);
+      if (onExpenseAdded) onExpenseAdded();
+    } catch (err) {
+      setExpenseError(err?.message || 'Could not update allocated budget. Please try again.');
+    } finally {
+      setSavingBudget(false);
+    }
   };
 
   const handleAddExpense = async (e) => {
     e.preventDefault();
     const amt = parseFloat(expenseAmount) || 0;
-    if (amt <= 0) return;
+    if (amt <= 0 || addingExpense) return;
 
-    await recordProjectExpense(
-      projectId,
-      {
-        amount: amt,
-        category: expenseCategory,
-        description: expenseDesc || `${expenseCategory} expenditure`,
-        vendor: expenseVendor || 'Site Field Voucher'
-      },
-      token
-    );
+    setAddingExpense(true);
+    setExpenseError('');
+    try {
+      await recordProjectExpense(
+        projectId,
+        {
+          amount: amt,
+          category: expenseCategory,
+          description: expenseDesc || `${expenseCategory} expenditure`,
+          vendor: expenseVendor || 'Site Field Voucher'
+        },
+        token
+      );
 
-    setExpenseSuccess(`Recorded ₹${amt.toLocaleString('en-IN')} under ${expenseCategory} successfully!`);
-    setExpenseAmount('');
-    setExpenseDesc('');
-    setExpenseVendor('');
+      showSuccessTemporarily(`Recorded ₹${amt.toLocaleString('en-IN')} under ${expenseCategory} successfully!`);
+      setExpenseAmount('');
+      setExpenseDesc('');
+      setExpenseVendor('');
 
-    if (onExpenseAdded) {
-      onExpenseAdded();
+      if (onExpenseAdded) {
+        onExpenseAdded();
+      }
+    } catch (err) {
+      setExpenseError(err?.message || 'Could not record expense. Please try again.');
+    } finally {
+      setAddingExpense(false);
     }
-
-    setTimeout(() => {
-      setExpenseSuccess('');
-    }, 3500);
   };
 
   return (
     <div
-      className="modal-overlay"
+      className={`modal-overlay ${closing ? 'is-closing' : ''}`}
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) requestClose();
       }}
       style={{
         position: 'fixed',
@@ -100,6 +180,7 @@ const SpentBreakdownModal = ({ project, onClose, onExpenseAdded }) => {
         className="modal-dialog modal-body-pad"
         role="dialog"
         aria-modal="true"
+        aria-busy={isBusy}
         aria-label={`Spent breakdown for ${project.name}`}
         style={{
           background: 'linear-gradient(145deg, var(--glass-surface-elevated), var(--glass-bg-bottom))',
@@ -111,11 +192,14 @@ const SpentBreakdownModal = ({ project, onClose, onExpenseAdded }) => {
           width: '100%',
           maxHeight: '90dvh',
           overflowY: 'auto',
+          overflowX: 'hidden',
           padding: 28,
           position: 'relative',
           boxShadow: 'var(--shadow-lg), inset 0 1px 0 var(--glass-highlight)'
         }}
       >
+        {isBusy && <div className="hl-linear-bar is-auth" aria-hidden="true" />}
+
         {/* Modal Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24, borderBottom: '1px solid var(--line)', paddingBottom: 16 }}>
           <div>
@@ -140,7 +224,7 @@ const SpentBreakdownModal = ({ project, onClose, onExpenseAdded }) => {
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             aria-label="Close modal"
             style={{
               width: 38,
@@ -160,6 +244,67 @@ const SpentBreakdownModal = ({ project, onClose, onExpenseAdded }) => {
           </button>
         </div>
 
+        {expenseError && (
+          <div
+            role="alert"
+            style={{
+              backgroundColor: 'var(--panel)',
+              color: 'var(--danger)',
+              padding: '10px 14px',
+              borderRadius: 8,
+              border: '1px solid var(--danger)',
+              fontSize: 14,
+              fontWeight: 600,
+              marginBottom: 16
+            }}
+          >
+            {expenseError}
+          </div>
+        )}
+
+        {initialLoading ? (
+          <div aria-label="Loading spent breakdown" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+                gap: 12
+              }}
+            >
+              {[0, 1, 2, 3].map((idx) => (
+                <div
+                  key={idx}
+                  style={{
+                    backgroundColor: 'var(--soft)',
+                    padding: 14,
+                    borderRadius: 10,
+                    border: '1px solid var(--line)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 10
+                  }}
+                >
+                  <Skeleton width="62%" height={12} />
+                  <Skeleton width="80%" height={26} />
+                </div>
+              ))}
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <Skeleton width="35%" height={12} />
+              <Skeleton width="100%" height={12} radius="6px" />
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
+              {[0, 1, 2, 3].map((idx) => (
+                <Skeleton key={idx} width="100%" height={42} radius="8px" />
+              ))}
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <Skeleton width="42%" height={14} />
+              <Skeleton width="100%" height={120} radius="10px" />
+            </div>
+          </div>
+        ) : (
+        <>
         {/* High-Level Financial Snapshot */}
         <div
           style={{
@@ -213,15 +358,20 @@ const SpentBreakdownModal = ({ project, onClose, onExpenseAdded }) => {
                 />
                 <button
                   type="submit"
+                  disabled={savingBudget}
                   className="btn btn-primary"
-                  style={{ padding: '0 10px', height: 32, fontSize: 12 }}
+                  style={{ padding: '0 10px', height: 32, fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 6 }}
                 >
-                  Save
+                  {savingBudget ? (
+                    <span className="hl-btn-spinner" aria-hidden="true" style={{ width: 12, height: 12 }} />
+                  ) : (
+                    'Save'
+                  )}
                 </button>
               </form>
             ) : (
               <div style={{ fontFamily: 'var(--font-display)', fontSize: 24, fontWeight: 700, color: 'var(--ink)' }}>
-                ₹{modalDetails.allocated.toLocaleString('en-IN')}
+                <AnimatedNumber value={modalDetails.allocated} formatter={(v) => `₹${Math.round(v).toLocaleString('en-IN')}`} duration={520} />
               </div>
             )}
           </div>
@@ -238,21 +388,21 @@ const SpentBreakdownModal = ({ project, onClose, onExpenseAdded }) => {
               Total Budget Spent
             </span>
             <div style={{ fontFamily: 'var(--font-display)', fontSize: 24, fontWeight: 700, color: isOver ? 'var(--danger)' : 'var(--ink)' }}>
-              ₹{modalDetails.spent.toLocaleString('en-IN')}
+              <AnimatedNumber value={modalDetails.spent} formatter={(v) => `₹${Math.round(v).toLocaleString('en-IN')}`} duration={520} />
             </div>
           </div>
 
           <div style={{ backgroundColor: 'var(--soft)', padding: 14, borderRadius: 10, border: '1px solid var(--line)' }}>
             <span style={{ fontSize: 13, color: 'var(--muted)', fontWeight: 600, display: 'block' }}>Remaining Balance</span>
             <div style={{ fontFamily: 'var(--font-display)', fontSize: 24, fontWeight: 700, color: isOver ? 'var(--danger)' : 'var(--success)' }}>
-              ₹{modalDetails.remaining.toLocaleString('en-IN')}
+              <AnimatedNumber value={modalDetails.remaining} formatter={(v) => `₹${Math.round(v).toLocaleString('en-IN')}`} duration={520} />
             </div>
           </div>
 
           <div style={{ backgroundColor: 'var(--soft)', padding: 14, borderRadius: 10, border: '1px solid var(--line)' }}>
             <span style={{ fontSize: 13, color: 'var(--muted)', fontWeight: 600, display: 'block' }}>Budget Utilized</span>
             <div style={{ fontFamily: 'var(--font-display)', fontSize: 24, fontWeight: 700, color: isOver ? 'var(--danger)' : 'var(--ink)' }}>
-              {progressPercent}%
+              <AnimatedNumber value={progressPercent} formatter={(v) => `${Math.round(v)}%`} duration={520} />
             </div>
           </div>
         </div>
@@ -278,12 +428,13 @@ const SpentBreakdownModal = ({ project, onClose, onExpenseAdded }) => {
             }}
           >
             {isOver ? (
-              <div style={{ display: 'flex', width: '100%', height: '100%' }}>
+              <div className="dash-progress-fill" style={{ display: 'flex', width: '100%', height: '100%' }}>
                 <div style={{ width: '70%', height: '100%', backgroundColor: 'var(--info)' }} />
                 <div className="hazard-stripe" style={{ width: '30%', height: '100%' }} />
               </div>
             ) : (
               <div
+                className="dash-progress-fill"
                 style={{
                   width: `${Math.min(100, progressPercent)}%`,
                   height: '100%',
@@ -575,6 +726,8 @@ const SpentBreakdownModal = ({ project, onClose, onExpenseAdded }) => {
 
             <button
               type="submit"
+              disabled={addingExpense}
+              aria-busy={addingExpense}
               className="btn btn-primary"
               style={{
                 minHeight: 44,
@@ -588,11 +741,22 @@ const SpentBreakdownModal = ({ project, onClose, onExpenseAdded }) => {
                 borderRadius: 8
               }}
             >
-              <PlusCircle size={18} />
-              <span>Add Expense to Project</span>
+              {addingExpense ? (
+                <>
+                  <span className="hl-btn-spinner" aria-hidden="true" />
+                  <span>Recording Expense…</span>
+                </>
+              ) : (
+                <>
+                  <PlusCircle size={18} />
+                  <span>Add Expense to Project</span>
+                </>
+              )}
             </button>
           </form>
         </div>
+        </>
+        )}
       </div>
     </div>
   );

@@ -30,6 +30,9 @@ const projectController = {
     const { id } = req.params;
     try {
       const updated = await projectService.updateProject(id, req.body);
+      if (!updated) {
+        return res.status(404).json({ error: 'Project not found' });
+      }
       res.json(updated);
     } catch (error) {
       res.status(500).json({ error: error.message });

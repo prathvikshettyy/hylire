@@ -17,6 +17,7 @@ import {
   Lock
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { openCookieSettings } from '../../components/common/CookieConsent';
 import { mountLithoScene } from './lithoScene';
 import './showcase.css';
 
@@ -893,6 +894,9 @@ const Showcase = () => {
                     </Link>
                   </li>
                   <li><button type="button" onClick={() => scrollToSection('home')}>Back to Top</button></li>
+                  <li><Link to="/privacy-policy">Privacy Policy</Link></li>
+                  <li><Link to="/terms">Terms &amp; Conditions</Link></li>
+                  <li><button type="button" onClick={openCookieSettings}>Cookie Settings</button></li>
                 </ul>
               </div>
             </div>

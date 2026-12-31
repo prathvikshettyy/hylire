@@ -196,7 +196,11 @@ const DocumentUpload = ({ selectedProjectId, user, documentsCount, onUpload }) =
           className="dash-btn-copper"
           style={{ width: '100%', minHeight: 42 }}
         >
-          <Upload size={15} aria-hidden="true" />
+          {uploading ? (
+            <span className="hl-btn-spinner" aria-hidden="true" />
+          ) : (
+            <Upload size={15} aria-hidden="true" />
+          )}
           <span>{uploading ? 'Archiving File…' : 'Upload & Archive'}</span>
         </button>
       </form>

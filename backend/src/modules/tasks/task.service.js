@@ -6,20 +6,28 @@ const taskService = {
   },
 
   async createTask({ id, siteId, name, description, assignedTo, priority, deadline, status, stage }) {
+    const normalizedStatus = status || stage || 'todo';
     return taskRepository.create({
       id: id || undefined,
       siteId,
       name,
       description: description || '',
       assignedTo: assignedTo || null,
-      status: status || stage || 'todo',
+      status: normalizedStatus,
+      stage: normalizedStatus,
       priority: priority || 'medium',
       deadline: deadline || null
     });
   },
 
   async updateTask(id, updates) {
-    return taskRepository.update(id, updates);
+    const normalized = { ...updates };
+    if (normalized.status !== undefined || normalized.stage !== undefined) {
+      const next = normalized.status ?? normalized.stage;
+      normalized.status = next;
+      normalized.stage = next;
+    }
+    return taskRepository.update(id, normalized);
   },
 
   async deleteTask(id) {

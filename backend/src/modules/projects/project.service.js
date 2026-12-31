@@ -36,11 +36,7 @@ const projectService = {
     const updates = { ...body };
     if (updates.budget !== undefined) updates.budget = parseFloat(updates.budget) || 0;
     if (updates.spent !== undefined) updates.spent = parseFloat(updates.spent) || 0;
-    let updated = await projectRepository.update(id, updates);
-    if (!updated) {
-      updated = await projectRepository.create({ id, ...updates });
-    }
-    return updated;
+    return projectRepository.update(id, updates);
   },
 
   async deleteProject(id) {

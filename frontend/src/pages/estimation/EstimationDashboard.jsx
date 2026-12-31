@@ -11,6 +11,7 @@ import {
 import { useEstimations } from '../../hooks/useEstimations';
 import { calculateAiMultiModelEstimate } from '../../utils/estimationFormulas';
 import ConfirmationDialog from '../../components/common/ConfirmationDialog';
+import { hasCookieConsent } from '../../components/common/CookieConsent';
 import AiEstimator from './AiEstimator';
 import SavedEstimatesVault from './SavedEstimatesVault';
 
@@ -67,7 +68,9 @@ const EstimationDashboard = () => {
   });
 
   useEffect(() => {
-    if (activeTab) sessionStorage.setItem('hylire_calc_tab', activeTab);
+    if (activeTab && hasCookieConsent('preferences')) {
+      sessionStorage.setItem('hylire_calc_tab', activeTab);
+    }
   }, [activeTab]);
 
   useEffect(() => {
@@ -201,7 +204,10 @@ const EstimationDashboard = () => {
             : {}),
         ...(s.plaster_thickness_mm ? { aiPlasterThickness: String(s.plaster_thickness_mm) } : {}),
         ...(s.plaster_sides ? { aiPlasterSides: String(s.plaster_sides) } : {}),
-        ...(s.tile_size ? { aiTileSize: s.tile_size } : {})
+        ...(s.tile_size ? { aiTileSize: s.tile_size } : {}),
+        ...(s.wall_area_ratio !== undefined ? { aiWallAreaRatio: String(s.wall_area_ratio) } : {}),
+        ...(s.door_window_pct !== undefined ? { aiDoorWindowPct: String(s.door_window_pct) } : {}),
+        ...(s.brick_wastage_pct !== undefined ? { aiBrickWastage: String(s.brick_wastage_pct) } : {})
       }));
     }
     setAiResult(estimate);

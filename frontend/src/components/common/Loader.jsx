@@ -3,16 +3,14 @@ import React from 'react';
 const Loader = ({ message = 'Loading...', fullScreen = false }) => {
   return (
     <div
-      style={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: fullScreen ? '100vh' : 'auto',
-        padding: fullScreen ? 0 : 40,
-        color: 'var(--text-primary)'
-      }}
+      className={`hl-loader-wrap ${fullScreen ? 'is-fullscreen' : ''}`}
+      role="status"
+      aria-live="polite"
     >
-      {message}
+      <div className="hl-loader-inner">
+        <span className="hl-spinner" aria-hidden="true" />
+        <span className="hl-loader-text">{message}</span>
+      </div>
     </div>
   );
 };

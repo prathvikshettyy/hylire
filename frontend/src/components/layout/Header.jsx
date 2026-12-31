@@ -17,7 +17,7 @@ const PAGE_CONTEXT = {
   '/profile': { section: 'Account', title: 'User Profile' }
 };
 
-const Header = ({ onOpenMenu }) => {
+const Header = ({ onOpenMenu, onRequestLogout }) => {
   const { user, logout } = useAuth();
   const { pathname } = useLocation();
   const context = PAGE_CONTEXT[pathname] || { section: 'Workspace', title: 'Hylire' };
@@ -83,7 +83,7 @@ const Header = ({ onOpenMenu }) => {
             </Link>
             <button
               type="button"
-              onClick={logout}
+              onClick={onRequestLogout || logout}
               className="header-logout-btn"
               title="Log out"
               aria-label="Log out"

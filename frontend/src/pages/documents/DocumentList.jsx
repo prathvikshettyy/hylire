@@ -13,6 +13,7 @@ import {
   X
 } from 'lucide-react';
 import { DOCUMENT_CATEGORIES } from '../../utils/constants';
+import { DocumentListSkeleton } from '../../components/common/Skeleton';
 
 const getFileVisual = (fileType = '', category = '') => {
   const ft = String(fileType || '').toLowerCase();
@@ -124,10 +125,7 @@ const DocumentList = ({
 
       {/* Documents List */}
       {loading ? (
-        <div className="dash-empty">
-          <FolderOpen size={28} strokeWidth={1.5} aria-hidden="true" />
-          <p className="dash-empty-title">Loading project vault files…</p>
-        </div>
+        <DocumentListSkeleton rows={4} />
       ) : filteredDocs.length === 0 ? (
         <div className="dash-empty">
           <FolderOpen size={30} strokeWidth={1.5} aria-hidden="true" />

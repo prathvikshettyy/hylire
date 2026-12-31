@@ -105,7 +105,7 @@ export const DEFAULT_INITIAL_STATE = {
   tasks: [
     {
       id: "t-201",
-      siteId: "s-201",
+      siteId: "s-1789872275394",
       name: "Pour basement B2 slab concrete M25",
       description: "Ready-mix concrete pumping for B2 slab section A",
       stage: "in_progress",
@@ -116,7 +116,7 @@ export const DEFAULT_INITIAL_STATE = {
     },
     {
       id: "t-202",
-      siteId: "s-201",
+      siteId: "s-1789872275394",
       name: "Assemble exterior scaffolding tower",
       description: "Scaffolding staging for 3rd floor column shuttering",
       stage: "todo",
@@ -127,7 +127,7 @@ export const DEFAULT_INITIAL_STATE = {
     },
     {
       id: "t-203",
-      siteId: "s-202",
+      siteId: "s-1793818569983",
       name: "Internal masonry brickwork Villa 1-5",
       description: "9-inch exterior wall and 4.5-inch partition brickwork",
       stage: "in_progress",
@@ -138,7 +138,7 @@ export const DEFAULT_INITIAL_STATE = {
     },
     {
       id: "t-204",
-      siteId: "s-202",
+      siteId: "s-1793818569983",
       name: "Stormwater drain trenching & laying",
       description: "Precast RCC drain pipes for road sector B",
       stage: "completed",
@@ -251,7 +251,7 @@ export const DEFAULT_INITIAL_STATE = {
   ],
   aiEstimations: [],
   documents: [],
-    projectUpdates: [
+  projectUpdates: [
     {
       id: "upd-1",
       senderName: "Sarah Engineer",
@@ -327,7 +327,7 @@ export const getLocalStore = () => {
     }
     const parsed = JSON.parse(raw);
     const rawProjects = Array.isArray(parsed.projects) ? parsed.projects : DEFAULT_INITIAL_STATE.projects;
-    
+
     // Clean and deduplicate projects by normalized name and remove nameless stubs
     const cleanProjects = [];
     const seenNames = new Map();
@@ -423,16 +423,19 @@ export const syncCollection = (collectionName, apiItems) => {
 
   const map = new Map();
   currentItems.forEach(item => {
-    const key = String(item.id || item._id);
-    if (key) map.set(key, item);
+    if (!item) return;
+    const rawKey = item.id ?? item._id;
+    if (rawKey === undefined || rawKey === null || rawKey === '') return;
+    map.set(String(rawKey), item);
   });
 
   apiItems.forEach(apiItem => {
-    const key = String(apiItem.id || apiItem._id);
-    if (key) {
-      const existing = map.get(key);
-      map.set(key, existing ? { ...existing, ...apiItem } : apiItem);
-    }
+    if (!apiItem) return;
+    const rawKey = apiItem.id ?? apiItem._id;
+    if (rawKey === undefined || rawKey === null || rawKey === '') return;
+    const key = String(rawKey);
+    const existing = map.get(key);
+    map.set(key, existing ? { ...existing, ...apiItem } : apiItem);
   });
 
   let merged = Array.from(map.values());
@@ -517,8 +520,8 @@ export const localProjects = {
     const allocated = Number(proj?.budget) || 0;
 
     const matchesProj = item => (
-      item.projectId === targetId || 
-      item.projectId === projectId || 
+      item.projectId === targetId ||
+      item.projectId === projectId ||
       (proj?._id && item.projectId === proj._id) ||
       (proj?.id && item.projectId === proj.id)
     );
@@ -532,12 +535,12 @@ export const localProjects = {
     const bricksTotal = bricks.reduce((acc, b) => acc + (Number(b.totalCost || b.totalEstimatedCost) || 0), 0);
     const costsTotal = costs.reduce((acc, c) => acc + (Number(c.totalEstimatedCost || c.totalCost) || 0), 0);
     const expensesTotal = expenses.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
-    
-    // Explicit project spent or baseline
+
+    // Use max of itemized records vs recorded project.spent to prevent double-counting
     const manualSpent = Number(proj?.spent) || 0;
+    const itemizedTotal = matsTotal + bricksTotal + costsTotal + expensesTotal;
+    const totalSpent = Math.max(itemizedTotal, manualSpent);
     const directSpendRecorded = Math.max(expensesTotal, manualSpent);
-    const computedTotal = matsTotal + bricksTotal + costsTotal + directSpendRecorded;
-    const totalSpent = computedTotal;
 
     const remaining = Math.max(0, allocated - totalSpent);
     const percent = allocated > 0 ? Math.round((totalSpent / allocated) * 100) : 0;
@@ -615,7 +618,7 @@ export const localProjects = {
   create(project) {
     const store = getLocalStore();
     const normName = String(project.name || '').trim().toLowerCase();
-    
+
     // Check if project with same name already exists
     if (normName) {
       const existingIdx = (store.projects || []).findIndex(p => String(p.name || '').trim().toLowerCase() === normName);
@@ -644,7 +647,7 @@ export const localProjects = {
       createdAt: new Date().toISOString()
     };
     store.projects = [newProj, ...(store.projects || [])];
-    
+
     // Auto-create default site for this project if not already present
     const existingSite = (store.sites || []).find(s => s.projectId === newProj.id);
     if (!existingSite) {
@@ -684,8 +687,9 @@ export const localProjects = {
   },
   recordExpense(projectId, expense) {
     const store = getLocalStore();
-    const amount = parseFloat(expense.amount) || 0;
-    
+    const amount = parseFloat(expense?.amount);
+    if (!Number.isFinite(amount) || amount <= 0) return null;
+
     // Save to store.expenses
     if (!store.expenses) store.expenses = [];
     const newExpense = {
@@ -714,8 +718,14 @@ export const localProjects = {
   },
   delete(id) {
     const store = getLocalStore();
-    store.projects = store.projects.filter(p => p.id !== id);
-    store.sites = store.sites.filter(s => s.projectId !== id);
+    const removedSiteIds = new Set(
+      (store.sites || []).filter(s => s.projectId === id).map(s => s.id)
+    );
+    store.projects = (store.projects || []).filter(p => p.id !== id && p._id !== id);
+    store.sites = (store.sites || []).filter(s => s.projectId !== id);
+    if (removedSiteIds.size > 0) {
+      store.tasks = (store.tasks || []).filter(t => !removedSiteIds.has(t.siteId));
+    }
     saveLocalStore(store);
     return true;
   }
@@ -831,10 +841,18 @@ export const localEstimations = {
       const incoming = apiData[apiKey];
       if (Array.isArray(incoming) && incoming.length > 0) {
         const map = new Map();
-        (store[storeKey] || []).forEach(item => map.set(String(item.id || item._id), item));
+        (store[storeKey] || []).forEach(item => {
+          if (!item) return;
+          const rawId = item.id ?? item._id;
+          if (rawId !== undefined && rawId !== null && rawId !== '') {
+            map.set(String(rawId), item);
+          }
+        });
         incoming.forEach(item => {
-          const id = String(item.id || item._id);
-          if (id) {
+          if (!item) return;
+          const rawId = item.id ?? item._id;
+          if (rawId !== undefined && rawId !== null && rawId !== '') {
+            const id = String(rawId);
             const existing = map.get(id);
             map.set(id, existing ? { ...existing, ...item } : item);
           }
@@ -860,21 +878,21 @@ export const localEstimations = {
   },
   saveBrick(item) {
     const store = getLocalStore();
-    const newDoc = { id: `be-${Date.now()}`, siteId: item.siteId || null, ...item, createdAt: new Date().toISOString() };
+    const newDoc = { ...item, id: item.id || `be-${Date.now()}`, siteId: item.siteId || null, createdAt: item.createdAt || new Date().toISOString() };
     store.brickEstimations.push(newDoc);
     saveLocalStore(store);
     return newDoc;
   },
   saveMaterial(item) {
     const store = getLocalStore();
-    const newDoc = { id: `mat-${Date.now()}`, siteId: item.siteId || null, ...item, createdAt: new Date().toISOString() };
+    const newDoc = { ...item, id: item.id || `mat-${Date.now()}`, siteId: item.siteId || null, createdAt: item.createdAt || new Date().toISOString() };
     store.materials.push(newDoc);
     saveLocalStore(store);
     return newDoc;
   },
   saveCost(item) {
     const store = getLocalStore();
-    const newDoc = { id: `ce-${Date.now()}`, siteId: item.siteId || null, ...item, createdAt: new Date().toISOString() };
+    const newDoc = { ...item, id: item.id || `ce-${Date.now()}`, siteId: item.siteId || null, createdAt: item.createdAt || new Date().toISOString() };
     store.costEstimations.push(newDoc);
     saveLocalStore(store);
     return newDoc;
@@ -882,18 +900,21 @@ export const localEstimations = {
   saveAiEstimate(item) {
     const store = getLocalStore();
     if (!store.aiEstimations) store.aiEstimations = [];
-    const newDoc = { id: `ai-${Date.now()}`, siteId: item.siteId || null, ...item, createdAt: new Date().toISOString() };
+    const ts = Date.now();
+    const primaryCost = Number(item.primary_cost) || 0;
+    const newDoc = { ...item, id: item.id || `ai-${ts}`, siteId: item.siteId || null, primary_cost: primaryCost, createdAt: item.createdAt || new Date().toISOString() };
     store.aiEstimations.push(newDoc);
     // Also record in costEstimations so dashboard financial telemetry tracks it
     store.costEstimations.push({
-      id: `ce-${Date.now()}`,
+      id: `ce-${ts}`,
+      aiEstimateId: newDoc.id,
       projectId: item.projectId,
       siteId: item.siteId || null,
-      materialCost: Math.round(item.primary_cost * 0.60),
-      laborCost: Math.round(item.primary_cost * 0.25),
-      transportCost: Math.round(item.primary_cost * 0.08),
-      miscCost: Math.round(item.primary_cost * 0.07),
-      totalEstimatedCost: item.primary_cost,
+      materialCost: Math.round(primaryCost * 0.60),
+      laborCost: Math.round(primaryCost * 0.25),
+      transportCost: Math.round(primaryCost * 0.08),
+      miscCost: Math.round(primaryCost * 0.07),
+      totalEstimatedCost: primaryCost,
       source: 'AI Multi-Model Estimator',
       createdAt: new Date().toISOString()
     });
@@ -910,6 +931,7 @@ export const localEstimations = {
       store.costEstimations = store.costEstimations.filter(c => c.id !== id);
     } else if (type === 'ai' || type === 'aiEstimations') {
       store.aiEstimations = (store.aiEstimations || []).filter(a => a.id !== id);
+      store.costEstimations = (store.costEstimations || []).filter(c => c.aiEstimateId !== id);
     }
     saveLocalStore(store);
     return true;
@@ -952,8 +974,8 @@ export const localDocuments = {
 export const localChat = {
   listByProject(projectId) {
     const store = getLocalStore();
-    const rawAll = Array.isArray(store.chatMessages) && store.chatMessages.length > 0 
-      ? store.chatMessages 
+    const rawAll = Array.isArray(store.chatMessages) && store.chatMessages.length > 0
+      ? store.chatMessages
       : DEFAULT_INITIAL_STATE.chatMessages;
     const all = deduplicateChatMessages(rawAll);
     if (!projectId) return all;
@@ -971,12 +993,12 @@ export const localChat = {
     const nowIso = msg.createdAt || new Date(now).toISOString();
 
     // Check if duplicate exists within 5 seconds
-    const existing = store.chatMessages.find(m => 
+    const existing = store.chatMessages.find(m =>
       (msg.id && m.id === msg.id) ||
       (m.projectId === msg.projectId &&
-       m.senderId === (msg.senderId || 'u-1') &&
-       String(m.messageText).trim() === cleanText &&
-       m.createdAt && Math.abs(now - new Date(m.createdAt).getTime()) < 5000)
+        m.senderId === (msg.senderId || 'u-1') &&
+        String(m.messageText).trim() === cleanText &&
+        m.createdAt && Math.abs(now - new Date(m.createdAt).getTime()) < 5000)
     );
     if (existing) {
       return existing;
@@ -1009,10 +1031,16 @@ export const computeDashboardStats = () => {
   const brickEstimations = store.brickEstimations || [];
   const expenses = store.expenses || [];
 
+  const isTaskDone = (t) => {
+    const st = String(t?.status || '').toLowerCase();
+    const sg = String(t?.stage || '').toLowerCase();
+    return st === 'done' || st === 'completed' || sg === 'done' || sg === 'completed';
+  };
+
   const totalProjects = projects.length;
-  const activeSites = sites.filter(s => s.status === 'active').length;
+  const activeSites = sites.filter(s => String(s.status || '').toLowerCase() === 'active').length;
   const totalTasks = tasks.length;
-  const completedTasks = tasks.filter(t => t.stage === 'completed' || t.status === 'done' || t.status === 'completed').length;
+  const completedTasks = tasks.filter(isTaskDone).length;
   const totalBudget = projects.reduce((acc, p) => acc + (Number(p.budget) || 0), 0);
 
   // Project budget vs spend comparison
@@ -1020,7 +1048,7 @@ export const computeDashboardStats = () => {
   const projectComparison = projects.map(p => {
     const rawAllocated = Number(p.budget) || 0;
     const allocatedLakhs = parseFloat((rawAllocated / 100000).toFixed(2));
-    
+
     // Calculate materials + cost estimates + expenses for this project
     const projMatsCost = materials
       .filter(m => m.projectId === p.id || (p._id && m.projectId === p._id))
@@ -1034,11 +1062,11 @@ export const computeDashboardStats = () => {
     const projExpensesCost = expenses
       .filter(e => e.projectId === p.id || (p._id && e.projectId === p._id))
       .reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
-    
+
+    // Use max of itemized records vs recorded project.spent to prevent double-counting
     const manualSpent = Number(p.spent) || 0;
-    const directSpend = Math.max(projExpensesCost, manualSpent);
-    const computedSpent = projMatsCost + projEstCost + projBricksCost + directSpend;
-    const rawSpent = computedSpent;
+    const itemizedTotal = projMatsCost + projEstCost + projBricksCost + projExpensesCost;
+    const rawSpent = Math.max(itemizedTotal, manualSpent);
     totalAllSpent += rawSpent;
 
     const spentLakhs = parseFloat((rawSpent / 100000).toFixed(2));
@@ -1066,17 +1094,17 @@ export const computeDashboardStats = () => {
   const months = ['Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'];
   const monthlyExpenditure = totalBudget > 0
     ? months.map((m, idx) => {
-        const baseFactor = (totalBudget / 100000) / 24;
-        return {
-          month: m,
-          spent: parseFloat((baseFactor * (0.6 + idx * 0.28 + (idx % 2 === 0 ? 0.15 : -0.1))).toFixed(2))
-        };
-      })
+      const baseFactor = (totalBudget / 100000) / 24;
+      return {
+        month: m,
+        spent: parseFloat((baseFactor * (0.6 + idx * 0.28 + (idx % 2 === 0 ? 0.15 : -0.1))).toFixed(2))
+      };
+    })
     : [];
 
   const siteStats = sites.map(s => {
     const siteTasks = tasks.filter(t => t.siteId === s.id);
-    const completed = siteTasks.filter(t => t.stage === 'completed' || t.status === 'done' || t.status === 'completed').length;
+    const completed = siteTasks.filter(isTaskDone).length;
     const total = siteTasks.length;
     const progress = total > 0 ? Math.round((completed / total) * 100) : 0;
     const proj = projects.find(p => p.id === s.projectId);

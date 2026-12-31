@@ -20,8 +20,8 @@ const chatRepository = {
     const cleanText = String(message.messageText || '').trim();
     const nowIso = message.createdAt || new Date().toISOString();
     const newMsg = {
-      id: message.id || `msg-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
       ...message,
+      id: message.id || `msg-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
       messageText: cleanText,
       createdAt: nowIso
     };

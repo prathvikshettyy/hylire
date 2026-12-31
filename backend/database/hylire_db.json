@@ -57,31 +57,8 @@
       "createdAt": "2026-09-19T12:43:26.532Z"
     }
   ],
-  "projects": [
-    {
-      "id": "p-1793822033977",
-      "name": "erty",
-      "description": "ert",
-      "clientId": "u-3",
-      "budget": 100000,
-      "spent": 10000,
-      "startDate": "",
-      "endDate": "",
-      "status": "planning",
-      "createdAt": "2026-11-04T19:53:53.992Z",
-      "updatedAt": "2026-11-04T19:54:34.138Z"
-    }
-  ],
-  "sites": [
-    {
-      "id": "s-1793822033995",
-      "projectId": "p-1793822033977",
-      "name": "erty - Main Site",
-      "address": "Primary Project Site",
-      "status": "active",
-      "createdAt": "2026-11-04T19:53:53.995Z"
-    }
-  ],
+  "projects": [],
+  "sites": [],
   "tasks": [
     {
       "id": "t-1788355206485",
@@ -244,83 +221,6 @@
       "createdAt": "2026-10-01T18:16:08.919Z"
     },
     {
-      "id": "ce-1793822763180",
-      "projectId": "p-1793822033977",
-      "siteId": null,
-      "materialCost": 5050080,
-      "laborCost": 2104200,
-      "transportCost": 673344,
-      "miscCost": 589176,
-      "totalEstimatedCost": 8416800,
-      "createdAt": "2026-11-04T20:06:03.180Z"
-    },
-    {
-      "id": "ce-1793822772193",
-      "projectId": "p-1793822033977",
-      "siteId": null,
-      "materialCost": 5050080,
-      "laborCost": 2104200,
-      "transportCost": 673344,
-      "miscCost": 589176,
-      "totalEstimatedCost": 8416800,
-      "createdAt": "2026-11-04T20:06:12.193Z"
-    },
-    {
-      "id": "ce-1793822773072",
-      "projectId": "p-1793822033977",
-      "siteId": null,
-      "materialCost": 5050080,
-      "laborCost": 2104200,
-      "transportCost": 673344,
-      "miscCost": 589176,
-      "totalEstimatedCost": 8416800,
-      "createdAt": "2026-11-04T20:06:13.072Z"
-    },
-    {
-      "id": "ce-1793822773686",
-      "projectId": "p-1793822033977",
-      "siteId": null,
-      "materialCost": 5050080,
-      "laborCost": 2104200,
-      "transportCost": 673344,
-      "miscCost": 589176,
-      "totalEstimatedCost": 8416800,
-      "createdAt": "2026-11-04T20:06:13.686Z"
-    },
-    {
-      "id": "ce-1793822779650",
-      "projectId": "p-1793822033977",
-      "siteId": null,
-      "materialCost": 5050080,
-      "laborCost": 2104200,
-      "transportCost": 673344,
-      "miscCost": 589176,
-      "totalEstimatedCost": 8416800,
-      "createdAt": "2026-11-04T20:06:19.650Z"
-    },
-    {
-      "id": "ce-1793822781413",
-      "projectId": "p-1793822033977",
-      "siteId": null,
-      "materialCost": 5050080,
-      "laborCost": 2104200,
-      "transportCost": 673344,
-      "miscCost": 589176,
-      "totalEstimatedCost": 8416800,
-      "createdAt": "2026-11-04T20:06:21.413Z"
-    },
-    {
-      "id": "ce-1793822782685",
-      "projectId": "p-1793822033977",
-      "siteId": null,
-      "materialCost": 5050080,
-      "laborCost": 2104200,
-      "transportCost": 673344,
-      "miscCost": 589176,
-      "totalEstimatedCost": 8416800,
-      "createdAt": "2026-11-04T20:06:22.685Z"
-    },
-    {
       "id": "ce-1793823019338",
       "projectId": "p-1789872275380",
       "siteId": null,
@@ -362,6 +262,7 @@
     }
   ],
   "aiEstimations": [],
+  "expenses": [],
   "documents": [
     {
       "id": "d-1793820025087",
@@ -373,17 +274,6 @@
       "category": "Blueprints",
       "uploadedBy": "John Builder",
       "createdAt": "2026-11-04T19:20:25.087Z"
-    },
-    {
-      "id": "d-1793823098631",
-      "projectId": "p-1793822033977",
-      "name": "25CSE202 Object Oriented Programming – Mid-Sem II Answer Key (1).pdf",
-      "fileUrl": "http://localhost:5000/uploads/documents/1793823098627_25CSE202_Object_Oriented_Programming___Mid-Sem_II_Answer_Key__1_.pdf",
-      "fileType": "application/pdf",
-      "fileSize": "196.87 KB",
-      "category": "Blueprints",
-      "uploadedBy": "John Builder",
-      "createdAt": "2026-11-04T20:11:38.631Z"
     }
   ],
   "chatMessages": [
@@ -413,33 +303,6 @@
       "role": "builder",
       "messageText": "Approved. Ensure all safety vests and crane rigging certificates are logged before pouring.",
       "createdAt": "2026-11-06T15:04:54.704Z"
-    },
-    {
-      "id": "msg-1793979492848",
-      "projectId": "p-1793822033977",
-      "senderId": "u-1",
-      "senderName": "John Builder",
-      "messageText": "hi",
-      "fileUrl": null,
-      "createdAt": "2026-11-06T15:38:12.848Z"
-    },
-    {
-      "id": "msg-1793979547461",
-      "projectId": "p-1793822033977",
-      "senderId": "u-1",
-      "senderName": "John Builder",
-      "messageText": "hi",
-      "fileUrl": null,
-      "createdAt": "2026-11-06T15:39:07.461Z"
-    },
-    {
-      "id": "msg-1793980520492-358",
-      "projectId": "p-1793822033977",
-      "senderId": "u-1",
-      "senderName": "John Builder",
-      "messageText": "hello",
-      "fileUrl": null,
-      "createdAt": "2026-11-06T15:55:20.492Z"
     },
     {
       "id": "msg-1798649838543-552",

@@ -231,7 +231,14 @@ const CreateTask = ({ sites = [], defaultSiteId = '', team = [], onCreate, onCan
             className="dash-btn-copper"
             style={{ minHeight: 40, padding: '0 20px' }}
           >
-            {submitting ? 'Deploying Task…' : 'Deploy Task'}
+            {submitting ? (
+              <>
+                <span className="hl-btn-spinner" aria-hidden="true" />
+                <span>Deploying Task…</span>
+              </>
+            ) : (
+              'Deploy Task'
+            )}
           </button>
         </div>
       </form>

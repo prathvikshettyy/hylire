@@ -101,10 +101,14 @@ const estimationService = {
       wallAreaRatio = 0.7,
       doorWindowPct = 0.12,
       brickWastage = 5.0,
+      id,
+      save = true,
       projectId,
       siteId
     } = body;
 
+    const rawDoorWindow = parseFloat(doorWindowPct);
+    const rawBrickWastage = parseFloat(brickWastage);
     const inputData = {
       floor_area_sqft: parseFloat(floorArea) || 2000,
       num_floors: parseInt(numFloors, 10) || 2,
@@ -118,8 +122,8 @@ const estimationService = {
       plaster_sides: parseFloat(plasterSides) || 2.0,
       tile_size: tileSize || '2x2',
       wall_area_ratio: parseFloat(wallAreaRatio) || 0.7,
-      door_window_pct: parseFloat(doorWindowPct) || 0.12,
-      brick_wastage_pct: parseFloat(brickWastage) || 5.0
+      door_window_pct: Number.isFinite(rawDoorWindow) ? Math.min(0.9, Math.max(0, rawDoorWindow)) : 0.12,
+      brick_wastage_pct: Number.isFinite(rawBrickWastage) ? Math.max(0, rawBrickWastage) : 5.0
     };
 
     let result;
@@ -130,37 +134,52 @@ const estimationService = {
       result = computeJsFallback(inputData);
     }
 
-    if (projectId && result && result.primary_cost) {
-      await estimationRepository.aiEstimations.create({
-        projectId,
-        siteId: siteId || null,
-        primary_cost: result.primary_cost,
-        models: result.models,
-        materials: result.materials,
-        timeline_phases: result.timeline_phases,
-        input_summary: {
-          built_up_area_sqft: floorArea * numFloors,
-          num_floors: numFloors,
-          quality,
-          concrete_grade: concreteGrade,
-          steel_percent: steelPercent,
-          region_multiplier: regionMultiplier
-        }
-      });
+    if (save !== false && projectId && result && result.primary_cost) {
+      const existingList = id ? await estimationRepository.aiEstimations.listByProject(projectId) : [];
+      const alreadySaved = id && existingList.some((ae) => ae.id === id);
+      if (!alreadySaved) {
+        const savedAi = await estimationRepository.aiEstimations.create({
+          id: id || undefined,
+          projectId,
+          siteId: siteId || null,
+          primary_cost: result.primary_cost,
+          models: result.models,
+          materials: result.materials,
+          timeline_phases: result.timeline_phases,
+          input_summary: {
+            floor_area_sqft: inputData.floor_area_sqft,
+            built_up_area_sqft: inputData.floor_area_sqft * inputData.num_floors,
+            num_floors: inputData.num_floors,
+            quality,
+            concrete_grade: concreteGrade,
+            wall_thickness_in: inputData.wall_thickness_in,
+            slab_thickness_in: inputData.slab_thickness_in,
+            steel_percent: steelPercent,
+            plaster_thickness_mm: inputData.plaster_thickness_mm,
+            plaster_sides: inputData.plaster_sides,
+            tile_size: inputData.tile_size,
+            wall_area_ratio: inputData.wall_area_ratio,
+            door_window_pct: inputData.door_window_pct,
+            brick_wastage_pct: inputData.brick_wastage_pct,
+            region_multiplier: inputData.region_multiplier
+          }
+        });
 
-      await estimationRepository.costEstimations.create({
-        projectId,
-        siteId: siteId || null,
-        materialCost: Math.round(result.primary_cost * 0.6),
-        laborCost: Math.round(result.primary_cost * 0.25),
-        transportCost: Math.round(result.primary_cost * 0.08),
-        miscCost: Math.round(result.primary_cost * 0.07),
-        totalEstimatedCost: Math.round(result.primary_cost),
-        qualityTier: quality,
-        totalBuiltUpArea: floorArea * numFloors,
-        models: result.models,
-        isAiEstimate: true
-      });
+        await estimationRepository.costEstimations.create({
+          aiEstimateId: savedAi.id,
+          projectId,
+          siteId: siteId || null,
+          materialCost: Math.round(result.primary_cost * 0.6),
+          laborCost: Math.round(result.primary_cost * 0.25),
+          transportCost: Math.round(result.primary_cost * 0.08),
+          miscCost: Math.round(result.primary_cost * 0.07),
+          totalEstimatedCost: Math.round(result.primary_cost),
+          qualityTier: quality,
+          totalBuiltUpArea: inputData.floor_area_sqft * inputData.num_floors,
+          models: result.models,
+          isAiEstimate: true
+        });
+      }
     }
 
     return result;
@@ -192,7 +211,6 @@ const estimationService = {
       success = await estimationRepository.costEstimations.delete(id);
     } else if (type === 'ai' || type === 'aiEstimations') {
       success = await estimationRepository.aiEstimations.delete(id);
-      await estimationRepository.costEstimations.delete(id);
     }
     return success;
   }

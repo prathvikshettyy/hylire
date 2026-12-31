@@ -2,7 +2,6 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Plus,
-  RefreshCw,
   Search,
   X,
   HardHat,
@@ -16,6 +15,9 @@ import { TASK_MANAGE_ROLES } from '../../utils/constants';
 import { getLocalStore } from '../../utils/localStore';
 import CreateTask from './CreateTask';
 import TaskBoard from './TaskBoard';
+import AnimatedNumber from '../../components/common/AnimatedNumber';
+import SyncButton from '../../components/common/SyncButton';
+import { TaskBoardSkeleton } from '../../components/common/Skeleton';
 
 const PRIORITY_FILTERS = [
   { key: 'all', label: 'All' },
@@ -59,8 +61,9 @@ const Tasks = () => {
   const [priorityFilter, setPriorityFilter] = useState('all');
   const [viewMode, setViewMode] = useState('board');
   const [feedback, setFeedback] = useState('');
+  const [syncing, setSyncing] = useState(false);
 
-  const canManage = Boolean(user && TASK_MANAGE_ROLES.includes(user.role));
+  const canManage = Boolean(user && TASK_MANAGE_ROLES.includes(String(user.role || '').toLowerCase()));
   const isWorker = user?.role === 'worker';
 
   useEffect(() => {
@@ -177,16 +180,13 @@ const Tasks = () => {
         </div>
 
         <div className="ops-header-actions">
-          <button
-            type="button"
-            onClick={() => refreshTasks(selectedSiteId)}
-            disabled={loading || !selectedSiteId}
-            aria-busy={loading}
-            className="dash-sync-btn"
-          >
-            <RefreshCw size={15} strokeWidth={2} className={loading ? 'spin-anim' : ''} aria-hidden="true" />
-            <span>{loading ? 'Syncing…' : 'Sync'}</span>
-          </button>
+          <SyncButton
+            onSync={() => refreshTasks(selectedSiteId)}
+            loading={loading}
+            disabled={!selectedSiteId}
+            label="Sync"
+            onSyncStateChange={(st) => setSyncing(st === 'syncing')}
+          />
 
           {canManage && sites.length > 0 && (
             <button
@@ -207,6 +207,8 @@ const Tasks = () => {
           )}
         </div>
       </header>
+
+      {(syncing || (loading && tasks.length > 0)) && <div className="hl-linear-bar" aria-hidden="true" />}
 
       {/* Success Notification */}
       {feedback && (
@@ -255,19 +257,19 @@ const Tasks = () => {
           <section className="ops-summary-grid" aria-label="Task summary">
             <div className="ops-summary-card">
               <span className="ops-summary-label">Total Tasks</span>
-              <span className="ops-summary-value is-copper">{summary.all}</span>
+              <span className="ops-summary-value is-copper"><AnimatedNumber value={summary.all} /></span>
               <span className="ops-summary-sub">{summary.todo} to do</span>
             </div>
             <div className="ops-summary-card">
               <span className="ops-summary-label">In Progress &amp; Review</span>
-              <span className="ops-summary-value">{summary.inProgress + summary.inReview}</span>
+              <span className="ops-summary-value"><AnimatedNumber value={summary.inProgress + summary.inReview} /></span>
               <span className="ops-summary-sub">
                 {summary.inProgress} active · {summary.inReview} in review
               </span>
             </div>
             <div className="ops-summary-card">
               <span className="ops-summary-label">Completed</span>
-              <span className="ops-summary-value">{summary.done}</span>
+              <span className="ops-summary-value"><AnimatedNumber value={summary.done} /></span>
               <span className="ops-summary-sub">
                 {summary.all > 0 ? Math.round((summary.done / summary.all) * 100) : 0}% of site tasks
               </span>
@@ -275,7 +277,7 @@ const Tasks = () => {
             <div className="ops-summary-card">
               <span className="ops-summary-label">Overdue</span>
               <span className={`ops-summary-value ${summary.overdue > 0 ? 'is-danger' : ''}`}>
-                {summary.overdue}
+                <AnimatedNumber value={summary.overdue} />
               </span>
               <span className="ops-summary-sub">
                 {summary.high} high priority total
@@ -375,14 +377,18 @@ const Tasks = () => {
             )}
           </div>
 
-          <TaskBoard
-            tasks={filteredTasks}
-            team={team}
-            siteName={currentSite?.name || ''}
-            projectName={currentProjectName}
-            viewMode={viewMode}
-            onAdvanceStatus={handleAdvanceStatus}
-          />
+          {loading && tasks.length === 0 ? (
+            <TaskBoardSkeleton />
+          ) : (
+            <TaskBoard
+              tasks={filteredTasks}
+              team={team}
+              siteName={currentSite?.name || ''}
+              projectName={currentProjectName}
+              viewMode={viewMode}
+              onAdvanceStatus={handleAdvanceStatus}
+            />
+          )}
         </>
       )}
     </div>

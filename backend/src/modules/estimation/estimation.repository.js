@@ -14,9 +14,9 @@ const materials = {
 
   async create(material) {
     const newMat = {
-      id: `m-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
       ...material,
-      createdAt: new Date().toISOString()
+      id: material.id || `m-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      createdAt: material.createdAt || new Date().toISOString()
     };
     if (supabase) {
       const { data, error } = await supabase
@@ -68,7 +68,11 @@ const brickEstimations = {
   },
 
   async create(estimation) {
-    const newBe = { id: `be-${Date.now()}`, ...estimation, createdAt: new Date().toISOString() };
+    const newBe = {
+      ...estimation,
+      id: estimation.id || `be-${Date.now()}`,
+      createdAt: estimation.createdAt || new Date().toISOString()
+    };
     if (supabase) {
       const { data, error } = await supabase
         .from('brick_estimations')
@@ -120,7 +124,11 @@ const costEstimations = {
   },
 
   async create(estimation) {
-    const newCe = { id: `ce-${Date.now()}`, ...estimation, createdAt: new Date().toISOString() };
+    const newCe = {
+      ...estimation,
+      id: estimation.id || `ce-${Date.now()}`,
+      createdAt: estimation.createdAt || new Date().toISOString()
+    };
     if (supabase) {
       const { data, error } = await supabase
         .from('cost_estimations')
@@ -167,12 +175,18 @@ const aiEstimations = {
 
   async create(estimation) {
     const newAi = {
-      id: estimation.id || `ai-${Date.now()}`,
       ...estimation,
+      id: estimation.id || `ai-${Date.now()}`,
       createdAt: estimation.createdAt || new Date().toISOString()
     };
     const store = getStore();
     if (!store.aiEstimations) store.aiEstimations = [];
+    const existingIdx = store.aiEstimations.findIndex((ae) => ae.id === newAi.id);
+    if (existingIdx !== -1) {
+      store.aiEstimations[existingIdx] = { ...store.aiEstimations[existingIdx], ...newAi };
+      saveStore(store);
+      return store.aiEstimations[existingIdx];
+    }
     store.aiEstimations.unshift(newAi);
     saveStore(store);
     return newAi;
@@ -184,6 +198,7 @@ const aiEstimations = {
     const idx = store.aiEstimations.findIndex((ae) => ae.id === id);
     if (idx === -1) return false;
     store.aiEstimations.splice(idx, 1);
+    store.costEstimations = (store.costEstimations || []).filter((ce) => ce.aiEstimateId !== id);
     saveStore(store);
     return true;
   }

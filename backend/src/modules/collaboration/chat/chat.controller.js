@@ -12,7 +12,7 @@ const chatController = {
   },
 
   async send(req, res) {
-    const { id, projectId, senderId, senderName, messageText, fileUrl, createdAt } = req.body;
+    const { id, projectId, senderId, senderName, role, messageText, fileUrl, createdAt } = req.body;
 
     if (!projectId || !senderId || !messageText) {
       return res
@@ -26,6 +26,7 @@ const chatController = {
         projectId,
         senderId,
         senderName,
+        role,
         messageText,
         fileUrl,
         createdAt

@@ -18,6 +18,19 @@ const Chat = ({ projectName, user, messages = [], onSendMessage }) => {
   const [typedMessage, setTypedMessage] = useState('');
   const [isSending, setIsSending] = useState(false);
   const feedRef = useRef(null);
+  const seenIdsRef = useRef(null);
+  const prevProjectRef = useRef(projectName);
+
+  // Initialize or reset baseline seen IDs when switching channels so old messages never animate
+  if (seenIdsRef.current === null || prevProjectRef.current !== projectName) {
+    prevProjectRef.current = projectName;
+    seenIdsRef.current = new Set(messages.map((m) => m.id));
+  }
+
+  useEffect(() => {
+    if (!seenIdsRef.current) return;
+    messages.forEach((m) => seenIdsRef.current.add(m.id));
+  }, [messages, projectName]);
 
   useEffect(() => {
     if (feedRef.current) {
@@ -37,6 +50,8 @@ const Chat = ({ projectName, user, messages = [], onSendMessage }) => {
 
     try {
       await onSendMessage(textToSend);
+    } catch {
+      setTypedMessage(textToSend);
     } finally {
       setIsSending(false);
     }
@@ -78,6 +93,7 @@ const Chat = ({ projectName, user, messages = [], onSendMessage }) => {
           </div>
         ) : (
           messages.map((msg) => {
+            const isNew = Boolean(seenIdsRef.current && !seenIdsRef.current.has(msg.id));
             const isMe = Boolean(user && msg.senderId === user.id);
             const dayLabel = formatDayLabel(msg.createdAt);
             const showDay = dayLabel && dayLabel !== lastDay;
@@ -93,7 +109,7 @@ const Chat = ({ projectName, user, messages = [], onSendMessage }) => {
             return (
               <React.Fragment key={msg.id}>
                 {showDay && <div className="col-date-sep">{dayLabel}</div>}
-                <article className={`col-msg ${isMe ? 'is-own' : ''}`}>
+                <article className={`col-msg ${isMe ? 'is-own' : ''} ${isNew ? 'motion-msg-new' : ''}`}>
                   <span className={`col-avatar ${isMe ? 'is-own' : ''}`} aria-hidden="true">
                     {getInitials(msg.senderName || 'U')}
                   </span>

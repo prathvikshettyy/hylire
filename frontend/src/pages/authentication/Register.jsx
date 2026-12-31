@@ -31,7 +31,7 @@ const Register = () => {
   const [loading, setLoading] = useState(false);
   const [usersList, setUsersList] = useState([]);
 
-  const isBuilder = Boolean(user && ADMIN_ROLES.includes(user.role));
+  const isBuilder = Boolean(user && ADMIN_ROLES.includes(String(user.role || '').toLowerCase()));
 
   const loadUsers = useCallback(async () => {
     const users = await listUsers(token);
@@ -91,7 +91,7 @@ const Register = () => {
   }
 
   return (
-    <div className="main-view ops-view" style={{ maxWidth: 1180 }}>
+    <div className="main-view ops-view">
       {/* Header */}
       <header className="ops-header">
         <div className="ops-header-copy">
@@ -272,7 +272,11 @@ const Register = () => {
               className="dash-btn-copper"
               style={{ width: '100%', minHeight: 44 }}
             >
-              <UserPlus size={15} aria-hidden="true" />
+              {loading ? (
+                <span className="hl-btn-spinner" aria-hidden="true" />
+              ) : (
+                <UserPlus size={15} aria-hidden="true" />
+              )}
               <span>{loading ? 'Creating Account…' : 'Provision User Account'}</span>
             </button>
           </form>

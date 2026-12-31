@@ -15,7 +15,7 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
   }
 
   // If worker tries to access a restricted route, redirect to /tasks
-  if (allowedRoles && !allowedRoles.includes(user.role)) {
+  if (allowedRoles && !allowedRoles.includes(String(user.role || '').toLowerCase())) {
     return <Navigate to={user.role === 'worker' ? '/tasks' : '/'} replace />;
   }
 

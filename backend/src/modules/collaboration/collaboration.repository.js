@@ -12,8 +12,8 @@ const collaborationRepository = {
 
   async create(update) {
     const newUpd = {
-      id: update.id || `upd-${Date.now()}`,
       ...update,
+      id: update.id || `upd-${Date.now()}`,
       createdAt: update.createdAt || new Date().toISOString()
     };
     const store = getStore();

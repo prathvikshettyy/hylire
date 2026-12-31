@@ -613,8 +613,9 @@
 
 .dash-kpi-value {
   font-family: var(--font-display);
-  font-size: 1.65rem;
+  font-size: clamp(1.2rem, 1.55vw, 1.65rem);
   font-weight: var(--weight-bold);
+  font-style: normal;
   letter-spacing: var(--tracking-tight);
   line-height: 1.15;
   color: var(--text-primary);
@@ -856,6 +857,7 @@
   font-family: var(--font-display);
   font-size: var(--text-base);
   font-weight: var(--weight-semibold);
+  font-style: normal;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
 }
@@ -971,6 +973,7 @@
 
 .dash-budget-figure {
   font-size: var(--text-xs);
+  font-style: normal;
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
@@ -1078,6 +1081,8 @@
 
 .dash-site-pct {
   font-weight: var(--weight-semibold);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
   color: var(--text-primary);
 }
 
@@ -1257,6 +1262,7 @@
   font-family: var(--font-display);
   font-size: var(--text-xl);
   font-weight: var(--weight-bold);
+  font-style: normal;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
 }
@@ -1284,6 +1290,12 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-4);
+}
+
+@media (min-width: 1281px) {
+  .dash-fin-grid.is-cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .dash-fin-card {
@@ -1323,6 +1335,7 @@
   font-family: var(--font-display);
   font-size: 1.4rem;
   font-weight: var(--weight-bold);
+  font-style: normal;
   letter-spacing: var(--tracking-tight);
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
@@ -1345,17 +1358,27 @@
 }
 
 /* Dashboard Responsive Breakpoints */
-@media (max-width: 1280px) {
+@media (max-width: 1400px) {
   .dash-kpi-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-3);
   }
 
+  .dash-kpi-card {
+    padding: var(--space-4);
+  }
+}
+
+@media (max-width: 1280px) {
   .dash-fin-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 1080px) {
+  .dash-kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .dash-grid-2 {
     grid-template-columns: 1fr;
   }

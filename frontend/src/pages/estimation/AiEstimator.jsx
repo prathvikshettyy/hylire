@@ -1,5 +1,6 @@
 import React from 'react';
 import { Sparkles, BookmarkPlus, Layers, Building2, RefreshCw, SlidersHorizontal } from 'lucide-react';
+import AnimatedNumber from '../../components/common/AnimatedNumber';
 
 const AiEstimator = ({
   inputs,
@@ -151,7 +152,11 @@ const AiEstimator = ({
             className="dash-btn-outline"
             style={{ minHeight: 40, padding: '0 16px', fontSize: 'var(--text-sm)' }}
           >
-            <BookmarkPlus size={15} aria-hidden="true" />
+            {saveLoading ? (
+              <span className="hl-btn-spinner" aria-hidden="true" />
+            ) : (
+              <BookmarkPlus size={15} aria-hidden="true" />
+            )}
             <span>{saveLoading ? 'Saving…' : 'Save to Vault'}</span>
           </button>
         </div>
@@ -407,7 +412,11 @@ const AiEstimator = ({
         {/* Right Column: Sticky Results & BOQ Schedule */}
         <div className="est-results-col">
           {/* Primary Prediction Card */}
-          <section className="est-panel est-champion-card" aria-label="Primary cost estimate">
+          <section
+            className={`est-panel est-champion-card est-processing-target ${aiRunning ? 'is-processing' : ''}`}
+            aria-label="Primary cost estimate"
+            aria-busy={aiRunning}
+          >
             <div className="est-champion-top">
               <span className="dash-pill is-copper">Champion Model · XGBoost</span>
               <span className="dash-pill is-success">
@@ -419,7 +428,11 @@ const AiEstimator = ({
               <div>
                 <div className="est-champion-k">Predicted Total Project Budget</div>
                 <div className="est-champion-val">
-                  ₹{((activeAiResult.primary_cost || 0) / 100000).toFixed(2)} Lakhs
+                  <AnimatedNumber
+                    value={(activeAiResult.primary_cost || 0) / 100000}
+                    formatter={(v) => `₹${v.toFixed(2)} Lakhs`}
+                    duration={520}
+                  />
                 </div>
                 <div className="est-champion-exact">
                   Exact: ₹{Math.round(activeAiResult.primary_cost || 0).toLocaleString('en-IN')} · ₹
@@ -434,7 +447,11 @@ const AiEstimator = ({
                 className="dash-btn-copper"
                 style={{ minHeight: 40, padding: '0 16px' }}
               >
-                <BookmarkPlus size={15} aria-hidden="true" />
+                {saveLoading ? (
+                  <span className="hl-btn-spinner" aria-hidden="true" />
+                ) : (
+                  <BookmarkPlus size={15} aria-hidden="true" />
+                )}
                 <span>{saveLoading ? 'Saving…' : 'Save to Project'}</span>
               </button>
             </div>

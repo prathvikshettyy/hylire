@@ -1,6 +1,7 @@
 import React from 'react';
 import { Building2, MapPin, CheckSquare, Wallet, IndianRupee } from 'lucide-react';
 import { formatCompactCurrency } from '../../utils/formatters';
+import AnimatedNumber from '../../components/common/AnimatedNumber';
 
 const DashboardOverview = ({ stats }) => {
   const totalTasks = Number(stats.totalTasks) || 0;
@@ -34,7 +35,7 @@ const DashboardOverview = ({ stats }) => {
             <Building2 size={16} strokeWidth={1.85} />
           </span>
         </div>
-        <div className="dash-kpi-value">{stats.totalProjects}</div>
+        <div className="dash-kpi-value"><AnimatedNumber value={Number(stats.totalProjects) || 0} /></div>
         <div className="dash-kpi-foot">
           <div className="dash-kpi-meta">
             <span>Active portfolio</span>
@@ -49,7 +50,7 @@ const DashboardOverview = ({ stats }) => {
             <MapPin size={16} strokeWidth={1.85} />
           </span>
         </div>
-        <div className="dash-kpi-value">{stats.activeSites}</div>
+        <div className="dash-kpi-value"><AnimatedNumber value={Number(stats.activeSites) || 0} /></div>
         <div className="dash-kpi-foot">
           <div className="dash-kpi-meta">
             <span>Field locations</span>
@@ -64,7 +65,7 @@ const DashboardOverview = ({ stats }) => {
             <CheckSquare size={16} strokeWidth={1.85} />
           </span>
         </div>
-        <div className="dash-kpi-value">{taskPercentage}%</div>
+        <div className="dash-kpi-value"><AnimatedNumber value={taskPercentage} formatter={(v) => `${Math.round(v)}%`} /></div>
         <div className="dash-kpi-foot">
           <div className="dash-progress-track" aria-hidden="true">
             <div
@@ -87,7 +88,7 @@ const DashboardOverview = ({ stats }) => {
             <Wallet size={16} strokeWidth={1.85} />
           </span>
         </div>
-        <div className="dash-kpi-value">₹{(totalBudget / 10000000).toFixed(2)} Cr</div>
+        <div className="dash-kpi-value"><AnimatedNumber value={totalBudget / 10000000} formatter={(v) => `₹${v.toFixed(2)} Cr`} /></div>
         <div className="dash-kpi-foot">
           <div className="dash-kpi-meta">
             <span>Authorized capital</span>
@@ -103,7 +104,7 @@ const DashboardOverview = ({ stats }) => {
           </span>
         </div>
         <div className={`dash-kpi-value ${isOverBudget ? 'is-danger' : ''}`}>
-          {formatCompactCurrency(totalSpent)}
+          <AnimatedNumber value={totalSpent} formatter={(v) => formatCompactCurrency(v)} />
         </div>
         <div className="dash-kpi-foot">
           <div className="dash-progress-track" aria-hidden="true">

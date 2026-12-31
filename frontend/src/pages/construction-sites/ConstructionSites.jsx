@@ -1,11 +1,14 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Plus, RefreshCw, Search, X, HardHat, CheckCircle2 } from 'lucide-react';
+import { Plus, Search, X, HardHat, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useSites } from '../../hooks/useSites';
 import { getLocalStore } from '../../utils/localStore';
 import { ADMIN_ROLES } from '../../utils/constants';
 import CreateSite from './CreateSite';
 import SiteCard from './SiteCard';
+import AnimatedNumber from '../../components/common/AnimatedNumber';
+import SyncButton from '../../components/common/SyncButton';
+import { CardGridSkeleton } from '../../components/common/Skeleton';
 
 const SITE_STATUS_TABS = [
   { key: 'all', label: 'All' },
@@ -23,8 +26,9 @@ const ConstructionSites = () => {
   const [statusFilter, setStatusFilter] = useState('all');
   const [projectFilter, setProjectFilter] = useState('all');
   const [feedback, setFeedback] = useState('');
+  const [syncing, setSyncing] = useState(false);
 
-  const isAuthorized = Boolean(user && ADMIN_ROLES.includes(user.role));
+  const isAuthorized = Boolean(user && ADMIN_ROLES.includes(String(user.role || '').toLowerCase()));
 
   useEffect(() => {
     if (!feedback) return undefined;
@@ -124,16 +128,12 @@ const ConstructionSites = () => {
         </div>
 
         <div className="ops-header-actions">
-          <button
-            type="button"
-            onClick={refreshSites}
-            disabled={loading}
-            aria-busy={loading}
-            className="dash-sync-btn"
-          >
-            <RefreshCw size={15} strokeWidth={2} className={loading ? 'spin-anim' : ''} aria-hidden="true" />
-            <span>{loading ? 'Syncing…' : 'Sync'}</span>
-          </button>
+          <SyncButton
+            onSync={refreshSites}
+            loading={loading}
+            label="Sync"
+            onSyncStateChange={(st) => setSyncing(st === 'syncing')}
+          />
 
           {isAuthorized && (
             <button
@@ -154,6 +154,8 @@ const ConstructionSites = () => {
           )}
         </div>
       </header>
+
+      {(syncing || (loading && sites.length > 0)) && <div className="hl-linear-bar" aria-hidden="true" />}
 
       {/* Success Banner */}
       {feedback && (
@@ -178,22 +180,22 @@ const ConstructionSites = () => {
         <section className="ops-summary-grid" aria-label="Construction sites overview">
           <div className="ops-summary-card">
             <span className="ops-summary-label">Total Sites</span>
-            <span className="ops-summary-value is-copper">{counts.all}</span>
+            <span className="ops-summary-value is-copper"><AnimatedNumber value={counts.all} /></span>
             <span className="ops-summary-sub">Across {projects.length} {projects.length === 1 ? 'project' : 'projects'}</span>
           </div>
           <div className="ops-summary-card">
             <span className="ops-summary-label">Active Sites</span>
-            <span className="ops-summary-value">{counts.active}</span>
+            <span className="ops-summary-value"><AnimatedNumber value={counts.active} /></span>
             <span className="ops-summary-sub">Currently in operation</span>
           </div>
           <div className="ops-summary-card">
             <span className="ops-summary-label">Paused</span>
-            <span className="ops-summary-value">{counts.paused}</span>
+            <span className="ops-summary-value"><AnimatedNumber value={counts.paused} /></span>
             <span className="ops-summary-sub">Temporarily on hold</span>
           </div>
           <div className="ops-summary-card">
             <span className="ops-summary-label">Completed</span>
-            <span className="ops-summary-value">{counts.completed}</span>
+            <span className="ops-summary-value"><AnimatedNumber value={counts.completed} /></span>
             <span className="ops-summary-sub">Handed over or closed</span>
           </div>
         </section>
@@ -277,7 +279,9 @@ const ConstructionSites = () => {
             )}
           </div>
 
-          {filteredSites.length > 0 ? (
+          {loading && sites.length === 0 ? (
+            <CardGridSkeleton count={4} className="ops-grid-sites" />
+          ) : filteredSites.length > 0 ? (
             <div className="ops-grid-sites">
               {filteredSites.map((site) => (
                 <SiteCard

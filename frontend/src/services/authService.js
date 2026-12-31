@@ -50,9 +50,10 @@ export const loginUser = async (email, password) => {
     console.warn('API connection failed, attempting offline fallback:', error.message);
 
     const storeUsers = getLocalStore().users || MOCK_USERS;
+    const normalizedEmail = String(email || '').trim().toLowerCase();
     const matchedMockUser = storeUsers.find(
       (u) =>
-        u.email.toLowerCase() === email.toLowerCase() &&
+        String(u.email || '').trim().toLowerCase() === normalizedEmail &&
         (password === 'password123' || (u.password && u.password === password))
     );
 
@@ -71,7 +72,10 @@ export const loginUser = async (email, password) => {
 };
 
 export const registerUser = async ({ email, password, fullName, role, currentUser, token }) => {
-  if (!currentUser || (currentUser.role !== 'builder' && currentUser.role !== 'admin')) {
+  const currentRole = String(currentUser?.role || '').toLowerCase();
+  const cleanEmail = String(email || '').trim();
+  const cleanName = String(fullName || '').trim();
+  if (!currentUser || (currentRole !== 'builder' && currentRole !== 'admin')) {
     return { success: false, error: 'Access denied: Only Builders can create user accounts.' };
   }
 
@@ -79,7 +83,7 @@ export const registerUser = async ({ email, password, fullName, role, currentUse
     const data = await apiRequest('/auth/register', {
       method: 'POST',
       token,
-      body: { email, password, fullName, role }
+      body: { email: cleanEmail, password, fullName: cleanName, role }
     });
 
     try {
@@ -109,21 +113,21 @@ export const registerUser = async ({ email, password, fullName, role, currentUse
       return { success: false, error: error.message };
     }
 
-    if (currentUser && (currentUser.role === 'builder' || currentUser.role === 'admin')) {
+    if (currentRole === 'builder' || currentRole === 'admin') {
       try {
         const rawStore = localStorage.getItem('hylire_db_store');
         const store = rawStore ? JSON.parse(rawStore) : { users: [...MOCK_USERS] };
         if (!Array.isArray(store.users)) store.users = [...MOCK_USERS];
 
-        if (store.users.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
+        if (store.users.some((u) => String(u.email || '').trim().toLowerCase() === cleanEmail.toLowerCase())) {
           return { success: false, error: 'User with this email already exists.' };
         }
 
         const newUser = {
           id: `u-${Date.now()}`,
-          email,
+          email: cleanEmail,
           password,
-          fullName,
+          fullName: cleanName,
           role,
           createdAt: new Date().toISOString()
         };

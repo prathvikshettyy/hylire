@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { hasCookieConsent } from '../components/common/CookieConsent';
 
 const ThemeContext = createContext(null);
 
@@ -19,8 +20,10 @@ export const ThemeProvider = ({ children }) => {
     document.documentElement.setAttribute('data-theme', theme);
     document.body.setAttribute('data-theme', theme);
     document.body.className = theme;
-    localStorage.setItem('hylire-theme', theme);
-    localStorage.setItem('hylire_theme', theme);
+    if (hasCookieConsent('preferences')) {
+      localStorage.setItem('hylire-theme', theme);
+      localStorage.setItem('hylire_theme', theme);
+    }
   }, [theme]);
 
   const toggleTheme = () => {

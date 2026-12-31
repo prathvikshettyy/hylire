@@ -41,9 +41,9 @@ const ExpenditureTrendChart = ({ monthlyData = [] }) => {
   const pathD =
     points.length > 0
       ? points.reduce(
-          (acc, point, i) => (i === 0 ? `M ${point.x} ${point.y}` : `${acc} L ${point.x} ${point.y}`),
-          ''
-        )
+        (acc, point, i) => (i === 0 ? `M ${point.x} ${point.y}` : `${acc} L ${point.x} ${point.y}`),
+        ''
+      )
       : '';
 
   const areaD =
@@ -148,17 +148,19 @@ const ExpenditureTrendChart = ({ monthlyData = [] }) => {
               )}
 
               {/* Subtle Area Fill */}
-              {areaD && <path d={areaD} fill="url(#dashExpenditureArea)" />}
+              {areaD && <path d={areaD} fill="url(#dashExpenditureArea)" className="motion-chart-area" />}
 
               {/* Trend Stroke */}
               {pathD && (
                 <path
                   d={pathD}
+                  pathLength="1"
                   fill="none"
                   stroke="var(--primary-color)"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
+                  className="motion-chart-line"
                 />
               )}
 
@@ -198,7 +200,7 @@ const ExpenditureTrendChart = ({ monthlyData = [] }) => {
 
               {/* Clamped Active Tooltip */}
               {activePoint && (
-                <g pointerEvents="none">
+                <g pointerEvents="none" className="motion-chart-tooltip">
                   <rect
                     x={tooltipX}
                     y={tooltipY}

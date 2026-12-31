@@ -3,19 +3,21 @@ const { getStore, saveStore } = require('../../config/database');
 
 const authRepository = {
   async findByEmail(email) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    if (!cleanEmail) return null;
     if (supabase) {
-      const { data, error } = await supabase.from('users').select('*').eq('email', email).single();
+      const { data, error } = await supabase.from('users').select('*').ilike('email', cleanEmail).single();
       if (error && error.code !== 'PGRST116') throw error;
       if (data) return data;
     }
     const store = getStore();
-    return store.users.find((u) => u.email.toLowerCase() === email.toLowerCase());
+    return store.users.find((u) => String(u.email || '').trim().toLowerCase() === cleanEmail);
   },
 
   async findById(id) {
     if (supabase) {
       const { data, error } = await supabase.from('users').select('*').eq('id', id).single();
-      if (error) throw error;
+      if (error && error.code !== 'PGRST116') throw error;
       if (data) return data;
     }
     const store = getStore();

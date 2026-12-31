@@ -17,6 +17,7 @@ const defaultStore = {
   brickEstimations: [],
   costEstimations: [],
   aiEstimations: [],
+  expenses: [],
   documents: [],
   chatMessages: [],
   projectUpdates: []
@@ -48,6 +49,7 @@ function loadStore() {
         brickEstimations: Array.isArray(data.brickEstimations) ? data.brickEstimations : [],
         costEstimations: Array.isArray(data.costEstimations) ? data.costEstimations : [],
         aiEstimations: Array.isArray(data.aiEstimations) ? data.aiEstimations : [],
+        expenses: Array.isArray(data.expenses) ? data.expenses : [],
         documents: Array.isArray(data.documents) ? data.documents : [],
         chatMessages: Array.isArray(data.chatMessages) ? data.chatMessages : [],
         projectUpdates: Array.isArray(data.projectUpdates) && data.projectUpdates.length > 0

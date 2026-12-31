@@ -21,8 +21,8 @@ const taskRepository = {
 
   async create(task) {
     const newTask = {
-      id: task.id || `t-${Date.now()}`,
       ...task,
+      id: task.id || `t-${Date.now()}`,
       createdAt: task.createdAt || new Date().toISOString()
     };
 
@@ -68,8 +68,18 @@ const taskRepository = {
 
   async update(id, updates) {
     if (supabase) {
-      const { error } = await supabase.from('tasks').update(updates).eq('id', id).select().single();
-      if (error) throw error;
+      const dbUpdates = {};
+      if (updates.name !== undefined) dbUpdates.name = updates.name;
+      if (updates.description !== undefined) dbUpdates.description = updates.description;
+      if (updates.status !== undefined) dbUpdates.status = updates.status;
+      if (updates.priority !== undefined) dbUpdates.priority = updates.priority;
+      if (updates.deadline !== undefined) dbUpdates.deadline = updates.deadline || null;
+      if (updates.siteId !== undefined) dbUpdates.site_id = updates.siteId;
+      if (updates.assignedTo !== undefined) dbUpdates.assigned_to = updates.assignedTo || null;
+      if (Object.keys(dbUpdates).length > 0) {
+        const { error } = await supabase.from('tasks').update(dbUpdates).eq('id', id).select().single();
+        if (error) throw error;
+      }
     }
     const store = getStore();
     const idx = store.tasks.findIndex((t) => t.id === id);

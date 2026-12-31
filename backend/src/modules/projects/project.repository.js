@@ -51,8 +51,8 @@ const projectRepository = {
 
   async create(project) {
     const newProject = {
-      id: project.id || `p-${Date.now()}`,
       ...project,
+      id: project.id || `p-${Date.now()}`,
       createdAt: project.createdAt || new Date().toISOString()
     };
 
@@ -110,7 +110,17 @@ const projectRepository = {
   async update(id, updates) {
     if (supabase) {
       try {
-        await supabase.from('projects').update(updates).eq('id', id);
+        const dbUpdates = {};
+        if (updates.name !== undefined) dbUpdates.name = updates.name;
+        if (updates.description !== undefined) dbUpdates.description = updates.description;
+        if (updates.status !== undefined) dbUpdates.status = updates.status;
+        if (updates.budget !== undefined) dbUpdates.budget = updates.budget;
+        if (updates.startDate !== undefined) dbUpdates.start_date = updates.startDate || null;
+        if (updates.endDate !== undefined) dbUpdates.end_date = updates.endDate || null;
+        if (updates.clientId !== undefined) dbUpdates.client_id = updates.clientId || null;
+        if (Object.keys(dbUpdates).length > 0) {
+          await supabase.from('projects').update(dbUpdates).eq('id', id);
+        }
       } catch (e) {}
     }
     const store = getStore();
@@ -134,11 +144,19 @@ const projectRepository = {
     if (idx === -1) return false;
 
     store.projects.splice(idx, 1);
+    const removedSiteIds = new Set(
+      (store.sites || []).filter((s) => s.projectId === id).map((s) => s.id)
+    );
     store.sites = (store.sites || []).filter((s) => s.projectId !== id);
+    if (removedSiteIds.size > 0) {
+      store.tasks = (store.tasks || []).filter((t) => !removedSiteIds.has(t.siteId));
+    }
     store.materials = (store.materials || []).filter((m) => m.projectId !== id);
     store.brickEstimations = (store.brickEstimations || []).filter((b) => b.projectId !== id);
     store.costEstimations = (store.costEstimations || []).filter((c) => c.projectId !== id);
     store.aiEstimations = (store.aiEstimations || []).filter((a) => a.projectId !== id);
+    store.expenses = (store.expenses || []).filter((e) => e.projectId !== id);
+    store.projectUpdates = (store.projectUpdates || []).filter((u) => u.projectId !== id);
     store.documents = (store.documents || []).filter((d) => d.projectId !== id);
     store.chatMessages = (store.chatMessages || []).filter((msg) => msg.projectId !== id);
     saveStore(store);

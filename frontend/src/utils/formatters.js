@@ -10,6 +10,7 @@ export const formatTimeAgo = (isoString) => {
   if (!isoString) return 'Just Now';
   const now = new Date();
   const past = new Date(isoString);
+  if (Number.isNaN(past.getTime())) return 'Just Now';
   const diffSec = Math.floor((now - past) / 1000);
   if (diffSec < 60) return 'Just Now';
   const diffMin = Math.floor(diffSec / 60);
@@ -34,7 +35,7 @@ export const formatLakhs = (amount, decimals = 2) => {
 
 export const formatCompactCurrency = (amount) => {
   const num = Number(amount) || 0;
-  if (num >= 10000000) {
+  if (Math.abs(num) >= 10000000) {
     return `₹${(num / 10000000).toFixed(2)} Cr`;
   }
   return `₹${(num / 100000).toFixed(2)} L`;

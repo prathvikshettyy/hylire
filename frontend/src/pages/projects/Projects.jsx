@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Plus, RefreshCw, Search, X, FolderKanban, CheckCircle2 } from 'lucide-react';
+import { Plus, Search, X, FolderKanban, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useProjects } from '../../hooks/useProjects';
 import { getProjectSpentDetails } from '../../services/projectService';
@@ -8,6 +8,9 @@ import { formatCompactCurrency } from '../../utils/formatters';
 import { ADMIN_ROLES } from '../../utils/constants';
 import SpentBreakdownModal from '../../components/common/SpentBreakdownModal';
 import ConfirmationDialog from '../../components/common/ConfirmationDialog';
+import SyncButton from '../../components/common/SyncButton';
+import AnimatedNumber from '../../components/common/AnimatedNumber';
+import { CardGridSkeleton } from '../../components/common/Skeleton';
 import CreateProject from './CreateProject';
 import EditProjectModal from './EditProjectModal';
 import ProjectCard from './ProjectCard';
@@ -31,8 +34,9 @@ const Projects = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [feedback, setFeedback] = useState('');
+  const [syncing, setSyncing] = useState(false);
 
-  const isAuthorized = Boolean(user && ADMIN_ROLES.includes(user.role));
+  const isAuthorized = Boolean(user && ADMIN_ROLES.includes(String(user.role || '').toLowerCase()));
 
   useEffect(() => {
     if (!feedback) return undefined;
@@ -142,16 +146,12 @@ const Projects = () => {
         </div>
 
         <div className="ops-header-actions">
-          <button
-            type="button"
-            onClick={refreshProjects}
-            disabled={loading}
-            aria-busy={loading}
-            className="dash-sync-btn"
-          >
-            <RefreshCw size={15} strokeWidth={2} className={loading ? 'spin-anim' : ''} aria-hidden="true" />
-            <span>{loading ? 'Syncing…' : 'Sync'}</span>
-          </button>
+          <SyncButton
+            onSync={refreshProjects}
+            loading={loading}
+            label="Sync"
+            onSyncStateChange={(st) => setSyncing(st === 'syncing')}
+          />
 
           {isAuthorized && (
             <button
@@ -174,6 +174,8 @@ const Projects = () => {
           )}
         </div>
       </header>
+
+      {(syncing || (loading && projects.length > 0)) && <div className="hl-linear-bar" aria-hidden="true" />}
 
       {/* Success Banner */}
       {feedback && (
@@ -198,27 +200,27 @@ const Projects = () => {
         <section className="ops-summary-grid" aria-label="Projects overview">
           <div className="ops-summary-card">
             <span className="ops-summary-label">Total Projects</span>
-            <span className="ops-summary-value is-copper">{summary.counts.all}</span>
+            <span className="ops-summary-value is-copper"><AnimatedNumber value={summary.counts.all} /></span>
             <span className="ops-summary-sub">
               {summary.counts.completed} completed
             </span>
           </div>
           <div className="ops-summary-card">
             <span className="ops-summary-label">Active &amp; Planning</span>
-            <span className="ops-summary-value">{summary.counts.active + summary.counts.planning}</span>
+            <span className="ops-summary-value"><AnimatedNumber value={summary.counts.active + summary.counts.planning} /></span>
             <span className="ops-summary-sub">
               {summary.counts.active} active · {summary.counts.planning} planning
             </span>
           </div>
           <div className="ops-summary-card">
             <span className="ops-summary-label">Total Budget Allocated</span>
-            <span className="ops-summary-value">{formatCompactCurrency(summary.totalAllocated)}</span>
+            <span className="ops-summary-value"><AnimatedNumber value={summary.totalAllocated} formatter={(v) => formatCompactCurrency(v)} /></span>
             <span className="ops-summary-sub">Authorized portfolio capital</span>
           </div>
           <div className="ops-summary-card">
             <span className="ops-summary-label">Total Recorded Spend</span>
             <span className={`ops-summary-value ${summary.isOver ? 'is-danger' : ''}`}>
-              {formatCompactCurrency(summary.totalSpent)}
+              <AnimatedNumber value={summary.totalSpent} formatter={(v) => formatCompactCurrency(v)} />
             </span>
             <span className="ops-summary-sub">
               {summary.utilization}% utilized{summary.isOver ? ' · Over budget' : ''}
@@ -290,7 +292,9 @@ const Projects = () => {
             )}
           </div>
 
-          {filteredProjects.length > 0 ? (
+          {loading && projects.length === 0 ? (
+            <CardGridSkeleton count={4} />
+          ) : filteredProjects.length > 0 ? (
             <div className="ops-grid">
               {filteredProjects.map((project) => (
                 <ProjectCard

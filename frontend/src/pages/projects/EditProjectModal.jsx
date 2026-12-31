@@ -229,7 +229,14 @@ const EditProjectModal = ({ project, onSave, onClose }) => {
               className="dash-btn-copper"
               style={{ minHeight: 40, padding: '0 20px' }}
             >
-              {saving ? 'Saving…' : 'Save Changes'}
+              {saving ? (
+                <>
+                  <span className="hl-btn-spinner" aria-hidden="true" />
+                  <span>Saving…</span>
+                </>
+              ) : (
+                'Save Changes'
+              )}
             </button>
           </div>
         </form>

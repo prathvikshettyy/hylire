@@ -21,8 +21,8 @@ const siteRepository = {
 
   async create(site) {
     const newSite = {
-      id: site.id || `s-${Date.now()}`,
       ...site,
+      id: site.id || `s-${Date.now()}`,
       createdAt: site.createdAt || new Date().toISOString()
     };
 
@@ -66,8 +66,16 @@ const siteRepository = {
 
   async update(id, updates) {
     if (supabase) {
-      const { error } = await supabase.from('sites').update(updates).eq('id', id).select().single();
-      if (error) throw error;
+      const dbUpdates = {};
+      if (updates.name !== undefined) dbUpdates.name = updates.name;
+      if (updates.address !== undefined) dbUpdates.address = updates.address;
+      if (updates.status !== undefined) dbUpdates.status = updates.status;
+      if (updates.projectId !== undefined) dbUpdates.project_id = updates.projectId;
+      if (updates.engineerId !== undefined) dbUpdates.engineer_id = updates.engineerId || null;
+      if (Object.keys(dbUpdates).length > 0) {
+        const { error } = await supabase.from('sites').update(dbUpdates).eq('id', id).select().single();
+        if (error) throw error;
+      }
     }
     const store = getStore();
     const idx = store.sites.findIndex((s) => s.id === id);
@@ -86,6 +94,7 @@ const siteRepository = {
     const idx = (store.sites || []).findIndex((s) => s.id === id);
     if (idx === -1) return false;
     store.sites.splice(idx, 1);
+    store.tasks = (store.tasks || []).filter((t) => t.siteId !== id);
     saveStore(store);
     return true;
   }

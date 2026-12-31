@@ -1,6 +1,29 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
+
+const EXIT_MS = 180;
 
 const Modal = ({ isOpen = true, onClose, children, maxWidth = 800, zIndex = 9999 }) => {
+  const [rendered, setRendered] = useState(isOpen);
+  const [closing, setClosing] = useState(false);
+  const timerRef = useRef(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+      setClosing(false);
+      setRendered(true);
+    } else if (rendered) {
+      setClosing(true);
+      timerRef.current = window.setTimeout(() => {
+        setRendered(false);
+        setClosing(false);
+      }, EXIT_MS);
+    }
+    return () => {
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+    };
+  }, [isOpen, rendered]);
+
   useEffect(() => {
     if (!isOpen) return undefined;
     const handleKeyDown = (e) => {
@@ -12,11 +35,11 @@ const Modal = ({ isOpen = true, onClose, children, maxWidth = 800, zIndex = 9999
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  if (!rendered) return null;
 
   return (
     <div
-      className="modal-overlay"
+      className={`modal-overlay ${closing ? 'is-closing' : ''}`}
       onClick={(e) => {
         if (e.target === e.currentTarget && onClose) onClose();
       }}

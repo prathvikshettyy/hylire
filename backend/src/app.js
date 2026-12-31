@@ -27,7 +27,15 @@ const app = express();
 app.use(cors());
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
-app.use('/uploads', express.static(path.join(BACKEND_ROOT, 'uploads')));
+app.use(
+  '/uploads',
+  express.static(path.join(BACKEND_ROOT, 'uploads'), {
+    setHeaders: (res) => {
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Content-Disposition', 'attachment');
+    }
+  })
+);
 
 // Routes Registration
 app.use('/api/auth', authRoutes);

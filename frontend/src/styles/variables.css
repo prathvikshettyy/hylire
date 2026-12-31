@@ -59,9 +59,18 @@
   --sidebar-width: 260px;
   --header-height: 68px;
 
-  /* Transitions (restrained architectural motion) */
-  --transition-smooth: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-bounce: all 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+  /* Transitions & Motion Tokens */
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --dur-micro: 150ms;
+  --dur-btn: 170ms;
+  --dur-hover: 210ms;
+  --dur-popover: 200ms;
+  --dur-modal: 240ms;
+  --dur-page: 280ms;
+  --dur-showcase: 500ms;
+  --transition-smooth: all 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --transition-bounce: all 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 /* --------------------------------------------------------------------------

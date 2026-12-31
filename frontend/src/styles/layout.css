@@ -4,6 +4,9 @@
    ========================================================================== */
 
 .app-container {
+  --sidebar-collapsed-width: 64px;
+  --sidebar-dur: 260ms;
+  --sidebar-ease: cubic-bezier(0.22, 1, 0.36, 1);
   display: flex;
   min-height: 100vh;
   min-height: 100dvh;
@@ -20,14 +23,12 @@
   display: flex;
   flex-direction: column;
   margin-left: var(--sidebar-width);
-  width: calc(100% - var(--sidebar-width));
-  max-width: calc(100% - var(--sidebar-width));
+  padding-top: var(--header-height);
   min-width: 0;
   min-height: 100vh;
   min-height: 100dvh;
   box-sizing: border-box;
-  overflow-x: hidden;
-  transition: margin-left var(--transition-smooth), width var(--transition-smooth);
+  transition: margin-left var(--sidebar-dur) var(--sidebar-ease);
 }
 
 .app-main {
@@ -44,7 +45,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
-  max-width: 1520px;
+  max-width: none;
   width: 100%;
   min-width: 0;
   margin: 0 auto;
@@ -69,7 +70,23 @@
   display: flex;
   flex-direction: column;
   z-index: 200;
-  transition: transform 0.24s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s ease;
+  clip-path: inset(0 0 0 0);
+  will-change: clip-path;
+  transition:
+    transform 0.24s cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 0.2s ease;
+}
+
+.sidebar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--sidebar-collapsed-width) - 1px);
+  width: 1px;
+  background: var(--glass-border);
+  opacity: 0;
+  pointer-events: none;
 }
 
 .sidebar-backdrop {
@@ -82,9 +99,17 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  padding: 0 var(--space-4);
+  padding: 0 16px;
   border-bottom: 1px solid var(--border-color);
   flex-shrink: 0;
+  overflow: hidden;
+}
+
+.sidebar-logo-slot {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
 }
 
 .sidebar-logo {
@@ -125,6 +150,8 @@
   flex-direction: column;
   line-height: 1.15;
   min-width: 0;
+  white-space: nowrap;
+  transition: opacity 160ms var(--sidebar-ease) 50ms, transform 200ms var(--sidebar-ease) 40ms;
 }
 
 .logo-text {
@@ -143,6 +170,101 @@
   color: var(--text-dim);
   margin-top: 2px;
   white-space: nowrap;
+}
+
+.sidebar-collapse-btn {
+  display: inline-flex;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    opacity 160ms var(--sidebar-ease),
+    transform 160ms var(--sidebar-ease);
+}
+
+.sidebar-collapse-btn:hover {
+  background: var(--bg-subtle-hover);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+.sidebar-collapse-btn:active {
+  transform: scale(0.95);
+}
+
+.sidebar-collapse-btn:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+.sidebar-rail-expand-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 160ms ease;
+}
+
+.sidebar-rail-expand-btn:hover,
+.sidebar-rail-expand-btn:focus-visible {
+  background: var(--bg-subtle-hover);
+}
+
+.sidebar-rail-expand-btn:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+.rail-logo-mark,
+.rail-expand-icon {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 160ms ease, transform 180ms var(--sidebar-ease);
+}
+
+.rail-logo-mark {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.rail-expand-icon {
+  opacity: 0;
+  transform: scale(0.84);
+  color: var(--text-primary);
+}
+
+.sidebar-rail-expand-btn:hover .rail-logo-mark,
+.sidebar-rail-expand-btn:focus-visible .rail-logo-mark {
+  opacity: 0;
+  transform: scale(0.84);
+}
+
+.sidebar-rail-expand-btn:hover .rail-expand-icon,
+.sidebar-rail-expand-btn:focus-visible .rail-expand-icon {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .sidebar-close-btn {
@@ -196,6 +318,7 @@
   color: var(--text-dim);
   padding: 0 10px 6px;
   white-space: nowrap;
+  transition: opacity 160ms var(--sidebar-ease) 40ms, transform 180ms var(--sidebar-ease) 30ms;
 }
 
 .nav-item {
@@ -203,14 +326,14 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 9px 10px;
+  padding: 9px 11px;
   color: var(--text-secondary);
   text-decoration: none;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   font-size: var(--text-base);
   font-weight: var(--weight-medium);
-  transition: var(--transition-smooth);
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
   min-height: 38px;
   white-space: nowrap;
 }
@@ -224,6 +347,8 @@
 .nav-item-label {
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: opacity 160ms var(--sidebar-ease) 50ms, transform 200ms var(--sidebar-ease) 40ms;
 }
 
 .nav-item:hover {
@@ -274,11 +399,13 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px;
+  padding: 8px 3px;
   border-radius: var(--radius-md);
   background: var(--bg-subtle);
   border: 1px solid var(--border-color);
   min-width: 0;
+  overflow: hidden;
+  transition: background-color 180ms ease, border-color 180ms ease;
 }
 
 .user-profile-link {
@@ -318,6 +445,7 @@
   overflow: hidden;
   min-width: 0;
   line-height: 1.25;
+  transition: opacity 150ms var(--sidebar-ease) 40ms, transform 180ms var(--sidebar-ease) 30ms;
 }
 
 .user-name {
@@ -343,7 +471,7 @@
   cursor: pointer;
   padding: 6px;
   border-radius: var(--radius-sm);
-  transition: var(--transition-smooth);
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, opacity 140ms var(--sidebar-ease);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -364,6 +492,73 @@
 }
 
 /* --------------------------------------------------------------------------
+   SIDEBAR RAIL FLOATING TOOLTIP (rendered in body portal, never clipped)
+   -------------------------------------------------------------------------- */
+@keyframes hl-sidebar-tooltip-in {
+  from {
+    opacity: 0;
+    transform: translate3d(-5px, -50%, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, -50%, 0) scale(1);
+  }
+}
+
+.sidebar-tooltip {
+  position: fixed;
+  z-index: 1200;
+  transform: translate3d(0, -50%, 0);
+  display: inline-flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-md);
+  color: var(--text-primary);
+  pointer-events: none;
+  white-space: nowrap;
+  animation: hl-sidebar-tooltip-in 140ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sidebar-tooltip::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  background: var(--bg-card-solid);
+  border-left: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.sidebar-tooltip-label {
+  font-size: 0.78rem;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+  color: var(--text-primary);
+}
+
+.sidebar-tooltip-sub {
+  font-size: 0.68rem;
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+  color: var(--text-muted);
+  text-transform: capitalize;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-tooltip {
+    animation: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
    APPLICATION HEADER
    -------------------------------------------------------------------------- */
 .header {
@@ -378,10 +573,12 @@
   backdrop-filter: var(--glass-blur-md);
   -webkit-backdrop-filter: var(--glass-blur-md);
   box-shadow: inset 0 -1px 0 var(--glass-highlight-subtle);
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 100;
-  width: 100%;
+  width: auto;
   box-sizing: border-box;
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
@@ -622,6 +819,149 @@
   }
 }
 
+@keyframes hl-sidebar-collapse {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(0 calc(var(--sidebar-width) - var(--sidebar-collapsed-width)) 0 0);
+  }
+}
+
+@keyframes hl-sidebar-expand {
+  from {
+    clip-path: inset(0 calc(var(--sidebar-width) - var(--sidebar-collapsed-width)) 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes hl-rail-border-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes hl-rail-border-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes hl-header-left-collapse {
+  from {
+    transform: translate3d(calc(var(--sidebar-width) - var(--sidebar-collapsed-width)), 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hl-header-left-expand {
+  from {
+    transform: translate3d(calc(var(--sidebar-collapsed-width) - var(--sidebar-width)), 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (min-width: 769px) {
+  .app-container.sidebar-collapsed .sidebar {
+    clip-path: inset(0 calc(var(--sidebar-width) - var(--sidebar-collapsed-width)) 0 0);
+  }
+
+  .app-container.sidebar-collapsed .sidebar::after {
+    opacity: 1;
+  }
+
+  .app-container.is-collapsing .sidebar {
+    animation: hl-sidebar-collapse var(--sidebar-dur) var(--sidebar-ease) backwards;
+  }
+
+  .app-container.is-expanding .sidebar {
+    animation: hl-sidebar-expand var(--sidebar-dur) var(--sidebar-ease) backwards;
+  }
+
+  .app-container.is-collapsing .sidebar::after {
+    animation: hl-rail-border-in var(--sidebar-dur) var(--sidebar-ease) backwards;
+  }
+
+  .app-container.is-expanding .sidebar::after {
+    animation: hl-rail-border-out var(--sidebar-dur) var(--sidebar-ease) backwards;
+  }
+
+  .app-container.sidebar-collapsed .logo-brand,
+  .app-container.sidebar-collapsed .nav-group-label,
+  .app-container.sidebar-collapsed .nav-item-label,
+  .app-container.sidebar-collapsed .user-info {
+    opacity: 0;
+    transform: translate3d(-6px, 0, 0);
+    pointer-events: none;
+    transition: opacity 120ms ease, transform 160ms var(--sidebar-ease);
+  }
+
+  .app-container.sidebar-collapsed .sidebar-collapse-btn,
+  .app-container.sidebar-collapsed .btn-logout {
+    opacity: 0;
+    transform: translate3d(-6px, 0, 0);
+    pointer-events: none;
+  }
+
+  .app-container.sidebar-collapsed .nav-item {
+    width: 40px;
+  }
+
+  .app-container.sidebar-collapsed .user-profile-summary {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .app-container.sidebar-collapsed .app-content {
+    margin-left: var(--sidebar-collapsed-width);
+  }
+
+  .header-left {
+    margin-left: var(--sidebar-width);
+  }
+
+  .app-container.sidebar-collapsed .header-left {
+    margin-left: var(--sidebar-collapsed-width);
+  }
+
+  .app-container.is-collapsing .header-left {
+    animation: hl-header-left-collapse var(--sidebar-dur) var(--sidebar-ease) backwards;
+  }
+
+  .app-container.is-expanding .header-left {
+    animation: hl-header-left-expand var(--sidebar-dur) var(--sidebar-ease) backwards;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-container.is-collapsing .sidebar,
+  .app-container.is-expanding .sidebar,
+  .app-container.is-collapsing .sidebar::after,
+  .app-container.is-expanding .sidebar::after,
+  .app-container.is-collapsing .header-left,
+  .app-container.is-expanding .header-left {
+    animation: none !important;
+  }
+
+  .sidebar,
+  .sidebar::after,
+  .app-content,
+  .header,
+  .header-left,
+  .logo-brand,
+  .nav-group-label,
+  .nav-item-label,
+  .user-info,
+  .sidebar-collapse-btn,
+  .btn-logout {
+    transition: none !important;
+  }
+}
+
 @media (max-width: 768px) {
   :root {
     --sidebar-width: 0px;
@@ -630,6 +970,7 @@
 
   .app-content {
     margin-left: 0;
+    padding-top: calc(var(--header-height) + env(safe-area-inset-top));
     width: 100%;
     max-width: 100%;
   }
@@ -675,10 +1016,16 @@
 
   /* Compact Mobile Header */
   .header {
+    left: 0;
+    right: 0;
     padding: 0 var(--space-3);
     padding-top: env(safe-area-inset-top);
     height: calc(var(--header-height) + env(safe-area-inset-top));
     gap: var(--space-2);
+  }
+
+  .sidebar-collapse-btn {
+    display: none;
   }
 
   .mobile-menu-btn {

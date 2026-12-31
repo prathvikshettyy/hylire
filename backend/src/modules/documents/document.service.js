@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { UPLOADS_DOCUMENTS_DIR } = require('../../config/environment');
+const { PORT, UPLOADS_DOCUMENTS_DIR } = require('../../config/environment');
 const documentRepository = require('./document.repository');
 
 if (!fs.existsSync(UPLOADS_DOCUMENTS_DIR)) {
@@ -30,7 +30,7 @@ const documentService = {
       );
     }
 
-    const savedFileUrl = `http://localhost:5000/uploads/documents/${uniqueFileName}`;
+    const savedFileUrl = `http://localhost:${PORT}/uploads/documents/${uniqueFileName}`;
 
     return documentRepository.create({
       projectId,

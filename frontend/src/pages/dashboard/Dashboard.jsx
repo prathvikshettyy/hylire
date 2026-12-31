@@ -1,6 +1,7 @@
-import React, { useEffect, useState, useCallback } from 'react';
-import { RefreshCw } from 'lucide-react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
+import { RefreshCw, Check } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { ADMIN_ROLES } from '../../utils/constants';
 import { fetchDashboardStats, getLocalDashboardStats } from '../../services/monitoringService';
 import ExpenditureTrendChart from '../../components/charts/ExpenditureTrendChart';
 import BudgetComparisonChart from '../../components/charts/BudgetComparisonChart';
@@ -14,18 +15,59 @@ const Dashboard = () => {
   const { user, token } = useAuth();
   const [stats, setStats] = useState(() => getLocalDashboardStats());
   const [loading, setLoading] = useState(false);
+  const [syncState, setSyncState] = useState('idle');
+  const [syncCycle, setSyncCycle] = useState(0);
   const [selectedProjectForSpend, setSelectedProjectForSpend] = useState(null);
+  const syncTimerRef = useRef(null);
 
-  const loadStats = useCallback(async () => {
-    setStats(getLocalDashboardStats());
-    setLoading(true);
-    try {
-      const updated = await fetchDashboardStats(token);
-      setStats(updated);
-    } finally {
-      setLoading(false);
-    }
-  }, [token]);
+  useEffect(() => {
+    return () => {
+      if (syncTimerRef.current) window.clearTimeout(syncTimerRef.current);
+    };
+  }, []);
+
+  const loadStats = useCallback(
+    async ({ manual = false } = {}) => {
+      setStats(getLocalDashboardStats());
+      setLoading(true);
+      if (manual) {
+        if (syncTimerRef.current) window.clearTimeout(syncTimerRef.current);
+        setSyncState('syncing');
+      }
+
+      const prefersReduced =
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const startTime = Date.now();
+
+      try {
+        const updated = await fetchDashboardStats(token);
+        if (manual && !prefersReduced) {
+          const remaining = Math.max(0, 650 - (Date.now() - startTime));
+          if (remaining > 0) {
+            await new Promise((resolve) => {
+              syncTimerRef.current = window.setTimeout(resolve, remaining);
+            });
+          }
+        }
+        setStats(updated);
+        if (manual) {
+          setSyncCycle((prev) => prev + 1);
+          setSyncState('synced');
+          syncTimerRef.current = window.setTimeout(() => {
+            setSyncState('idle');
+          }, 1600);
+        }
+      } finally {
+        setLoading(false);
+        if (manual) {
+          setSyncState((prev) => (prev === 'syncing' ? 'idle' : prev));
+        }
+      }
+    },
+    [token]
+  );
 
   useEffect(() => {
     loadStats();
@@ -55,36 +97,61 @@ const Dashboard = () => {
           </div>
           <button
             type="button"
-            onClick={loadStats}
+            onClick={() => loadStats({ manual: true })}
             disabled={loading}
             aria-busy={loading}
-            className="dash-sync-btn"
+            className={`dash-sync-btn${syncState === 'syncing' ? ' is-syncing' : ''}${syncState === 'synced' ? ' is-synced' : ''}`}
           >
-            <RefreshCw size={15} strokeWidth={2} className={loading ? 'spin-anim' : ''} aria-hidden="true" />
-            <span>{loading ? 'Syncing…' : 'Sync Analytics'}</span>
+            {syncState === 'synced' ? (
+              <Check size={15} strokeWidth={2.3} className="dash-sync-check" aria-hidden="true" />
+            ) : (
+              <RefreshCw
+                size={15}
+                strokeWidth={2}
+                className={loading || syncState === 'syncing' ? 'spin-anim' : ''}
+                aria-hidden="true"
+              />
+            )}
+            <span>
+              {loading || syncState === 'syncing'
+                ? 'Syncing…'
+                : syncState === 'synced'
+                  ? 'Synced'
+                  : 'Sync Analytics'}
+            </span>
           </button>
         </header>
 
-        {/* SECTION 2: KPI Summary Row */}
-        <DashboardOverview stats={stats} />
+        {(loading || syncState === 'syncing') && <div className="hl-linear-bar" aria-hidden="true" />}
 
-        {/* SECTION 3A: Monthly Expenditure Trend & Project Budget Comparison */}
-        <div className="dash-grid-2">
-          <ExpenditureTrendChart monthlyData={monthlyData} />
-          <BudgetComparisonChart
-            projectCompData={projectCompData}
-            onSelectProjectForSpend={setSelectedProjectForSpend}
+        <div
+          key={syncCycle}
+          className={`dash-sync-surface${syncState === 'syncing' ? ' is-syncing' : ''}`}
+        >
+          {/* SECTION 2: KPI Summary Row */}
+          <DashboardOverview stats={stats} />
+
+          {/* SECTION 3A: Monthly Expenditure Trend & Project Budget Comparison */}
+          <div className="dash-grid-2">
+            <ExpenditureTrendChart monthlyData={monthlyData} />
+            <BudgetComparisonChart
+              projectCompData={projectCompData}
+              onSelectProjectForSpend={setSelectedProjectForSpend}
+            />
+          </div>
+
+          {/* SECTION 3B: Active Sites Progress & Recent Activities */}
+          <div className="dash-grid-2">
+            <SiteProgressOverview siteStats={stats.siteStats || []} />
+            <RecentActivities />
+          </div>
+
+          {/* SECTION 4: Executive Financial Overview */}
+          <FinancialOverview
+            stats={stats}
+            showProvisioning={Boolean(user && ADMIN_ROLES.includes(String(user.role || '').toLowerCase()))}
           />
         </div>
-
-        {/* SECTION 3B: Active Sites Progress & Recent Activities */}
-        <div className="dash-grid-2">
-          <SiteProgressOverview siteStats={stats.siteStats || []} />
-          <RecentActivities />
-        </div>
-
-        {/* SECTION 4: Executive Financial Overview (Builder Only) */}
-        {user?.role === 'builder' && <FinancialOverview stats={stats} />}
       </div>
 
       {/* Spent Breakdown Modal */}

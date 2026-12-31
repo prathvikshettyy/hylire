@@ -2,8 +2,9 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Landmark, Wallet, IndianRupee, ShieldCheck, UserPlus } from 'lucide-react';
 import { formatCompactCurrency } from '../../utils/formatters';
+import AnimatedNumber from '../../components/common/AnimatedNumber';
 
-const FinancialOverview = ({ stats }) => {
+const FinancialOverview = ({ stats, showProvisioning = true }) => {
   const totalSpentFromProjects =
     stats.projectComparison && stats.projectComparison.length > 0
       ? ((stats.projectComparison.reduce((acc, p) => acc + p.spent, 0) || 0) * 100000).toLocaleString('en-IN')
@@ -55,7 +56,9 @@ const FinancialOverview = ({ stats }) => {
             Financial Overview
           </h2>
           <p className="dash-panel-subtitle">
-            Executive summary of portfolio budget allocation, recorded expenditure, and account provisioning.
+            {showProvisioning
+              ? 'Executive summary of portfolio budget allocation, recorded expenditure, and account provisioning.'
+              : 'Executive summary of portfolio budget allocation and recorded expenditure.'}
           </p>
         </div>
         <span className={`dash-pill ${statusPillClass}`}>{statusLabel}</span>
@@ -66,7 +69,7 @@ const FinancialOverview = ({ stats }) => {
         <div className="dash-fin-summary-top">
           <span className="dash-fin-summary-label">Portfolio Budget Utilization</span>
           <span className={`dash-fin-summary-pct ${isOverBudget ? 'is-danger' : ''}`}>
-            {utilization}%
+            <AnimatedNumber value={utilization} formatter={(v) => `${Math.round(v)}%`} />
           </span>
         </div>
         <div className="dash-progress-track is-lg" aria-hidden="true">
@@ -89,7 +92,7 @@ const FinancialOverview = ({ stats }) => {
       </div>
 
       {/* Executive Breakdown Cards */}
-      <div className="dash-fin-grid">
+      <div className={`dash-fin-grid${!showProvisioning ? ' is-cols-3' : ''}`}>
         <div className="dash-fin-card">
           <div className="dash-fin-card-top">
             <span className="dash-fin-card-label">
@@ -97,7 +100,7 @@ const FinancialOverview = ({ stats }) => {
               Allocated Capital
             </span>
           </div>
-          <div className="dash-fin-card-value">{formatCompactCurrency(totalBudget)}</div>
+          <div className="dash-fin-card-value"><AnimatedNumber value={totalBudget} formatter={(v) => formatCompactCurrency(v)} /></div>
           <p className="dash-fin-card-desc">
             Combined budget across {projectCount} {projectCount === 1 ? 'project' : 'projects'}.
           </p>
@@ -110,11 +113,11 @@ const FinancialOverview = ({ stats }) => {
               Actual Expenditure
             </span>
             <span className={`dash-pill ${isOverBudget ? 'is-danger' : 'is-info'}`}>
-              {utilization}%
+              <AnimatedNumber value={utilization} formatter={(v) => `${Math.round(v)}%`} />
             </span>
           </div>
           <div className={`dash-fin-card-value ${isOverBudget ? 'is-danger' : ''}`}>
-            {formatCompactCurrency(totalSpent)}
+            <AnimatedNumber value={totalSpent} formatter={(v) => formatCompactCurrency(v)} />
           </div>
           <p className="dash-fin-card-desc">
             Project records total ₹{totalSpentFromProjects} across active budgets.
@@ -132,7 +135,7 @@ const FinancialOverview = ({ stats }) => {
             </span>
           </div>
           <div className={`dash-fin-card-value ${isOverBudget ? 'is-danger' : 'is-success'}`}>
-            {formatCompactCurrency(isOverBudget ? overrunAmount : remainingBudget)}
+            <AnimatedNumber value={isOverBudget ? overrunAmount : remainingBudget} formatter={(v) => formatCompactCurrency(v)} />
           </div>
           <p className="dash-fin-card-desc">
             {isOverBudget
@@ -141,27 +144,29 @@ const FinancialOverview = ({ stats }) => {
           </p>
         </div>
 
-        <div className="dash-fin-card is-accent">
-          <div>
-            <div className="dash-fin-card-top" style={{ marginBottom: 8 }}>
-              <span className="dash-fin-card-label">
-                <UserPlus size={14} strokeWidth={1.85} style={{ color: 'var(--primary-color)' }} aria-hidden="true" />
-                Account Provisioning
-              </span>
-              <span className="dash-pill is-copper">Builder</span>
+        {showProvisioning && (
+          <div className="dash-fin-card is-accent">
+            <div>
+              <div className="dash-fin-card-top" style={{ marginBottom: 8 }}>
+                <span className="dash-fin-card-label">
+                  <UserPlus size={14} strokeWidth={1.85} style={{ color: 'var(--primary-color)' }} aria-hidden="true" />
+                  Account Provisioning
+                </span>
+                <span className="dash-pill is-copper">Builder</span>
+              </div>
+              <div className="dash-fin-card-value" style={{ fontSize: '1.1rem', marginBottom: 6 }}>
+                Team &amp; Client Access
+              </div>
+              <p className="dash-fin-card-desc">
+                Register accounts for Engineers, Contractors, Workers, and Clients.
+              </p>
             </div>
-            <div className="dash-fin-card-value" style={{ fontSize: '1.1rem', marginBottom: 6 }}>
-              Team &amp; Client Access
-            </div>
-            <p className="dash-fin-card-desc">
-              Register accounts for Engineers, Contractors, Workers, and Clients.
-            </p>
+            <Link to="/register" className="dash-btn-copper" style={{ width: '100%' }}>
+              <UserPlus size={14} strokeWidth={2} aria-hidden="true" />
+              <span>Create User Account</span>
+            </Link>
           </div>
-          <Link to="/register" className="dash-btn-copper" style={{ width: '100%' }}>
-            <UserPlus size={14} strokeWidth={2} aria-hidden="true" />
-            <span>Create User Account</span>
-          </Link>
-        </div>
+        )}
       </div>
     </section>
   );

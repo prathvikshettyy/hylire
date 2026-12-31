@@ -217,7 +217,14 @@ const CreateProject = ({ clients = [], onCreate, onCancel }) => {
             className="dash-btn-copper"
             style={{ minHeight: 40, padding: '0 20px' }}
           >
-            {submitting ? 'Creating Project…' : 'Create Project'}
+            {submitting ? (
+              <>
+                <span className="hl-btn-spinner" aria-hidden="true" />
+                <span>Creating Project…</span>
+              </>
+            ) : (
+              'Create Project'
+            )}
           </button>
         </div>
       </form>

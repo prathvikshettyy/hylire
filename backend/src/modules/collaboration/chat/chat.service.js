@@ -6,11 +6,13 @@ const chatService = {
     return chatRepository.listByProject(projectId);
   },
 
-  async sendMessage({ id, projectId, senderId, senderName, messageText, fileUrl, createdAt }) {
+  async sendMessage({ id, projectId, senderId, senderName, role, messageText, fileUrl, createdAt }) {
     let finalSenderName = senderName;
-    if (!finalSenderName) {
+    let finalRole = role;
+    if (!finalSenderName || !finalRole) {
       const user = await authRepository.findById(senderId);
-      finalSenderName = user ? user.fullName : 'Anonymous';
+      if (!finalSenderName) finalSenderName = user ? user.fullName : 'Anonymous';
+      if (!finalRole) finalRole = user ? user.role : 'member';
     }
 
     return chatRepository.create({
@@ -18,6 +20,7 @@ const chatService = {
       projectId,
       senderId,
       senderName: finalSenderName,
+      role: finalRole,
       messageText,
       fileUrl: fileUrl || null,
       createdAt: createdAt || undefined

@@ -5,6 +5,8 @@ import { ADMIN_ROLES, MANAGEMENT_ROLES } from '../utils/constants';
 import ProtectedRoute from './ProtectedRoute';
 import PublicRoute from './PublicRoute';
 import MainLayout from '../components/layout/MainLayout';
+import Loader from '../components/common/Loader';
+import CookieConsent from '../components/common/CookieConsent';
 
 // Pages
 import Login from '../pages/authentication/Login';
@@ -18,14 +20,31 @@ import EstimationDashboard from '../pages/estimation/EstimationDashboard';
 import DocumentsVault from '../pages/documents/DocumentsVault';
 import TeamCollaboration from '../pages/collaboration/TeamCollaboration';
 import UserProfile from '../pages/profile/UserProfile';
+import PrivacyPolicy from '../pages/legal/PrivacyPolicy';
+import TermsAndConditions from '../pages/legal/TermsAndConditions';
 
-// Root Dashboard route dispatcher (Workers don't access dashboard, redirect to /tasks)
-const DashboardRoute = () => {
-  const { user } = useAuth();
-  if (user?.role === 'worker') {
+// Root route dispatcher: unauthenticated visitors land on Showcase before Login;
+// authenticated users go to Dashboard (workers redirect to /tasks).
+const RootRoute = () => {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return <Loader fullScreen message="Loading Hylire Systems..." />;
+  }
+
+  if (!user) {
+    return <Showcase />;
+  }
+
+  if (user.role === 'worker') {
     return <Navigate to="/tasks" replace />;
   }
-  return <Dashboard />;
+
+  return (
+    <MainLayout>
+      <Dashboard />
+    </MainLayout>
+  );
 };
 
 // Global fallback route dispatcher
@@ -43,6 +62,12 @@ const AppRoutes = () => {
       <Routes>
         {/* Public 3D Architectural Showcase */}
         <Route path="/showcase" element={<Showcase />} />
+
+        {/* Public Legal Pages */}
+        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+        <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
+        <Route path="/terms" element={<TermsAndConditions />} />
+        <Route path="/terms-and-conditions" element={<Navigate to="/terms" replace />} />
 
         {/* Public Authentication Routes */}
         <Route
@@ -66,17 +91,8 @@ const AppRoutes = () => {
           }
         />
 
-        {/* Secure Internal Portal Routes */}
-        <Route
-          path="/"
-          element={
-            <ProtectedRoute>
-              <MainLayout>
-                <DashboardRoute />
-              </MainLayout>
-            </ProtectedRoute>
-          }
-        />
+        {/* Public Showcase for visitors; Dashboard for signed-in users */}
+        <Route path="/" element={<RootRoute />} />
 
         {/* Projects - Not accessible to worker role */}
         <Route
@@ -161,6 +177,7 @@ const AppRoutes = () => {
         {/* Fallback Redirect */}
         <Route path="*" element={<FallbackRoute />} />
       </Routes>
+      <CookieConsent />
     </BrowserRouter>
   );
 };

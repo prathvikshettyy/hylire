@@ -8,23 +8,25 @@ const omitPassword = (user) => {
 const authService = {
   async registerUser(creatorId, { email, password, fullName, role }) {
     const creator = await authRepository.findById(creatorId);
-    if (!creator || (creator.role !== 'builder' && creator.role !== 'admin')) {
+    const creatorRole = String(creator?.role || '').toLowerCase();
+    if (!creator || (creatorRole !== 'builder' && creatorRole !== 'admin')) {
       return {
         status: 403,
         body: { error: 'Access denied. Account creation is restricted to Builders only.' }
       };
     }
 
-    const existingUser = await authRepository.findByEmail(email);
+    const cleanEmail = String(email || '').trim();
+    const existingUser = await authRepository.findByEmail(cleanEmail);
     if (existingUser) {
       return { status: 400, body: { error: 'User with this email already exists' } };
     }
 
     const newUser = await authRepository.create({
-      email,
+      email: cleanEmail,
       password,
-      fullName,
-      role
+      fullName: String(fullName || '').trim(),
+      role: String(role || 'worker').toLowerCase()
     });
 
     return {

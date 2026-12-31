@@ -89,13 +89,21 @@ export const useTasks = () => {
   };
 
   const advanceTaskStatus = async (taskId, currentStatus) => {
-    const nextStatus = TASK_STATUS_FLOW[currentStatus];
+    const normalizedStatus = String(currentStatus || '').toLowerCase();
+    const nextStatus = TASK_STATUS_FLOW[normalizedStatus];
     if (!nextStatus) return;
 
-    setTasks((prev) =>
-      prev.map((t) => (t.id === taskId ? { ...t, status: nextStatus, stage: nextStatus } : t))
-    );
-    await updateTaskStage(taskId, nextStatus, token);
+    let previousTasks = null;
+    setTasks((prev) => {
+      previousTasks = prev;
+      return prev.map((t) => (t.id === taskId ? { ...t, status: nextStatus, stage: nextStatus } : t));
+    });
+    try {
+      await updateTaskStage(taskId, nextStatus, token);
+    } catch (err) {
+      if (previousTasks) setTasks(previousTasks);
+      throw err;
+    }
   };
 
   return {

@@ -26,9 +26,10 @@ const authController = {
     try {
       const validationError = validateRegisterBody(req.body);
       const creatorCheck = await authService.getProfile(creatorId);
+      const creatorRole = String(creatorCheck.body?.role || '').toLowerCase();
       if (
         creatorCheck.status === 404 ||
-        (creatorCheck.body.role !== 'builder' && creatorCheck.body.role !== 'admin')
+        (creatorRole !== 'builder' && creatorRole !== 'admin')
       ) {
         return res
           .status(403)

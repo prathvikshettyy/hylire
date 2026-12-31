@@ -34,7 +34,7 @@ export function calculateBrickEstimation({
   const l = parseFloat(wallLength) || 0;
   const h = parseFloat(wallHeight) || 0;
   const t = parseFloat(wallThickness) || 9;
-  const waste = parseFloat(wastagePercent) || 0;
+  const waste = Math.max(0, parseFloat(wastagePercent) || 0);
   const grossArea = l * h;
   const deductions = (parseFloat(doorDeductions) || 0) + (parseFloat(windowDeductions) || 0);
   const netArea = Math.max(0.1, grossArea - deductions);
@@ -311,11 +311,17 @@ export function calculateAiMultiModelEstimate({
 
   const BRICK_VOL_CLEAN = (9 * 4.5 * 3) / 1728;
   const BRICK_VOL_MORTARED = (9.5 * 5 * 3.5) / 1728;
+  const rawDoorWindow = parseFloat(aiDoorWindowPct);
+  const doorWindowRatio = Number.isFinite(rawDoorWindow)
+    ? Math.min(0.9, Math.max(0, rawDoorWindow))
+    : 0.12;
+  const rawWastage = parseFloat(aiBrickWastage);
+  const brickWastagePct = Number.isFinite(rawWastage) ? Math.max(0, rawWastage) : 5;
   const grossWall = fa * nf * (parseFloat(aiWallAreaRatio) || 0.70);
-  const netWall = grossWall * (1 - (parseFloat(aiDoorWindowPct) || 0.12));
+  const netWall = grossWall * (1 - doorWindowRatio);
   const wallVol = netWall * ((parseFloat(aiWallThickness) || 9) / 12);
   const baseBricks = Math.ceil(wallVol / BRICK_VOL_MORTARED);
-  const totalBricks = Math.ceil(baseBricks * (1 + (parseFloat(aiBrickWastage) || 5) / 100));
+  const totalBricks = Math.ceil(baseBricks * (1 + brickWastagePct / 100));
   const wetMortar = Math.max(0, wallVol - (baseBricks * BRICK_VOL_CLEAN));
   const dryMortar = wetMortar * 1.33;
   const cBagsBrick = Math.ceil((dryMortar * (1 / 7)) / 1.25);
@@ -331,7 +337,7 @@ export function calculateAiMultiModelEstimate({
   const water = cBagsConcrete * 28;
 
   const pSides = parseFloat(aiPlasterSides) || 2.0;
-  const pWall = grossWall * (1 - (parseFloat(aiDoorWindowPct) || 0.12)) * pSides;
+  const pWall = grossWall * (1 - doorWindowRatio) * pSides;
   const pWet = pWall * ((parseFloat(aiPlasterThickness) || 12) / 304.8);
   const pDry = pWet * 1.33;
   const pParts = (parseFloat(aiPlasterThickness) || 12) === 20 ? 5 : 7;

@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Eye, EyeOff, AlertCircle, ArrowUpRight, RefreshCw } from 'lucide-react';
+import { Eye, EyeOff, AlertCircle, ArrowUpRight } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { DEMO_LOGINS } from '../../utils/constants';
 import ThemeToggle from '../../components/common/ThemeToggle';
+import { openCookieSettings } from '../../components/common/CookieConsent';
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -104,7 +105,8 @@ const Login = () => {
       </header>
 
       <main className="auth-main">
-        <section className="auth-panel" aria-label="Sign in to Hylire">
+        <section className={`auth-panel${loading ? ' is-loading' : ''}`} aria-label="Sign in to Hylire">
+          {loading && <div className="hl-linear-bar is-auth" aria-hidden="true" />}
           <div className="auth-panel-head">
             <span className="dash-eyebrow">Member Access</span>
             <h1 className="auth-panel-title">Sign in to Hylire</h1>
@@ -181,7 +183,7 @@ const Login = () => {
             >
               {loading ? (
                 <>
-                  <RefreshCw size={15} className="spin-anim" aria-hidden="true" />
+                  <span className="hl-btn-spinner" aria-hidden="true" />
                   <span>Signing In…</span>
                 </>
               ) : (
@@ -216,7 +218,17 @@ const Login = () => {
       </main>
 
       <footer className="auth-footer">
-        Hylire Construction Management Platform · Role-based authenticated access
+        <div className="auth-footer-links">
+          <span>Hylire Construction Management Platform</span>
+          <span aria-hidden="true">·</span>
+          <Link to="/privacy-policy">Privacy Policy</Link>
+          <span aria-hidden="true">·</span>
+          <Link to="/terms">Terms &amp; Conditions</Link>
+          <span aria-hidden="true">·</span>
+          <button type="button" onClick={openCookieSettings}>
+            Cookie Settings
+          </button>
+        </div>
       </footer>
     </div>
   );

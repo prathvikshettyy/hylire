@@ -7,6 +7,8 @@ import './styles/layout.css';
 import './styles/components.css';
 import './styles/features.css';
 import './styles/responsive.css';
+import './styles/motion.css';
+import './styles/legal.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

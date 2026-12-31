@@ -9,7 +9,7 @@ const UserProfile = () => {
   if (!user) return null;
 
   return (
-    <div className="main-view ops-view" style={{ maxWidth: 920 }}>
+    <div className="main-view ops-view">
       <header className="ops-header">
         <div className="ops-header-copy">
           <span className="dash-eyebrow">Account &amp; Access</span>

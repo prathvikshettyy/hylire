@@ -173,7 +173,14 @@ const CreateSite = ({ projects = [], engineers = [], onCreate, onCancel }) => {
             className="dash-btn-copper"
             style={{ minHeight: 40, padding: '0 20px' }}
           >
-            {submitting ? 'Deploying Site…' : 'Deploy Site'}
+            {submitting ? (
+              <>
+                <span className="hl-btn-spinner" aria-hidden="true" />
+                <span>Deploying Site…</span>
+              </>
+            ) : (
+              'Deploy Site'
+            )}
           </button>
         </div>
       </form>

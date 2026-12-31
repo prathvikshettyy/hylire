@@ -1,5 +1,16 @@
 const dashboardRepository = require('./dashboard.repository');
 
+const isTaskDone = (t) => {
+  const st = String(t?.status || '').toLowerCase();
+  const sg = String(t?.stage || '').toLowerCase();
+  return st === 'done' || st === 'completed' || sg === 'done' || sg === 'completed';
+};
+
+const isTaskInProgress = (t) => {
+  const st = String(t?.status || t?.stage || '').toLowerCase();
+  return st === 'in-progress' || st === 'in_progress';
+};
+
 const dashboardService = {
   async getProjectMonitoring(projectId) {
     const projectSites = await dashboardRepository.getProjectSites(projectId);
@@ -9,9 +20,9 @@ const dashboardService = {
     const projectTasks = allTasks.filter((t) => projectSiteIds.includes(t.siteId));
 
     const total = projectTasks.length;
-    const completed = projectTasks.filter((t) => t.status === 'done').length;
-    const inProgress = projectTasks.filter((t) => t.status === 'in-progress').length;
-    const todo = projectTasks.filter((t) => t.status === 'todo').length;
+    const completed = projectTasks.filter(isTaskDone).length;
+    const inProgress = projectTasks.filter(isTaskInProgress).length;
+    const todo = projectTasks.filter((t) => String(t.status || t.stage || 'todo').toLowerCase() === 'todo').length;
 
     return {
       projectId,
@@ -29,14 +40,14 @@ const dashboardService = {
     const allSites = await dashboardRepository.getAllSites();
     const allTasks = await dashboardRepository.getAllTasks();
 
-    const activeSites = allSites.filter((s) => s.status === 'active').length;
-    const completedTasks = allTasks.filter((t) => t.status === 'done' || t.status === 'completed').length;
+    const activeSites = allSites.filter((s) => String(s.status || '').toLowerCase() === 'active').length;
+    const completedTasks = allTasks.filter(isTaskDone).length;
     const totalBudget = allProjects.reduce((sum, p) => sum + (parseFloat(p.budget) || 0), 0);
 
     const siteStats = allSites.map((site) => {
       const siteTasks = allTasks.filter((t) => t.siteId === site.id);
       const total = siteTasks.length;
-      const completed = siteTasks.filter((t) => t.status === 'done' || t.status === 'completed').length;
+      const completed = siteTasks.filter(isTaskDone).length;
       return {
         siteId: site.id,
         name: site.name,
@@ -66,7 +77,7 @@ const dashboardService = {
         const spentLakhs = parseFloat((totalSpent / 100000).toFixed(2));
         const remainingLakhs = Math.max(0, parseFloat((allocatedLakhs - spentLakhs).toFixed(2)));
         const utilizationPercent =
-          rawAllocated > 0 ? Math.min(100, Math.round((totalSpent / rawAllocated) * 100)) : 0;
+          rawAllocated > 0 ? Math.round((totalSpent / rawAllocated) * 100) : 0;
 
         return {
           id: p.id,
@@ -86,7 +97,7 @@ const dashboardService = {
     const totalSpent = totalAllSpent;
     const remainingBudget = Math.max(0, totalBudget - totalSpent);
     const budgetUtilizationPercent =
-      totalBudget > 0 ? Math.min(100, Math.round((totalSpent / totalBudget) * 100)) : 0;
+      totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 100) : 0;
 
     const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const currentMonthIdx = new Date().getMonth();
