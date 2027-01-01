@@ -25,7 +25,8 @@ export const deduplicateChatMessages = (messages) => {
 // Unified Client-Side Storage & Offline Persistence Engine for Hylire
 // Guarantees 100% data persistence on Vercel / GitHub Pages / Local deployments
 
-const STORAGE_KEY = 'hylire_db_store';
+const LEGACY_STORAGE_KEY = 'hylire_db_store';
+export const STORAGE_KEY = 'hylire_db_store_v2';
 
 export const DEFAULT_INITIAL_STATE = {
   users: [
@@ -35,286 +36,17 @@ export const DEFAULT_INITIAL_STATE = {
     { id: "u-4", email: "contractor@hylire.com", fullName: "Mark Contractor", role: "contractor" },
     { id: "u-5", email: "worker@hylire.com", fullName: "David Worker", role: "worker" }
   ],
-  projects: [
-    {
-      id: "p-1789872275380",
-      name: "Alva's",
-      description: "egee",
-      budget: 12000000,
-      spent: 8416800,
-      startDate: "2026-09-20",
-      endDate: "2027-09-22",
-      clientId: "u-3",
-      status: "planning",
-      createdAt: "2026-09-20T02:44:35.380Z"
-    },
-    {
-      id: "p-1793818569979",
-      name: "nitte",
-      description: "Nitte Campus Construction Project",
-      budget: 3000000,
-      spent: 0,
-      startDate: "2026-11-05",
-      endDate: "2027-11-05",
-      clientId: "u-3",
-      status: "planning",
-      createdAt: "2026-11-04T18:56:09.979Z"
-    },
-    {
-      id: "p-1793820952330",
-      name: "pta",
-      description: "PTA Residential Enclave Project",
-      budget: 200000,
-      spent: 10000,
-      startDate: "2026-11-04",
-      endDate: "2027-11-02",
-      clientId: "u-3",
-      status: "planning",
-      createdAt: "2026-11-04T19:35:52.330Z"
-    }
-  ],
-  sites: [
-    {
-      id: "s-1789872275394",
-      projectId: "p-1789872275380",
-      name: "Alva's - Main Site",
-      address: "Primary Project Site",
-      engineerId: "u-2",
-      status: "active",
-      createdAt: "2026-09-20T02:44:35.394Z"
-    },
-    {
-      id: "s-1793818569983",
-      projectId: "p-1793818569979",
-      name: "nitte - Main Site",
-      address: "Primary Project Site",
-      engineerId: "u-2",
-      status: "active",
-      createdAt: "2026-11-04T18:56:09.983Z"
-    },
-    {
-      id: "s-1793820952332",
-      projectId: "p-1793820952330",
-      name: "pta - Main Site",
-      address: "Primary Project Site",
-      engineerId: "u-2",
-      status: "active",
-      createdAt: "2026-11-04T19:35:52.332Z"
-    }
-  ],
-  tasks: [
-    {
-      id: "t-201",
-      siteId: "s-1789872275394",
-      name: "Pour basement B2 slab concrete M25",
-      description: "Ready-mix concrete pumping for B2 slab section A",
-      stage: "in_progress",
-      status: "in_progress",
-      priority: "high",
-      deadline: "2026-09-22",
-      createdAt: "2026-09-15T09:00:00.000Z"
-    },
-    {
-      id: "t-202",
-      siteId: "s-1789872275394",
-      name: "Assemble exterior scaffolding tower",
-      description: "Scaffolding staging for 3rd floor column shuttering",
-      stage: "todo",
-      status: "todo",
-      priority: "medium",
-      deadline: "2026-09-25",
-      createdAt: "2026-09-16T10:00:00.000Z"
-    },
-    {
-      id: "t-203",
-      siteId: "s-1793818569983",
-      name: "Internal masonry brickwork Villa 1-5",
-      description: "9-inch exterior wall and 4.5-inch partition brickwork",
-      stage: "in_progress",
-      status: "in_progress",
-      priority: "high",
-      deadline: "2026-09-24",
-      createdAt: "2026-09-14T08:00:00.000Z"
-    },
-    {
-      id: "t-204",
-      siteId: "s-1793818569983",
-      name: "Stormwater drain trenching & laying",
-      description: "Precast RCC drain pipes for road sector B",
-      stage: "completed",
-      status: "completed",
-      priority: "medium",
-      deadline: "2026-09-18",
-      createdAt: "2026-09-10T08:00:00.000Z"
-    }
-  ],
-  materials: [
-    {
-      id: "mat-201",
-      projectId: "p-201",
-      siteId: "s-201",
-      materialName: "UltraTech Cement 53 Grade",
-      quantity: 1200,
-      unit: "Bags",
-      unitPrice: 395,
-      totalCost: 474000,
-      createdAt: "2026-09-02T11:00:00.000Z"
-    },
-    {
-      id: "mat-202",
-      projectId: "p-201",
-      siteId: "s-201",
-      materialName: "Fe550D TMT Rebar (12mm & 16mm)",
-      quantity: 18,
-      unit: "MT",
-      unitPrice: 63500,
-      totalCost: 1143000,
-      createdAt: "2026-09-05T14:30:00.000Z"
-    },
-    {
-      id: "mat-203",
-      projectId: "p-202",
-      siteId: "s-202",
-      materialName: "Red Clay Bricks (Class 1)",
-      quantity: 50000,
-      unit: "Pcs",
-      unitPrice: 9.5,
-      totalCost: 475000,
-      createdAt: "2026-09-04T09:15:00.000Z"
-    },
-    {
-      id: "mat-204",
-      projectId: "p-202",
-      siteId: "s-202",
-      materialName: "Coarse River Sand & Aggregate 20mm",
-      quantity: 45,
-      unit: "Tons",
-      unitPrice: 1850,
-      totalCost: 83250,
-      createdAt: "2026-09-08T16:00:00.000Z"
-    }
-  ],
-  brickEstimations: [
-    {
-      id: "be-201",
-      projectId: "p-202",
-      siteId: "s-202",
-      wallType: "9-inch External Perimeter Wall",
-      totalBricks: 24000,
-      totalCost: 264000,
-      createdAt: "2026-08-28T10:00:00.000Z"
-    }
-  ],
-  costEstimations: [
-    {
-      id: "ce-201",
-      projectId: "p-201",
-      siteId: "s-201",
-      category: "Foundation & Earthwork",
-      description: "Earth excavation, basement shoring & dewatering",
-      totalEstimatedCost: 1250000,
-      totalCost: 1250000,
-      createdAt: "2026-08-15T12:00:00.000Z"
-    }
-  ],
-  expenses: [
-    {
-      id: "exp-201",
-      projectId: "p-201",
-      amount: 185000,
-      category: "Equipment",
-      description: "JCB Excavator & Tower Crane mobilization",
-      vendor: "Apex Heavy Machinery Ltd",
-      date: "2026-09-10T10:00:00.000Z",
-      createdAt: "2026-09-10T10:00:00.000Z"
-    },
-    {
-      id: "exp-202",
-      projectId: "p-201",
-      amount: 320000,
-      category: "Labor",
-      description: "Fortnightly bar benders & shuttering carpenters wages",
-      vendor: "Rajesh Contractor Gang",
-      date: "2026-09-14T17:30:00.000Z",
-      createdAt: "2026-09-14T17:30:00.000Z"
-    },
-    {
-      id: "exp-203",
-      projectId: "p-202",
-      amount: 115000,
-      category: "Permits",
-      description: "Town planning NOC & drainage sanction fees",
-      vendor: "Municipal Authority",
-      date: "2026-09-06T14:00:00.000Z",
-      createdAt: "2026-09-06T14:00:00.000Z"
-    }
-  ],
+  projects: [],
+  sites: [],
+  tasks: [],
+  materials: [],
+  brickEstimations: [],
+  costEstimations: [],
+  expenses: [],
   aiEstimations: [],
   documents: [],
-  projectUpdates: [
-    {
-      id: "upd-1",
-      senderName: "Sarah Engineer",
-      role: "engineer",
-      projectId: "p-1789872275380",
-      projectName: "Alva's",
-      message: "Soil compaction testing at Apex Site A passed. Concrete base pour is cleared to start.",
-      category: "Site Milestone",
-      accentColor: "var(--accent-color)",
-      createdAt: new Date(Date.now() - 3 * 60 * 1000).toISOString()
-    },
-    {
-      id: "upd-2",
-      senderName: "System Logger",
-      role: "system",
-      projectId: "p-1789872275380",
-      projectName: "Alva's",
-      message: "Brick estimation for project generated and saved to project vault.",
-      category: "Estimation",
-      accentColor: "var(--primary-color)",
-      createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString()
-    },
-    {
-      id: "upd-3",
-      senderName: "Mark Contractor",
-      role: "contractor",
-      projectId: "p-1789872275380",
-      projectName: "Alva's",
-      message: "Tower Crane #2 safety check certified by chief inspector.",
-      category: "Safety Check",
-      accentColor: "var(--color-success)",
-      createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
-    }
-  ],
-  chatMessages: [
-    {
-      id: "msg-init-1",
-      projectId: "p-1789872275380",
-      senderId: "u-2",
-      senderName: "Sarah Engineer",
-      role: "engineer",
-      messageText: "Foundation footings for Block A have passed structural inspection and soil tests.",
-      createdAt: new Date(Date.now() - 3 * 3600 * 1000).toISOString()
-    },
-    {
-      id: "msg-init-2",
-      projectId: "p-1789872275380",
-      senderId: "u-4",
-      senderName: "Mark Contractor",
-      role: "contractor",
-      messageText: "Ready-mix concrete delivery scheduled for tomorrow at 08:00 AM.",
-      createdAt: new Date(Date.now() - 2 * 3600 * 1000).toISOString()
-    },
-    {
-      id: "msg-init-3",
-      projectId: "p-1789872275380",
-      senderId: "u-1",
-      senderName: "John Builder",
-      role: "builder",
-      messageText: "Approved. Ensure all safety vests and crane rigging certificates are logged before pouring.",
-      createdAt: new Date(Date.now() - 30 * 60 * 1000).toISOString()
-    }
-  ]
+  projectUpdates: [],
+  chatMessages: []
 };
 
 // Load full store from localStorage with fallback initialization
@@ -322,6 +54,13 @@ export const getLocalStore = () => {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
+      // Remove legacy v1 cache that contained hardcoded demo projects (Alva's, nitte, pta)
+      // so every device hydrates strictly from the server instead of showing divergent samples.
+      try {
+        localStorage.removeItem(LEGACY_STORAGE_KEY);
+      } catch {
+        // Ignore storage removal errors
+      }
       saveLocalStore(DEFAULT_INITIAL_STATE);
       return DEFAULT_INITIAL_STATE;
     }

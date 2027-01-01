@@ -1,5 +1,5 @@
 import { apiRequest } from './api';
-import { DEFAULT_INITIAL_STATE, getLocalStore } from '../utils/localStore';
+import { DEFAULT_INITIAL_STATE, STORAGE_KEY, getLocalStore } from '../utils/localStore';
 
 const MOCK_USERS = DEFAULT_INITIAL_STATE.users;
 
@@ -87,14 +87,14 @@ export const registerUser = async ({ email, password, fullName, role, currentUse
     });
 
     try {
-      const rawStore = localStorage.getItem('hylire_db_store');
+      const rawStore = localStorage.getItem(STORAGE_KEY);
       if (rawStore) {
         const parsedStore = JSON.parse(rawStore);
         if (Array.isArray(parsedStore.users)) {
           const createdUser = data.user || { id: `u-${Date.now()}`, email, fullName, role };
           if (!parsedStore.users.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
             parsedStore.users.push(createdUser);
-            localStorage.setItem('hylire_db_store', JSON.stringify(parsedStore));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(parsedStore));
           }
         }
       }
@@ -115,7 +115,7 @@ export const registerUser = async ({ email, password, fullName, role, currentUse
 
     if (currentRole === 'builder' || currentRole === 'admin') {
       try {
-        const rawStore = localStorage.getItem('hylire_db_store');
+        const rawStore = localStorage.getItem(STORAGE_KEY);
         const store = rawStore ? JSON.parse(rawStore) : { users: [...MOCK_USERS] };
         if (!Array.isArray(store.users)) store.users = [...MOCK_USERS];
 
@@ -132,7 +132,7 @@ export const registerUser = async ({ email, password, fullName, role, currentUse
           createdAt: new Date().toISOString()
         };
         store.users.push(newUser);
-        localStorage.setItem('hylire_db_store', JSON.stringify(store));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
         return {
           success: true,
           user: newUser,

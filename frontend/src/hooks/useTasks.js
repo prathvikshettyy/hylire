@@ -42,6 +42,9 @@ export const useTasks = () => {
           setSelectedSiteId((curr) =>
             curr && sData.some((s) => s.id === curr) ? curr : sData[0].id
           );
+        } else {
+          setSelectedSiteId('');
+          setTasks([]);
         }
       }
       setTeam(allUsers.filter((u) => u.role !== 'client'));
