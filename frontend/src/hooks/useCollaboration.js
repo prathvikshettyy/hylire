@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from './useAuth';
+import { useSupabaseRealtime } from './useSupabaseRealtime';
 import { getLocalProjects, syncProjects } from '../services/projectService';
 import {
   getLocalChatMessages,
@@ -53,6 +54,15 @@ export const useCollaboration = () => {
       setMessages([]);
     }
   }, [selectedProjectId, fetchChatHistory]);
+
+  useSupabaseRealtime(
+    ['projects', 'chat_messages'],
+    () => {
+      fetchProjects();
+      if (selectedProjectId) fetchChatHistory();
+    },
+    'collab-hook'
+  );
 
   const postMessage = async (payload) => {
     const updated = await sendChatMessage(payload, token);

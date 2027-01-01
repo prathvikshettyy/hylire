@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from './useAuth';
+import { useSupabaseRealtime } from './useSupabaseRealtime';
 import { listUsers } from '../services/authService';
 import {
   getLocalProjects,
@@ -18,9 +19,11 @@ export const useProjects = () => {
   );
   const [loading, setLoading] = useState(false);
 
-  const refreshProjects = useCallback(async () => {
-    setProjects(getLocalProjects());
-    setLoading(true);
+  const refreshProjects = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) {
+      setProjects(getLocalProjects());
+      setLoading(true);
+    }
     try {
       const [syncedProjects, allUsers] = await Promise.all([
         syncProjects(token),
@@ -29,13 +32,19 @@ export const useProjects = () => {
       setProjects(syncedProjects);
       setClients(allUsers.filter((u) => u.role === 'client'));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [token]);
 
   useEffect(() => {
     refreshProjects();
   }, [refreshProjects]);
+
+  useSupabaseRealtime(
+    ['projects', 'sites'],
+    () => refreshProjects({ silent: true }),
+    'projects-hook'
+  );
 
   const addProject = async (payload) => {
     const updated = await createProject(payload, token);

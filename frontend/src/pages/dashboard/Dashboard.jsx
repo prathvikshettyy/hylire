@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { RefreshCw, Check } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { useSupabaseRealtime } from '../../hooks/useSupabaseRealtime';
 import { ADMIN_ROLES } from '../../utils/constants';
 import { fetchDashboardStats, getLocalDashboardStats } from '../../services/monitoringService';
 import ExpenditureTrendChart from '../../components/charts/ExpenditureTrendChart';
@@ -72,6 +73,12 @@ const Dashboard = () => {
   useEffect(() => {
     loadStats();
   }, [loadStats]);
+
+  useSupabaseRealtime(
+    ['projects', 'sites', 'tasks', 'expenses', 'materials', 'cost_estimations'],
+    () => loadStats({ manual: false }),
+    'dashboard-sync'
+  );
 
   const monthlyData =
     Array.isArray(stats.monthlyExpenditure) && stats.monthlyExpenditure.length > 0

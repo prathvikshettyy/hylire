@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from './useAuth';
+import { useSupabaseRealtime } from './useSupabaseRealtime';
 import { listUsers } from '../services/authService';
 import { getLocalProjects, syncProjects } from '../services/projectService';
 import { getLocalSites, syncSites, createSite, updateSiteStatus } from '../services/siteService';
@@ -14,10 +15,12 @@ export const useSites = () => {
   );
   const [loading, setLoading] = useState(false);
 
-  const refreshSites = useCallback(async () => {
-    setSites(getLocalSites());
-    setProjects(getLocalProjects());
-    setLoading(true);
+  const refreshSites = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) {
+      setSites(getLocalSites());
+      setProjects(getLocalProjects());
+      setLoading(true);
+    }
     try {
       const [syncedProjects, syncedSites, allUsers] = await Promise.all([
         syncProjects(token),
@@ -28,13 +31,19 @@ export const useSites = () => {
       setSites(syncedSites);
       setEngineers(allUsers.filter((u) => u.role === 'engineer' || u.role === 'contractor'));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [token]);
 
   useEffect(() => {
     refreshSites();
   }, [refreshSites]);
+
+  useSupabaseRealtime(
+    ['projects', 'sites'],
+    () => refreshSites({ silent: true }),
+    'sites-hook'
+  );
 
   const addSite = async (payload) => {
     const updated = await createSite(payload, token);

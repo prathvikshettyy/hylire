@@ -1,10 +1,14 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { API_BASE_URL } from '../services/api';
 import {
   clearStoredSession,
-  getStoredSession,
+  clearWorkspaceCache,
+  fetchUserFromSession,
   loginUser,
-  registerUser
+  logoutUser,
+  registerUser,
+  restoreSession
 } from '../services/authService';
 
 const AuthContext = createContext(null);
@@ -16,15 +20,52 @@ export const AuthProvider = ({ children }) => {
   const [apiBaseUrl] = useState(API_BASE_URL);
 
   useEffect(() => {
-    const session = getStoredSession();
-    if (session.user && session.token) {
-      setUser(session.user);
-      setToken(session.token);
+    let active = true;
+
+    restoreSession().then((session) => {
+      if (!active) return;
+      if (session?.user && session?.token) {
+        setUser(session.user);
+        setToken(session.token);
+      } else {
+        setUser(null);
+        setToken(null);
+      }
+      setLoading(false);
+    });
+
+    if (!isSupabaseConfigured || !supabase) {
+      return () => {
+        active = false;
+      };
     }
-    setLoading(false);
+
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!active) return;
+      if (event === 'SIGNED_OUT' || !session) {
+        setUser(null);
+        setToken(null);
+        clearStoredSession();
+        clearWorkspaceCache();
+        return;
+      }
+      if (event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED' || event === 'SIGNED_IN') {
+        fetchUserFromSession(session).then((hydrated) => {
+          if (!active || !hydrated) return;
+          setUser(hydrated.user);
+          setToken(hydrated.token);
+        });
+      }
+    });
+
+    return () => {
+      active = false;
+      authListener?.subscription?.unsubscribe();
+    };
   }, []);
 
   const login = async (email, password) => {
+    clearWorkspaceCache();
     const result = await loginUser(email, password);
     if (result.success) {
       setUser(result.user);
@@ -47,7 +88,7 @@ export const AuthProvider = ({ children }) => {
   const logout = () => {
     setUser(null);
     setToken(null);
-    clearStoredSession();
+    logoutUser();
   };
 
   return (

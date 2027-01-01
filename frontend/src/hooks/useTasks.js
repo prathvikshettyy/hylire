@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from './useAuth';
+import { useSupabaseRealtime } from './useSupabaseRealtime';
 import { listUsers } from '../services/authService';
 import { syncProjects } from '../services/projectService';
 import { getLocalSites, syncSites } from '../services/siteService';
@@ -83,6 +84,15 @@ export const useTasks = () => {
       setTasks([]);
     }
   }, [selectedSiteId, fetchTasks]);
+
+  useSupabaseRealtime(
+    ['sites', 'tasks'],
+    () => {
+      fetchSiteContext();
+      if (selectedSiteId) fetchTasks(selectedSiteId);
+    },
+    'tasks-hook'
+  );
 
   const addTask = async (payload) => {
     const updatedTasks = await createTask(payload, token);
