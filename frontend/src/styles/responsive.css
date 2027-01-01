@@ -442,10 +442,23 @@ textarea,
     padding: 8px 10px;
   }
 
-  /* Kanban mobile swipe peek affordance */
+  /* Task board stacks vertically downward on mobile (no horizontal swipe) */
   .tsk-board {
-    padding-right: 14px;
-    scroll-padding-left: 2px;
+    display: flex;
+    flex-direction: column;
+    overflow-x: visible;
+    scroll-snap-type: none;
+    gap: 14px;
+    padding-right: 0;
+    padding-bottom: 0;
+  }
+
+  .tsk-column {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: none;
+    min-height: 0;
+    scroll-snap-align: none;
   }
 
   /* Collapse multi-column legacy grids cleanly to single column */
