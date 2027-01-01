@@ -1,49 +1,53 @@
 const supabase = require('../../config/supabase');
 const { getStore, saveStore } = require('../../config/database');
+const { isUuid, toUuidOrNull, mapSite } = require('../../utils/supabaseMappers');
 
 const siteRepository = {
   async list(filters = {}) {
     if (supabase) {
-      let query = supabase.from('sites').select('*');
-      if (filters.projectId) query = query.eq('project_id', filters.projectId);
-      if (filters.engineerId) query = query.eq('engineer_id', filters.engineerId);
+      let query = supabase.from('sites').select('*').order('created_at', { ascending: false });
+      if (filters.projectId) {
+        if (!isUuid(filters.projectId)) return [];
+        query = query.eq('project_id', filters.projectId);
+      }
+      if (filters.engineerId && isUuid(filters.engineerId)) {
+        query = query.eq('engineer_id', filters.engineerId);
+      }
       const { data, error } = await query;
       if (error) throw error;
-      if (data) return data;
+      return (data || []).map(mapSite);
     }
 
     const store = getStore();
-    let res = store.sites;
+    let res = store.sites || [];
     if (filters.projectId) res = res.filter((s) => s.projectId === filters.projectId);
     if (filters.engineerId) res = res.filter((s) => s.engineerId === filters.engineerId);
     return res;
   },
 
   async create(site) {
+    if (supabase) {
+      if (!isUuid(site.projectId)) {
+        throw new Error('Valid project UUID is required to create a site in Supabase.');
+      }
+      const payload = {
+        project_id: site.projectId,
+        name: site.name,
+        address: site.address || '',
+        engineer_id: toUuidOrNull(site.engineerId),
+        status: site.status || 'active'
+      };
+      if (isUuid(site.id)) payload.id = site.id;
+      const { data, error } = await supabase.from('sites').insert([payload]).select().single();
+      if (error) throw error;
+      return mapSite(data);
+    }
+
     const newSite = {
       ...site,
       id: site.id || `s-${Date.now()}`,
       createdAt: site.createdAt || new Date().toISOString()
     };
-
-    if (supabase) {
-      try {
-        const { data, error } = await supabase
-          .from('sites')
-          .insert([
-            {
-              project_id: site.projectId,
-              name: site.name,
-              address: site.address,
-              engineer_id: site.engineerId,
-              status: site.status || 'active'
-            }
-          ])
-          .select()
-          .single();
-        if (!error && data) newSite.id = data.id;
-      } catch (e) {}
-    }
 
     const store = getStore();
     if (!store.sites) store.sites = [];
@@ -66,16 +70,18 @@ const siteRepository = {
 
   async update(id, updates) {
     if (supabase) {
-      const dbUpdates = {};
+      if (!isUuid(id)) return null;
+      const dbUpdates = { updated_at: new Date().toISOString() };
       if (updates.name !== undefined) dbUpdates.name = updates.name;
       if (updates.address !== undefined) dbUpdates.address = updates.address;
       if (updates.status !== undefined) dbUpdates.status = updates.status;
-      if (updates.projectId !== undefined) dbUpdates.project_id = updates.projectId;
-      if (updates.engineerId !== undefined) dbUpdates.engineer_id = updates.engineerId || null;
-      if (Object.keys(dbUpdates).length > 0) {
-        const { error } = await supabase.from('sites').update(dbUpdates).eq('id', id).select().single();
-        if (error) throw error;
+      if (updates.projectId !== undefined && isUuid(updates.projectId)) {
+        dbUpdates.project_id = updates.projectId;
       }
+      if (updates.engineerId !== undefined) dbUpdates.engineer_id = toUuidOrNull(updates.engineerId);
+      const { data, error } = await supabase.from('sites').update(dbUpdates).eq('id', id).select().maybeSingle();
+      if (error) throw error;
+      return mapSite(data);
     }
     const store = getStore();
     const idx = store.sites.findIndex((s) => s.id === id);
@@ -87,8 +93,10 @@ const siteRepository = {
 
   async delete(id) {
     if (supabase) {
+      if (!isUuid(id)) return false;
       const { error } = await supabase.from('sites').delete().eq('id', id);
       if (error) throw error;
+      return true;
     }
     const store = getStore();
     const idx = (store.sites || []).findIndex((s) => s.id === id);

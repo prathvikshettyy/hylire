@@ -1,14 +1,17 @@
 const supabase = require('../../config/supabase');
 const { getStore, saveStore } = require('../../config/database');
+const { isUuid, toUuidOrNull, mapProject } = require('../../utils/supabaseMappers');
 
 const projectRepository = {
   async list(filters = {}) {
     if (supabase) {
-      let query = supabase.from('projects').select('*');
-      if (filters.clientId) query = query.eq('client_id', filters.clientId);
+      let query = supabase.from('projects').select('*').order('created_at', { ascending: false });
+      if (filters.clientId && isUuid(filters.clientId)) {
+        query = query.eq('client_id', filters.clientId);
+      }
       const { data, error } = await query;
       if (error) throw error;
-      if (data) return data;
+      return (data || []).map(mapProject);
     }
 
     const store = getStore();
@@ -41,41 +44,38 @@ const projectRepository = {
 
   async findById(id) {
     if (supabase) {
-      const { data, error } = await supabase.from('projects').select('*').eq('id', id).single();
+      if (!isUuid(id)) return null;
+      const { data, error } = await supabase.from('projects').select('*').eq('id', id).maybeSingle();
       if (error) throw error;
-      if (data) return data;
+      return mapProject(data);
     }
     const store = getStore();
-    return (store.projects || []).find((p) => p.id === id);
+    return (store.projects || []).find((p) => p.id === id) || null;
   },
 
   async create(project) {
+    if (supabase) {
+      const payload = {
+        name: project.name,
+        description: project.description || '',
+        client_id: toUuidOrNull(project.clientId),
+        status: project.status || 'planning',
+        start_date: project.startDate || null,
+        end_date: project.endDate || null,
+        budget: Number(project.budget) || 0,
+        spent: Number(project.spent) || 0
+      };
+      if (isUuid(project.id)) payload.id = project.id;
+      const { data, error } = await supabase.from('projects').insert([payload]).select().single();
+      if (error) throw error;
+      return mapProject(data);
+    }
+
     const newProject = {
       ...project,
       id: project.id || `p-${Date.now()}`,
       createdAt: project.createdAt || new Date().toISOString()
     };
-
-    if (supabase) {
-      try {
-        const { data, error } = await supabase
-          .from('projects')
-          .insert([
-            {
-              name: project.name,
-              description: project.description,
-              client_id: project.clientId,
-              status: project.status || 'planning',
-              start_date: project.startDate,
-              end_date: project.endDate,
-              budget: project.budget
-            }
-          ])
-          .select()
-          .single();
-        if (!error && data) newProject.id = data.id;
-      } catch (e) {}
-    }
 
     const store = getStore();
     if (!store.projects) store.projects = [];
@@ -109,20 +109,21 @@ const projectRepository = {
 
   async update(id, updates) {
     if (supabase) {
-      try {
-        const dbUpdates = {};
-        if (updates.name !== undefined) dbUpdates.name = updates.name;
-        if (updates.description !== undefined) dbUpdates.description = updates.description;
-        if (updates.status !== undefined) dbUpdates.status = updates.status;
-        if (updates.budget !== undefined) dbUpdates.budget = updates.budget;
-        if (updates.startDate !== undefined) dbUpdates.start_date = updates.startDate || null;
-        if (updates.endDate !== undefined) dbUpdates.end_date = updates.endDate || null;
-        if (updates.clientId !== undefined) dbUpdates.client_id = updates.clientId || null;
-        if (Object.keys(dbUpdates).length > 0) {
-          await supabase.from('projects').update(dbUpdates).eq('id', id);
-        }
-      } catch (e) {}
+      if (!isUuid(id)) return null;
+      const dbUpdates = { updated_at: new Date().toISOString() };
+      if (updates.name !== undefined) dbUpdates.name = updates.name;
+      if (updates.description !== undefined) dbUpdates.description = updates.description;
+      if (updates.status !== undefined) dbUpdates.status = updates.status;
+      if (updates.budget !== undefined) dbUpdates.budget = Number(updates.budget) || 0;
+      if (updates.spent !== undefined) dbUpdates.spent = Number(updates.spent) || 0;
+      if (updates.startDate !== undefined) dbUpdates.start_date = updates.startDate || null;
+      if (updates.endDate !== undefined) dbUpdates.end_date = updates.endDate || null;
+      if (updates.clientId !== undefined) dbUpdates.client_id = toUuidOrNull(updates.clientId);
+      const { data, error } = await supabase.from('projects').update(dbUpdates).eq('id', id).select().maybeSingle();
+      if (error) throw error;
+      return mapProject(data);
     }
+
     const store = getStore();
     if (!store.projects) store.projects = [];
     const idx = store.projects.findIndex((p) => p.id === id);
@@ -134,10 +135,12 @@ const projectRepository = {
 
   async delete(id) {
     if (supabase) {
-      try {
-        await supabase.from('projects').delete().eq('id', id);
-      } catch (e) {}
+      if (!isUuid(id)) return false;
+      const { error } = await supabase.from('projects').delete().eq('id', id);
+      if (error) throw error;
+      return true;
     }
+
     const store = getStore();
     if (!store.projects) store.projects = [];
     const idx = store.projects.findIndex((p) => p.id === id);

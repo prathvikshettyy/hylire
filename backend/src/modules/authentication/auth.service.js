@@ -1,7 +1,27 @@
+const crypto = require('crypto');
 const authRepository = require('./auth.repository');
 
+const hashPassword = (password) => {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(String(password), salt, 64).toString('hex');
+  return `scrypt$${salt}$${hash}`;
+};
+
+const verifyPassword = (plain, stored) => {
+  if (!stored || typeof plain !== 'string') return false;
+  if (stored.startsWith('scrypt$')) {
+    const [, salt, hexHash] = stored.split('$');
+    if (!salt || !hexHash) return false;
+    const derived = crypto.scryptSync(plain, salt, 64);
+    const expected = Buffer.from(hexHash, 'hex');
+    if (derived.length !== expected.length) return false;
+    return crypto.timingSafeEqual(derived, expected);
+  }
+  return stored === plain;
+};
+
 const omitPassword = (user) => {
-  const { password: _, ...safeUser } = user;
+  const { password: _, password_hash: __, ...safeUser } = user;
   return safeUser;
 };
 
@@ -24,7 +44,7 @@ const authService = {
 
     const newUser = await authRepository.create({
       email: cleanEmail,
-      password,
+      password: hashPassword(password),
       fullName: String(fullName || '').trim(),
       role: String(role || 'worker').toLowerCase()
     });
@@ -40,7 +60,7 @@ const authService = {
 
   async loginUser({ email, password }) {
     const user = await authRepository.findByEmail(email);
-    if (!user || user.password !== password) {
+    if (!user || !verifyPassword(password, user.password)) {
       return { status: 401, body: { error: 'Invalid email or password' } };
     }
 
