@@ -1,5 +1,7 @@
 /* ==========================================================================
    RESPONSIVE LAYOUT OVERRIDES & MOBILE UTILITIES
+   Loads last in main.jsx so mobile rules cleanly override desktop modules
+   across Dark, Light, and Cream themes without touching business logic.
    ========================================================================== */
 
 .split-grid-register {
@@ -85,6 +87,17 @@
   -webkit-overflow-scrolling: touch;
 }
 
+/* Remove 300ms tap delay and isolate scroll bounce on touch containers */
+button,
+a,
+select,
+input,
+textarea,
+[role="tab"],
+[role="button"] {
+  touch-action: manipulation;
+}
+
 @media (max-width: 1024px) {
   .split-grid-documents,
   .split-grid-chat {
@@ -98,22 +111,46 @@
 }
 
 @media (max-width: 768px) {
-  /* Prevent horizontal overflow & give room for fixed bottom nav */
+  /* Prevent horizontal overflow & give crisp text scaling on mobile */
   html,
   body {
     overflow-x: hidden;
     -webkit-text-size-adjust: 100%;
   }
 
-  .main-view {
-    padding: 16px 14px 20px;
-    gap: 16px;
+  /* Contain overscroll inside drawers, modals, and inner scroll regions */
+  .sidebar,
+  .modal-dialog,
+  .col-feed,
+  .dash-budget-list,
+  .dash-site-list {
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
   }
 
-  /* Scale down oversized headings without breaking intentional module hierarchy */
+  .main-view {
+    padding: 14px 12px 20px;
+    gap: 14px;
+  }
+
+  /* Clean mobile tap feedback */
+  a,
+  button,
+  .nav-item,
+  .ops-filter-tab,
+  .est-tab {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Scale down headings comfortably */
   .header-title {
-    font-size: 1.45rem;
+    font-size: 1.4rem;
     line-height: 1.25;
+  }
+
+  .dash-title {
+    font-size: 1.5rem;
+    line-height: 1.2;
   }
 
   .card {
@@ -126,22 +163,251 @@
     margin-bottom: 12px;
   }
 
-  /* Prevent iOS auto-zoom when focusing inputs */
+  /* Prevent iOS Safari auto-zoom on EVERY redesigned input/select/textarea */
+  .form-input,
+  .form-select,
+  .form-textarea,
+  .ops-select-compact,
+  .ops-search-input,
+  .est-panel .form-input,
+  .est-panel .form-select,
+  .col-composer .form-input {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
   .form-input,
   .form-select,
   .form-textarea {
-    font-size: 16px;
-    min-height: 44px;
     padding: 10px 12px;
   }
 
+  /* Comfortable touch targets (>= 40-44px) */
+  .btn,
+  .dash-btn-copper,
+  .dash-btn-outline,
+  .dash-sync-btn,
+  .ops-btn-danger-ghost,
+  .tsk-advance-btn,
+  .mobile-menu-btn,
+  .btn-theme-toggle {
+    min-height: 42px;
+  }
+
   .btn {
-    min-height: 44px;
     padding: 10px 16px;
     font-size: 0.9rem;
   }
 
-  /* Collapse multi-column grids cleanly to single column on phones */
+  .mobile-menu-btn,
+  .btn-theme-toggle {
+    width: 40px;
+    height: 40px;
+  }
+
+  .auth-pw-toggle {
+    min-width: 40px;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ------------------------------------------------------------------------
+     Dashboard — Compact single-screen 3-over-2 KPI grid on phones
+     ------------------------------------------------------------------------ */
+  .dash-kpi-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .dash-kpi-card {
+    padding: 11px 9px;
+    gap: 6px;
+    border-radius: 12px;
+    min-width: 0;
+  }
+
+  /* Top row: Projects, Active Sites, Tasks Completed */
+  .dash-kpi-card:nth-child(-n + 3) {
+    grid-column: span 2;
+  }
+
+  .dash-kpi-card:nth-child(-n + 3) .dash-kpi-top {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  /* Bottom row: Budget Allocated, Budget Spent */
+  .dash-kpi-card:nth-child(n + 4) {
+    grid-column: span 3;
+    padding: 12px 10px;
+  }
+
+  .dash-kpi-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+
+  .dash-kpi-icon svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .dash-kpi-label {
+    font-size: 0.67rem;
+    line-height: 1.25;
+  }
+
+  .dash-kpi-value {
+    font-size: 1.12rem;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  .dash-kpi-meta {
+    font-size: 0.66rem;
+    line-height: 1.25;
+  }
+
+  /* ------------------------------------------------------------------------
+     Operations Summary Grids — Balanced 2x2 instead of tall 1-col stack
+     ------------------------------------------------------------------------ */
+  .ops-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .ops-summary-card {
+    padding: 12px;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .ops-summary-label {
+    font-size: 0.7rem;
+  }
+
+  .ops-summary-value {
+    font-size: 1.22rem;
+    word-break: break-word;
+  }
+
+  .ops-summary-sub {
+    font-size: 0.68rem;
+  }
+
+  /* Header actions & toolbars — override fixed inline min-widths */
+  .ops-header {
+    align-items: stretch;
+    gap: 12px;
+    padding-bottom: 14px;
+  }
+
+  .ops-header-actions {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .ops-header-actions > select,
+  .ops-header-actions > .ops-select-compact {
+    width: 100%;
+    min-width: 0 !important;
+    flex: 1 1 100%;
+    height: 44px;
+  }
+
+  .ops-header-actions > button,
+  .ops-header-actions > a {
+    flex: 1 1 140px;
+    min-height: 44px;
+  }
+
+  .ops-toolbar {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .ops-toolbar .ops-select-compact,
+  .ops-toolbar .ops-search-wrap {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    flex: 1 1 100%;
+  }
+
+  /* Single-row touch-scrollable filter & estimation tabs */
+  .ops-filters {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .ops-filter-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    width: 100%;
+    padding: 4px;
+  }
+
+  .ops-filter-tabs::-webkit-scrollbar,
+  .est-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ops-filter-tab {
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 0.78rem;
+  }
+
+  .tsk-view-toggle {
+    align-self: stretch;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tsk-view-toggle > button {
+    min-height: 38px;
+    justify-content: center;
+  }
+
+  .est-tabs {
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .est-tab {
+    min-height: 44px;
+    padding: 10px 14px;
+  }
+
+  /* Technical tables smooth mobile scrolling */
+  .est-table {
+    font-size: 0.75rem;
+  }
+
+  .est-table th,
+  .est-table td {
+    padding: 8px 10px;
+  }
+
+  /* Kanban mobile swipe peek affordance */
+  .tsk-board {
+    padding-right: 14px;
+    scroll-padding-left: 2px;
+  }
+
+  /* Collapse multi-column legacy grids cleanly to single column */
   .split-grid-register,
   .split-grid-analytics,
   .cards-grid-lg,
@@ -172,9 +438,41 @@
     min-width: 0 !important;
   }
 
-  /* Mobile Modal Sheet Sizing */
+  /* Card footers & Document Vault actions evenly spaced for thumbs */
+  .ops-card-actions {
+    flex-wrap: wrap;
+  }
+
+  .ops-card-actions > button {
+    flex: 1 1 auto;
+    min-height: 42px;
+  }
+
+  .doc-row-actions {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .doc-row-actions > a,
+  .doc-row-actions > button {
+    flex: 1 1 auto;
+    min-height: 40px;
+    justify-content: center;
+  }
+
+  /* Collaboration chat sized cleanly between mobile header and bottom nav */
+  .col-chat-shell {
+    height: calc(100dvh - 240px);
+    min-height: 320px;
+    max-height: 600px;
+  }
+
+  /* Mobile Modal Bottom-Sheet Sizing + Home-Indicator Safe Area */
   .modal-overlay {
-    padding: 10px !important;
+    padding: 8px !important;
+    padding-bottom: max(8px, env(safe-area-inset-bottom)) !important;
     align-items: flex-end !important;
   }
 
@@ -183,8 +481,54 @@
     border-radius: 18px 18px 12px 12px !important;
   }
 
-  .modal-body-pad {
-    padding: 18px 16px !important;
+  .modal-body-pad,
+  .cookie-modal {
+    padding: 18px 16px max(20px, env(safe-area-inset-bottom)) !important;
+  }
+
+  /* Cookie Banner & Preferences Modal Ergonomics */
+  .cookie-banner {
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    left: 10px;
+    right: 10px;
+  }
+
+  .cookie-banner-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  .cookie-banner-actions > button:last-child {
+    grid-column: span 2;
+  }
+
+  .cookie-modal-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cookie-modal-actions > button {
+    width: 100%;
+  }
+
+  .cookie-modal-actions-right {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  /* Legal pages safe-area footer & tappable links */
+  .legal-footer-inner {
+    padding: 16px 16px max(20px, env(safe-area-inset-bottom));
+    justify-content: center;
+    text-align: center;
+  }
+
+  .legal-footer-links {
+    justify-content: center;
   }
 
   /* Auth pages (Login) */
@@ -212,10 +556,21 @@
     font-size: 1.5rem;
   }
 
-  /* Compact quick demo buttons & touch targets */
-  .btn-theme-toggle {
-    width: 40px;
-    height: 40px;
+  .auth-demo-chips {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .auth-footer {
+    padding: 14px 16px max(18px, env(safe-area-inset-bottom));
+  }
+
+  .auth-footer-links a,
+  .auth-footer-links button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
   }
 }
 
@@ -227,5 +582,24 @@
 
   .header-status-pill {
     display: none;
+  }
+
+  .est-action-buttons {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 380px) {
+  .dash-kpi-card:nth-child(n + 4) {
+    padding: 10px 8px;
+  }
+
+  .dash-kpi-value {
+    font-size: 1.02rem;
+  }
+
+  .ops-summary-value {
+    font-size: 1.1rem;
   }
 }
