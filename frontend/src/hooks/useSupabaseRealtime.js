@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
-// Subscribes to Supabase Realtime postgres_changes for one or more public tables
-// and invokes onChange (debounced) so other open devices update immediately.
+// Subscribes to Supabase Realtime postgres_changes and also refreshes when the
+// tab regains focus/visibility (covers sleeping mobile browsers whose socket paused).
 export const useSupabaseRealtime = (tables, onChange, channelName = 'workspace-sync') => {
   const onChangeRef = useRef(onChange);
   const timerRef = useRef(null);
+  const instanceIdRef = useRef(Math.random().toString(36).slice(2, 8));
 
   useEffect(() => {
     onChangeRef.current = onChange;
@@ -17,7 +18,8 @@ export const useSupabaseRealtime = (tables, onChange, channelName = 'workspace-s
     if (!isSupabaseConfigured || !supabase || !tableKey) return undefined;
 
     const tableList = tableKey.split(',').filter(Boolean);
-    const channel = supabase.channel(`${channelName}-${tableList.join('-')}`);
+    const uniqueChannel = `${channelName}-${instanceIdRef.current}-${tableList.join('-')}`;
+    const channel = supabase.channel(uniqueChannel);
 
     const scheduleRefresh = () => {
       if (timerRef.current) window.clearTimeout(timerRef.current);
@@ -38,8 +40,19 @@ export const useSupabaseRealtime = (tables, onChange, channelName = 'workspace-s
 
     channel.subscribe();
 
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        scheduleRefresh();
+      }
+    };
+
+    window.addEventListener('focus', scheduleRefresh);
+    document.addEventListener('visibilitychange', handleVisibility);
+
     return () => {
       if (timerRef.current) window.clearTimeout(timerRef.current);
+      window.removeEventListener('focus', scheduleRefresh);
+      document.removeEventListener('visibilitychange', handleVisibility);
       supabase.removeChannel(channel);
     };
   }, [tableKey, channelName]);
