@@ -148,9 +148,50 @@ textarea,
     line-height: 1.25;
   }
 
+  .dash-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "eyebrow sync"
+      "title   sync"
+      "sub     sub";
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 4px;
+    padding-bottom: 14px;
+  }
+
+  .dash-header-copy {
+    display: contents;
+  }
+
+  .dash-header .dash-eyebrow {
+    grid-area: eyebrow;
+  }
+
   .dash-title {
-    font-size: 1.5rem;
-    line-height: 1.2;
+    grid-area: title;
+    font-size: 1.38rem;
+    line-height: 1.15;
+  }
+
+  .dash-header .dash-subtitle {
+    grid-area: sub;
+    font-size: 0.84rem;
+    line-height: 1.35;
+    margin-top: 2px;
+  }
+
+  .dash-header .dash-sync-btn {
+    grid-area: sync;
+    width: auto;
+    min-height: 38px;
+    padding: 0 12px;
+    font-size: 0.76rem;
+    gap: 6px;
+    white-space: nowrap;
+    align-self: center;
+    justify-self: end;
   }
 
   .card {
@@ -591,6 +632,15 @@ textarea,
 }
 
 @media (max-width: 380px) {
+  .dash-title {
+    font-size: 1.22rem;
+  }
+
+  .dash-header .dash-sync-btn {
+    padding: 0 10px;
+    font-size: 0.72rem;
+  }
+
   .dash-kpi-card:nth-child(n + 4) {
     padding: 10px 8px;
   }
