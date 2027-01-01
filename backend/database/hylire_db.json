@@ -57,8 +57,30 @@
       "createdAt": "2026-09-19T12:43:26.532Z"
     }
   ],
-  "projects": [],
-  "sites": [],
+  "projects": [
+    {
+      "id": "p-1798827369331",
+      "name": "kgsss",
+      "description": "",
+      "clientId": null,
+      "budget": 5000000,
+      "spent": 0,
+      "startDate": "2027-01-01",
+      "endDate": "2028-10-01",
+      "status": "planning",
+      "createdAt": "2027-01-01T18:16:09.399Z"
+    }
+  ],
+  "sites": [
+    {
+      "projectId": "p-1798827369331",
+      "name": "kgsss - Main Site",
+      "address": "Primary Project Site",
+      "status": "active",
+      "id": "s-1798827369424",
+      "createdAt": "2027-01-01T18:16:09.424Z"
+    }
+  ],
   "tasks": [
     {
       "id": "t-1788355206485",

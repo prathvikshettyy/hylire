@@ -6,46 +6,37 @@ import {
   syncChatMessages,
   sendChatMessage
 } from '../services/collaborationService';
-import { DEFAULT_INITIAL_STATE } from '../utils/localStore';
 
 export const useCollaboration = () => {
   const { token } = useAuth();
 
-  const [projects, setProjects] = useState(() => {
-    const list = getLocalProjects();
-    return list.length > 0 ? list : DEFAULT_INITIAL_STATE.projects;
-  });
-
+  const [projects, setProjects] = useState(() => getLocalProjects());
   const [selectedProjectId, setSelectedProjectId] = useState(() => {
     const list = getLocalProjects();
-    if (list.length > 0) return list[0].id;
-    return DEFAULT_INITIAL_STATE.projects[0]?.id || '';
+    return list.length > 0 ? list[0].id : '';
   });
-
   const [messages, setMessages] = useState(() => {
     const list = getLocalProjects();
-    const initId = list.length > 0 ? list[0].id : DEFAULT_INITIAL_STATE.projects[0]?.id || '';
+    const initId = list.length > 0 ? list[0].id : '';
     return initId ? getLocalChatMessages(initId) : [];
   });
 
   const fetchProjects = useCallback(async () => {
-    const local = getLocalProjects();
-    const currentList = local.length > 0 ? local : DEFAULT_INITIAL_STATE.projects;
-    setProjects(currentList);
-    if (currentList.length > 0) {
-      setSelectedProjectId((prev) => prev || currentList[0].id);
-    }
-
     const synced = await syncProjects(token);
-    if (Array.isArray(synced) && synced.length > 0) {
+    if (Array.isArray(synced)) {
       setProjects(synced);
-      setSelectedProjectId((prev) => (prev && synced.some((p) => p.id === prev) ? prev : synced[0].id));
+      setSelectedProjectId((prev) =>
+        prev && synced.some((p) => p.id === prev) ? prev : synced[0]?.id || ''
+      );
     }
   }, [token]);
 
   const fetchChatHistory = useCallback(async () => {
     const activeProjId = selectedProjectId || (projects.length > 0 ? projects[0].id : null);
-    if (!activeProjId) return;
+    if (!activeProjId) {
+      setMessages([]);
+      return;
+    }
     setMessages(getLocalChatMessages(activeProjId));
     const synced = await syncChatMessages(activeProjId, token);
     setMessages(synced);
@@ -58,6 +49,8 @@ export const useCollaboration = () => {
   useEffect(() => {
     if (selectedProjectId) {
       fetchChatHistory();
+    } else {
+      setMessages([]);
     }
   }, [selectedProjectId, fetchChatHistory]);
 

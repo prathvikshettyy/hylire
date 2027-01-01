@@ -1,46 +1,60 @@
 import { apiRequest } from './api';
-import { localSites, syncCollection } from '../utils/localStore';
+import {
+  localSites,
+  replaceCollection,
+  replaceScopedCollection,
+  upsertCollectionItem
+} from '../utils/localStore';
 
 export const getLocalSites = (projectId) => localSites.list(projectId);
 
 export const syncSites = async (token, projectId) => {
-  const local = localSites.list(projectId);
   try {
     const query = projectId ? `?projectId=${encodeURIComponent(projectId)}` : '';
     const data = await apiRequest(`/sites${query}`, { token });
     if (Array.isArray(data)) {
-      return projectId ? data : syncCollection('sites', data);
+      return projectId
+        ? replaceScopedCollection('sites', 'projectId', projectId, data)
+        : replaceCollection('sites', data);
     }
   } catch {
     // Offline fallback
   }
-  return local;
+  return localSites.list(projectId);
 };
 
 export const createSite = async (payload, token) => {
-  const newSite = localSites.create(payload);
   try {
-    await apiRequest('/sites', {
+    const created = await apiRequest('/sites', {
       method: 'POST',
       token,
-      body: { ...payload, id: newSite.id }
+      body: payload
     });
+    if (created && created.id) {
+      upsertCollectionItem('sites', created);
+      return await syncSites(token);
+    }
   } catch {
     // Offline fallback
+    localSites.create(payload);
   }
   return localSites.list();
 };
 
 export const updateSiteStatus = async (siteId, status, token) => {
-  localSites.updateStatus(siteId, status);
   try {
-    await apiRequest(`/sites/${siteId}`, {
+    const updated = await apiRequest(`/sites/${siteId}`, {
       method: 'PUT',
       token,
       body: { status }
     });
+    if (updated && updated.id) {
+      upsertCollectionItem('sites', updated);
+      return await syncSites(token);
+    }
   } catch {
     // Offline fallback
+    localSites.updateStatus(siteId, status);
   }
   return localSites.list();
 };

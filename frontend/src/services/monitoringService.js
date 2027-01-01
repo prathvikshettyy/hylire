@@ -1,28 +1,19 @@
 import { apiRequest } from './api';
-import { computeDashboardStats, syncCollection } from '../utils/localStore';
+import { computeDashboardStats, replaceCollection } from '../utils/localStore';
 
 export const getLocalDashboardStats = () => computeDashboardStats();
 
 export const fetchDashboardStats = async (token) => {
   try {
-    const projData = await apiRequest('/projects', { token });
-    if (Array.isArray(projData)) {
-      syncCollection('projects', projData);
-    }
-  } catch {
-    // Offline fallback
-  }
-
-  const localData = computeDashboardStats();
-
-  try {
-    const data = await apiRequest('/monitoring/stats', { token });
-    if (
-      data &&
-      typeof data.totalProjects !== 'undefined' &&
-      data.totalProjects >= localData.totalProjects
-    ) {
-      return data;
+    const [projData, sitesData, statsData] = await Promise.all([
+      apiRequest('/projects', { token }),
+      apiRequest('/sites', { token }),
+      apiRequest('/monitoring/stats', { token })
+    ]);
+    if (Array.isArray(projData)) replaceCollection('projects', projData);
+    if (Array.isArray(sitesData)) replaceCollection('sites', sitesData);
+    if (statsData && typeof statsData.totalProjects !== 'undefined') {
+      return statsData;
     }
   } catch {
     // Offline fallback

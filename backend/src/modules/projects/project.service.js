@@ -1,4 +1,5 @@
 const projectRepository = require('./project.repository');
+const expenseRepository = require('./expense.repository');
 const siteRepository = require('../construction-sites/site.repository');
 
 const projectService = {
@@ -45,6 +46,22 @@ const projectService = {
 
   async getProjectSites(projectId) {
     return siteRepository.list({ projectId });
+  },
+
+  async listProjectExpenses(projectId) {
+    return expenseRepository.listByProject(projectId);
+  },
+
+  async addProjectExpense(projectId, body) {
+    const created = await expenseRepository.create(projectId, body);
+    const expenses = await expenseRepository.listByProject(projectId);
+    const totalExpenses = expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+    const proj = await projectRepository.findById(projectId);
+    if (proj) {
+      const nextSpent = Math.max(Number(proj.spent) || 0, totalExpenses);
+      await projectRepository.update(projectId, { spent: nextSpent });
+    }
+    return created;
   }
 };
 

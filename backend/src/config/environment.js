@@ -7,10 +7,12 @@ const REPO_ROOT = path.resolve(BACKEND_ROOT, '..');
 const PORT = process.env.PORT || 5000;
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_KEY;
+const HAS_PLACEHOLDER_URL = !SUPABASE_URL || SUPABASE_URL.includes('your-supabase');
+const HAS_PLACEHOLDER_KEY = !SUPABASE_KEY || SUPABASE_KEY.includes('your-supabase');
 const USE_FALLBACK_DB =
   process.env.USE_FALLBACK_DB === 'true' ||
-  !SUPABASE_URL ||
-  SUPABASE_URL.includes('your-supabase');
+  HAS_PLACEHOLDER_URL ||
+  HAS_PLACEHOLDER_KEY;
 
 const DB_FILE_PATH = path.join(BACKEND_ROOT, 'database', 'hylire_db.json');
 const UPLOADS_DOCUMENTS_DIR = path.join(BACKEND_ROOT, 'uploads', 'documents');

@@ -1,4 +1,8 @@
-export const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const rawApiBase = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+// Default to relative '/api' so LAN phones/tablets hit Vite's dev proxy (and production
+// deployments with a same-origin backend proxy work out of the box). Set VITE_API_URL on
+// Vercel to point at your hosted Express backend (e.g. https://your-api.onrender.com/api).
+export const API_BASE_URL = rawApiBase || '/api';
 
 export const getStoredToken = () =>
   localStorage.getItem('hylire_token') || sessionStorage.getItem('hylire_token');

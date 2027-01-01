@@ -31,9 +31,16 @@ export const useEstimations = () => {
       setProjectId((curr) => curr || localP[0].id);
     }
     const synced = await syncProjects(token);
-    if (Array.isArray(synced) && synced.length > 0) {
+    if (Array.isArray(synced)) {
       setProjects(synced);
-      setProjectId((curr) => (curr && synced.some((p) => p.id === curr) ? curr : synced[0].id));
+      if (synced.length > 0) {
+        setProjectId((curr) => (curr && synced.some((p) => p.id === curr) ? curr : synced[0].id));
+      } else {
+        setProjectId('');
+        setSites([]);
+        setSiteId('');
+        setSavedEstimates(getLocalEstimations(null));
+      }
     }
   }, [token]);
 
@@ -83,7 +90,7 @@ export const useEstimations = () => {
   };
 
   const removeEstimate = async (type, id) => {
-    await deleteEstimationRecord(type, id, token);
+    await deleteEstimationRecord(type, id, token, projectId, siteId);
     if (projectId) {
       await fetchSavedEstimates(projectId, siteId);
     }

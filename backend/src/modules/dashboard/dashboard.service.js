@@ -64,12 +64,14 @@ const dashboardService = {
         const bricks = await dashboardRepository.getProjectBricks(p.id);
         const mats = await dashboardRepository.getProjectMaterials(p.id);
         const costs = await dashboardRepository.getProjectCosts(p.id);
+        const expenses = await dashboardRepository.getProjectExpenses(p.id);
 
         const brickSum = bricks.reduce((s, b) => s + (parseFloat(b.totalCost || b.totalEstimatedCost) || 0), 0);
         const matSum = mats.reduce((s, m) => s + (parseFloat(m.totalCost) || 0), 0);
         const costSum = costs.reduce((s, c) => s + (parseFloat(c.totalEstimatedCost || c.totalCost) || 0), 0);
+        const expenseSum = expenses.reduce((s, e) => s + (parseFloat(e.amount) || 0), 0);
         const manualSpent = parseFloat(p.spent) || 0;
-        const totalSpent = Math.max(brickSum + matSum + costSum, manualSpent);
+        const totalSpent = Math.max(brickSum + matSum + costSum + expenseSum, manualSpent);
         totalAllSpent += totalSpent;
 
         const rawAllocated = parseFloat(p.budget) || 0;
@@ -116,6 +118,15 @@ const dashboardService = {
       const bricks = await dashboardRepository.getProjectBricks(p.id);
       const mats = await dashboardRepository.getProjectMaterials(p.id);
       const costs = await dashboardRepository.getProjectCosts(p.id);
+      const expenses = await dashboardRepository.getProjectExpenses(p.id);
+
+      expenses.forEach((e) => {
+        const d = new Date(e.date || e.createdAt || Date.now());
+        const mName = monthNames[d.getMonth()];
+        if (monthlyMap[mName] !== undefined) {
+          monthlyMap[mName] += (parseFloat(e.amount) || 0) / 100000;
+        }
+      });
 
       bricks.forEach((b) => {
         const d = new Date(b.createdAt || Date.now());

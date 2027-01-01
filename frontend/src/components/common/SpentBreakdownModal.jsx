@@ -5,6 +5,8 @@ import { EXPENSE_CATEGORIES } from '../../utils/constants';
 import {
   getProjectSpentDetails,
   recordProjectExpense,
+  syncProjectExpenses,
+  syncProjects,
   updateProject
 } from '../../services/projectService';
 import AnimatedNumber from './AnimatedNumber';
@@ -26,6 +28,7 @@ const SpentBreakdownModal = ({ project, onClose, onExpenseAdded }) => {
   const [closing, setClosing] = useState(false);
   const [savingBudget, setSavingBudget] = useState(false);
   const [addingExpense, setAddingExpense] = useState(false);
+  const [, setExpenseSyncTick] = useState(0);
   const [initialLoading, setInitialLoading] = useState(() => {
     if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
       return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -52,24 +55,38 @@ const SpentBreakdownModal = ({ project, onClose, onExpenseAdded }) => {
     }, EXIT_MS);
   }, [closing, onClose]);
 
+  const projectKey = project?.id || project?._id || '';
+
   useEffect(() => {
-    if (!project) return undefined;
+    if (!projectKey) return undefined;
+    let active = true;
+    const syncPromise = Promise.allSettled([
+      syncProjectExpenses(projectKey, token),
+      syncProjects(token)
+    ]).then(() => {
+      if (active) setExpenseSyncTick((v) => v + 1);
+    });
+
     const prefersReduced =
       typeof window !== 'undefined' &&
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) {
       setInitialLoading(false);
-      return undefined;
+      return () => {
+        active = false;
+      };
     }
     setInitialLoading(true);
     loadTimerRef.current = window.setTimeout(() => {
-      setInitialLoading(false);
+      if (active) setInitialLoading(false);
     }, INITIAL_LOAD_MS);
+    syncPromise.catch(() => {});
     return () => {
+      active = false;
       if (loadTimerRef.current) window.clearTimeout(loadTimerRef.current);
     };
-  }, [project]);
+  }, [projectKey, token]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {

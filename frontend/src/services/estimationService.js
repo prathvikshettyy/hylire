@@ -12,7 +12,7 @@ export const syncProjectEstimations = async (projectId, siteId, token) => {
     const query = siteId ? `?siteId=${encodeURIComponent(siteId)}` : '';
     const data = await apiRequest(`/estimation/project/${projectId}${query}`, { token });
     if (data) {
-      localEstimations.syncFromApi(data);
+      localEstimations.syncFromApi(data, projectId, siteId);
     }
   } catch {
     // Offline fallback
@@ -29,46 +29,60 @@ export const runAiEstimationApi = async (payload, token) => {
 };
 
 export const saveAiEstimate = async ({ projectId, siteId, estimateResult, inputPayload, token }) => {
-  const savedLocal = localEstimations.saveAiEstimate({
-    projectId,
-    siteId: siteId || null,
-    ...estimateResult
-  });
   try {
-    await apiRequest('/estimation/ai-estimate', {
+    const serverRes = await apiRequest('/estimation/ai-estimate', {
       method: 'POST',
       token,
-      body: { id: savedLocal.id, save: true, projectId, siteId, ...inputPayload }
+      body: { save: true, projectId, siteId: siteId || null, ...inputPayload }
     });
+    if (projectId) {
+      const synced = await syncProjectEstimations(projectId, siteId, token);
+      if (synced?.aiEstimations?.length > 0) {
+        return synced.aiEstimations[0];
+      }
+    }
+    return serverRes || estimateResult;
   } catch {
     // Offline fallback
+    return localEstimations.saveAiEstimate({
+      projectId,
+      siteId: siteId || null,
+      ...estimateResult
+    });
   }
-  return savedLocal;
 };
 
 export const saveBrickEstimate = async ({ projectId, siteId, brickResult, rawInputs, token }) => {
-  const savedLocal = localEstimations.saveBrick({ projectId, siteId: siteId || null, ...brickResult });
   try {
-    await apiRequest('/estimation/bricks', {
+    const serverRes = await apiRequest('/estimation/bricks', {
       method: 'POST',
       token,
-      body: { id: savedLocal.id, projectId, siteId, ...rawInputs }
+      body: { projectId, siteId: siteId || null, ...rawInputs }
     });
+    if (projectId) {
+      await syncProjectEstimations(projectId, siteId, token);
+    }
+    return serverRes || brickResult;
   } catch {
     // Offline fallback
+    return localEstimations.saveBrick({ projectId, siteId: siteId || null, ...brickResult });
   }
 };
 
 export const saveConcreteEstimate = async ({ projectId, siteId, matResult, rawInputs, token }) => {
-  const savedLocal = localEstimations.saveMaterial({ projectId, siteId: siteId || null, ...matResult });
   try {
-    await apiRequest('/estimation/materials', {
+    const serverRes = await apiRequest('/estimation/materials', {
       method: 'POST',
       token,
-      body: { id: savedLocal.id, projectId, siteId, ...rawInputs }
+      body: { projectId, siteId: siteId || null, ...rawInputs }
     });
+    if (projectId) {
+      await syncProjectEstimations(projectId, siteId, token);
+    }
+    return serverRes || matResult;
   } catch {
     // Offline fallback
+    return localEstimations.saveMaterial({ projectId, siteId: siteId || null, ...matResult });
   }
 };
 
@@ -81,31 +95,39 @@ export const saveMaterialPackageEstimate = async ({ projectId, siteId, materialI
 };
 
 export const saveBOQEstimate = async ({ projectId, siteId, costResult, rawInputs, token }) => {
-  const savedLocal = localEstimations.saveCost({
-    projectId,
-    siteId: siteId || null,
-    totalEstimatedCost: costResult.totalEstimatedBudget,
-    ...costResult
-  });
   try {
-    await apiRequest('/estimation/cost', {
+    const serverRes = await apiRequest('/estimation/cost', {
       method: 'POST',
       token,
-      body: { id: savedLocal.id, projectId, siteId, ...rawInputs }
+      body: { projectId, siteId: siteId || null, ...rawInputs }
     });
+    if (projectId) {
+      await syncProjectEstimations(projectId, siteId, token);
+    }
+    return serverRes || costResult;
   } catch {
     // Offline fallback
+    return localEstimations.saveCost({
+      projectId,
+      siteId: siteId || null,
+      totalEstimatedCost: costResult.totalEstimatedBudget,
+      ...costResult
+    });
   }
 };
 
-export const deleteEstimationRecord = async (type, id, token) => {
-  localEstimations.delete(type, id);
+export const deleteEstimationRecord = async (type, id, token, projectId, siteId) => {
   try {
     await apiRequest(`/estimation/${type}/${id}`, {
       method: 'DELETE',
       token
     });
+    localEstimations.delete(type, id);
+    if (projectId) {
+      await syncProjectEstimations(projectId, siteId, token);
+    }
   } catch {
     // Offline fallback
+    localEstimations.delete(type, id);
   }
 };

@@ -327,6 +327,7 @@ export const getLocalStore = () => {
     }
     const parsed = JSON.parse(raw);
     const rawProjects = Array.isArray(parsed.projects) ? parsed.projects : DEFAULT_INITIAL_STATE.projects;
+    const hasSyncedProjects = Boolean(parsed._syncedProjects);
 
     // Clean and deduplicate projects by normalized name and remove nameless stubs
     const cleanProjects = [];
@@ -348,8 +349,11 @@ export const getLocalStore = () => {
     });
 
     return {
+      _syncedProjects: hasSyncedProjects,
+      _syncedUpdates: Boolean(parsed._syncedUpdates),
+      _syncedChats: Array.isArray(parsed._syncedChats) ? parsed._syncedChats : [],
       users: Array.isArray(parsed.users) ? parsed.users : DEFAULT_INITIAL_STATE.users,
-      projects: cleanProjects.length > 0 ? cleanProjects : DEFAULT_INITIAL_STATE.projects,
+      projects: hasSyncedProjects || Array.isArray(parsed.projects) ? cleanProjects : DEFAULT_INITIAL_STATE.projects,
       sites: Array.isArray(parsed.sites) ? parsed.sites : DEFAULT_INITIAL_STATE.sites,
       tasks: Array.isArray(parsed.tasks) ? parsed.tasks : DEFAULT_INITIAL_STATE.tasks,
       materials: Array.isArray(parsed.materials) ? parsed.materials : DEFAULT_INITIAL_STATE.materials,
@@ -358,8 +362,12 @@ export const getLocalStore = () => {
       expenses: Array.isArray(parsed.expenses) ? parsed.expenses : (DEFAULT_INITIAL_STATE.expenses || []),
       aiEstimations: Array.isArray(parsed.aiEstimations) ? parsed.aiEstimations : [],
       documents: Array.isArray(parsed.documents) ? parsed.documents : [],
-      chatMessages: deduplicateChatMessages(Array.isArray(parsed.chatMessages) && parsed.chatMessages.length > 0 ? parsed.chatMessages : DEFAULT_INITIAL_STATE.chatMessages),
-      projectUpdates: Array.isArray(parsed.projectUpdates) && parsed.projectUpdates.length > 0 ? parsed.projectUpdates : DEFAULT_INITIAL_STATE.projectUpdates
+      chatMessages: deduplicateChatMessages(
+        Array.isArray(parsed.chatMessages) ? parsed.chatMessages : DEFAULT_INITIAL_STATE.chatMessages
+      ),
+      projectUpdates: Array.isArray(parsed.projectUpdates)
+        ? parsed.projectUpdates
+        : DEFAULT_INITIAL_STATE.projectUpdates
     };
   } catch (err) {
     console.error('Error reading localStorage store:', err);
@@ -380,14 +388,14 @@ export const saveLocalStore = (store) => {
 export const localUpdates = {
   list(projectId) {
     const store = getLocalStore();
-    let list = Array.isArray(store.projectUpdates) && store.projectUpdates.length > 0 ? store.projectUpdates : DEFAULT_INITIAL_STATE.projectUpdates;
+    let list = Array.isArray(store.projectUpdates) ? store.projectUpdates : [];
     if (projectId) list = list.filter(u => u.projectId === projectId);
-    return list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    return [...list].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   },
   create(update) {
     const store = getLocalStore();
-    if (!Array.isArray(store.projectUpdates) || store.projectUpdates.length === 0) {
-      store.projectUpdates = [...DEFAULT_INITIAL_STATE.projectUpdates];
+    if (!Array.isArray(store.projectUpdates)) {
+      store.projectUpdates = [];
     }
     const newUpd = {
       id: update.id || `upd-${Date.now()}`,
@@ -413,7 +421,61 @@ export const localUpdates = {
   }
 };
 
-// Unified Bidirectional Sync Helper: merges API data into localStore so data is NEVER cleared on refresh
+// Authoritative replacement helper: makes server/Supabase state the single source of truth
+// so deletes, edits, and empty lists sync accurately across all devices.
+export const replaceCollection = (collectionName, apiItems) => {
+  if (!Array.isArray(apiItems)) {
+    return getLocalStore()[collectionName] || [];
+  }
+  const store = getLocalStore();
+  let nextItems = apiItems;
+  if (collectionName === 'chatMessages') {
+    nextItems = deduplicateChatMessages(apiItems);
+  }
+  if (collectionName === 'projects') {
+    store._syncedProjects = true;
+  }
+  if (collectionName === 'projectUpdates') {
+    store._syncedUpdates = true;
+  }
+  store[collectionName] = nextItems;
+  saveLocalStore(store);
+  return nextItems;
+};
+
+export const replaceScopedCollection = (collectionName, scopeKey, scopeValue, apiItems) => {
+  if (!Array.isArray(apiItems)) return [];
+  const store = getLocalStore();
+  const others = (Array.isArray(store[collectionName]) ? store[collectionName] : []).filter(
+    (item) => item && String(item[scopeKey] || '') !== String(scopeValue || '')
+  );
+  let merged = [...others, ...apiItems];
+  if (collectionName === 'chatMessages') {
+    merged = deduplicateChatMessages(merged);
+  }
+  store[collectionName] = merged;
+  saveLocalStore(store);
+  return apiItems;
+};
+
+export const upsertCollectionItem = (collectionName, item) => {
+  if (!item || !item.id) return getLocalStore()[collectionName] || [];
+  const store = getLocalStore();
+  const list = Array.isArray(store[collectionName]) ? [...store[collectionName]] : [];
+  const idx = list.findIndex((x) => x && String(x.id) === String(item.id));
+  if (idx !== -1) {
+    list[idx] = { ...list[idx], ...item };
+  } else if (collectionName === 'projectUpdates') {
+    list.unshift(item);
+  } else {
+    list.push(item);
+  }
+  store[collectionName] = collectionName === 'chatMessages' ? deduplicateChatMessages(list) : list;
+  saveLocalStore(store);
+  return store[collectionName];
+};
+
+// Unified Bidirectional Sync Helper: merges API data into localStore for offline-first callers
 export const syncCollection = (collectionName, apiItems) => {
   if (!Array.isArray(apiItems) || apiItems.length === 0) {
     return getLocalStore()[collectionName] || [];
@@ -828,7 +890,7 @@ export const localTasks = {
 
 // Estimations
 export const localEstimations = {
-  syncFromApi(apiData) {
+  syncFromApi(apiData, projectId, siteId) {
     if (!apiData) return;
     const store = getLocalStore();
     const types = [
@@ -839,7 +901,43 @@ export const localEstimations = {
     ];
     types.forEach(({ apiKey, storeKey }) => {
       const incoming = apiData[apiKey];
-      if (Array.isArray(incoming) && incoming.length > 0) {
+      if (!Array.isArray(incoming)) return;
+
+      // Authoritative scope replacement when projectId is supplied so deletes
+      // and empty server lists sync across devices instead of leaving stale rows.
+      if (projectId) {
+        const kept = (store[storeKey] || []).filter(item => {
+          if (!item) return false;
+          if (String(item.projectId || '') !== String(projectId)) return true;
+          if (siteId && String(item.siteId || '') !== String(siteId)) return true;
+          return false;
+        });
+        const map = new Map();
+        kept.forEach(item => {
+          const rawId = item.id ?? item._id;
+          const key = rawId !== undefined && rawId !== null && rawId !== '' ? String(rawId) : null;
+          if (key) map.set(key, item);
+        });
+        const dedupedIncoming = [];
+        const seenIncoming = new Set();
+        incoming.forEach(item => {
+          if (!item) return;
+          const rawId = item.id ?? item._id;
+          if (rawId !== undefined && rawId !== null && rawId !== '') {
+            const id = String(rawId);
+            if (!seenIncoming.has(id)) {
+              seenIncoming.add(id);
+              dedupedIncoming.push(item);
+            }
+          } else {
+            dedupedIncoming.push(item);
+          }
+        });
+        store[storeKey] = [...kept, ...dedupedIncoming];
+        return;
+      }
+
+      if (incoming.length > 0) {
         const map = new Map();
         (store[storeKey] || []).forEach(item => {
           if (!item) return;
@@ -974,9 +1072,7 @@ export const localDocuments = {
 export const localChat = {
   listByProject(projectId) {
     const store = getLocalStore();
-    const rawAll = Array.isArray(store.chatMessages) && store.chatMessages.length > 0
-      ? store.chatMessages
-      : DEFAULT_INITIAL_STATE.chatMessages;
+    const rawAll = Array.isArray(store.chatMessages) ? store.chatMessages : [];
     const all = deduplicateChatMessages(rawAll);
     if (!projectId) return all;
     return all.filter(m => m.projectId === projectId);
@@ -984,7 +1080,7 @@ export const localChat = {
   create(msg) {
     const store = getLocalStore();
     if (!Array.isArray(store.chatMessages)) {
-      store.chatMessages = [...DEFAULT_INITIAL_STATE.chatMessages];
+      store.chatMessages = [];
     }
     const cleanText = String(msg.messageText || '').trim();
     if (!cleanText) return null;

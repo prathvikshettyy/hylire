@@ -60,6 +60,30 @@ const projectController = {
     } catch (error) {
       res.status(500).json({ error: error.message });
     }
+  },
+
+  async listExpenses(req, res) {
+    const { id } = req.params;
+    try {
+      const list = await projectService.listProjectExpenses(id);
+      res.json(list);
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+  },
+
+  async addExpense(req, res) {
+    const { id } = req.params;
+    try {
+      const amount = Number(req.body?.amount);
+      if (!Number.isFinite(amount) || amount <= 0) {
+        return res.status(400).json({ error: 'Expense amount must be a positive number.' });
+      }
+      const created = await projectService.addProjectExpense(id, req.body);
+      res.status(201).json(created);
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
   }
 };
 
