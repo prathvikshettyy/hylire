@@ -4,6 +4,7 @@ import { Eye, EyeOff, AlertCircle, ArrowUpRight } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { DEMO_LOGINS } from '../../utils/constants';
 import ThemeToggle from '../../components/common/ThemeToggle';
+import BrandLogo from '../../components/common/BrandLogo';
 import { openCookieSettings } from '../../components/common/CookieConsent';
 
 const Login = () => {
@@ -79,19 +80,7 @@ const Login = () => {
 
       <header className="auth-topbar">
         <Link to="/showcase" className="auth-brand-link" aria-label="Hylire showcase">
-          <div className="logo-icon logo-icon-sm">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinejoin="round"
-              style={{ width: 15, height: 15 }}
-              aria-hidden="true"
-            >
-              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-            </svg>
-          </div>
+          <BrandLogo size="sm" />
           <span className="logo-text" style={{ fontSize: '1.08rem' }}>Hylire</span>
         </Link>
 

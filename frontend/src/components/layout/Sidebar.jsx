@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { getInitials } from '../../utils/formatters';
+import BrandLogo from '../common/BrandLogo';
 
 const Sidebar = ({ isOpen = false, collapsed = false, onToggleCollapse, onClose, onRequestLogout }) => {
   const { user, logout } = useAuth();
@@ -147,17 +148,8 @@ const Sidebar = ({ isOpen = false, collapsed = false, onToggleCollapse, onClose,
               aria-label="Open sidebar"
               aria-expanded={false}
             >
-              <span className="rail-logo-mark logo-icon" aria-hidden="true">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinejoin="round"
-                  style={{ width: 17, height: 17 }}
-                >
-                  <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-                </svg>
+              <span className="rail-logo-mark" aria-hidden="true">
+                <BrandLogo />
               </span>
               <span className="rail-expand-icon" aria-hidden="true">
                 <PanelLeftOpen size={18} strokeWidth={1.85} />
@@ -169,19 +161,7 @@ const Sidebar = ({ isOpen = false, collapsed = false, onToggleCollapse, onClose,
               className="sidebar-logo"
               onClick={handleLinkClick}
             >
-              <div className="logo-icon">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinejoin="round"
-                  style={{ width: 17, height: 17 }}
-                  aria-hidden="true"
-                >
-                  <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-                </svg>
-              </div>
+              <BrandLogo />
               <div className="logo-brand">
                 <span className="logo-text">Hylire</span>
                 <span className="logo-subtitle">Construction Suite</span>

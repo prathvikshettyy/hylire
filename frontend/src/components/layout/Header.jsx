@@ -4,6 +4,7 @@ import { Menu, ChevronRight, LogOut } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { getInitials } from '../../utils/formatters';
 import ThemeToggle from '../common/ThemeToggle';
+import BrandLogo from '../common/BrandLogo';
 
 const PAGE_CONTEXT = {
   '/': { section: 'Overview', title: 'Dashboard' },
@@ -38,19 +39,7 @@ const Header = ({ onOpenMenu, onRequestLogout }) => {
           to={user?.role === 'worker' ? '/tasks' : '/'}
           className="mobile-header-brand"
         >
-          <div className="logo-icon logo-icon-sm">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinejoin="round"
-              style={{ width: 14, height: 14 }}
-              aria-hidden="true"
-            >
-              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-            </svg>
-          </div>
+          <BrandLogo size="sm" />
           <span className="logo-text mobile-logo-text">Hylire</span>
         </Link>
 

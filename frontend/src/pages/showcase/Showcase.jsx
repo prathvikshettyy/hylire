@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { openCookieSettings } from '../../components/common/CookieConsent';
+import BrandLogo from '../../components/common/BrandLogo';
 import { mountLithoScene } from './lithoScene';
 import './showcase.css';
 
@@ -541,8 +542,10 @@ const Showcase = () => {
             data-cursor="54"
             className="hl-litho-logo"
             aria-label="Hylire home"
+            style={{ gap: 10 }}
           >
-            HYLIRE<i />
+            <BrandLogo size="sm" />
+            <span>HYLIRE</span><i />
           </a>
 
           <ul className="hl-litho-nav-list">
@@ -612,7 +615,10 @@ const Showcase = () => {
           <div className="hl-litho-dropdown-backdrop" onClick={() => setMenuOpen(false)} />
           <div className="hl-litho-dropdown" role="dialog" aria-label="Showcase navigation menu">
             <div className="hl-litho-dropdown-head">
-              <span className="hl-litho-logo">HYLIRE<i /></span>
+              <span className="hl-litho-logo" style={{ gap: 10 }}>
+                <BrandLogo size="sm" />
+                <span>HYLIRE</span><i />
+              </span>
               <button
                 type="button"
                 onClick={() => setMenuOpen(false)}
@@ -866,8 +872,9 @@ const Showcase = () => {
           <div className="hl-container">
             <div className="hl-footer-grid">
               <div>
-                <div className="hl-litho-logo">
-                  HYLIRE<i />
+                <div className="hl-litho-logo" style={{ gap: 10 }}>
+                  <BrandLogo size="sm" />
+                  <span>HYLIRE</span><i />
                 </div>
                 <p className="hl-footer-note">
                   Construction management and cost intelligence platform designed for project clarity,
@@ -914,8 +921,9 @@ const Showcase = () => {
 
       {/* Minimal Architectural Loader */}
       <div className={`hl-litho-loader ${ready ? 'hidden' : ''}`} aria-live="polite">
-        <div className="hl-litho-loader-brand">
-          HYLIRE<i />
+        <div className="hl-litho-loader-brand" style={{ display: 'inline-flex', alignItems: 'center', gap: 12 }}>
+          <BrandLogo />
+          <span>HYLIRE</span><i />
         </div>
         <div className="hl-litho-loader-bar" aria-hidden="true">
           <span style={{ width: `${percent}%` }} />
