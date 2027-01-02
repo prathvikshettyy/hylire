@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from './useAuth';
 import { getLocalProjects, syncProjects } from '../services/projectService';
 import { getLocalSites, syncSites } from '../services/siteService';
@@ -12,17 +13,29 @@ import {
 
 export const useEstimations = () => {
   const { token } = useAuth();
+  const [searchParams] = useSearchParams();
+  const urlProjectId = searchParams.get('projectId') || '';
+
   const [projects, setProjects] = useState(() => getLocalProjects());
   const [projectId, setProjectId] = useState(() => {
+    if (urlProjectId) return urlProjectId;
     const list = getLocalProjects();
     return list.length > 0 ? list[0].id : '';
   });
   const [sites, setSites] = useState(() => getLocalSites());
   const [siteId, setSiteId] = useState('');
   const [savedEstimates, setSavedEstimates] = useState(() => {
+    if (urlProjectId) return getLocalEstimations(urlProjectId);
     const list = getLocalProjects();
     return list.length > 0 ? getLocalEstimations(list[0].id) : getLocalEstimations(null);
   });
+
+  useEffect(() => {
+    if (urlProjectId) {
+      setProjectId(urlProjectId);
+      setSiteId('');
+    }
+  }, [urlProjectId]);
 
   const fetchProjects = useCallback(async () => {
     const localP = getLocalProjects();

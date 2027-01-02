@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from './useAuth';
 import { useSupabaseRealtime } from './useSupabaseRealtime';
 import { listUsers } from '../services/authService';
@@ -10,15 +11,26 @@ import { getLocalStore } from '../utils/localStore';
 
 export const useTasks = () => {
   const { token } = useAuth();
+  const [searchParams] = useSearchParams();
+  const urlSiteId = searchParams.get('siteId') || '';
+
   const [sites, setSites] = useState(() => getLocalSites());
   const [selectedSiteId, setSelectedSiteId] = useState(() => {
+    if (urlSiteId) return urlSiteId;
     const s = getLocalSites();
     return s.length > 0 ? s[0].id : '';
   });
   const [tasks, setTasks] = useState(() => {
+    if (urlSiteId) return getLocalTasks(urlSiteId);
     const s = getLocalSites();
     return s.length > 0 ? getLocalTasks(s[0].id) : getLocalTasks();
   });
+
+  useEffect(() => {
+    if (urlSiteId) {
+      setSelectedSiteId(urlSiteId);
+    }
+  }, [urlSiteId]);
   const [team, setTeam] = useState(() =>
     (getLocalStore().users || []).filter((u) => u.role !== 'client')
   );

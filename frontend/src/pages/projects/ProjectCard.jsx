@@ -7,11 +7,12 @@ import {
   Clock,
   Activity,
   Receipt,
-  Edit3
+  Edit3,
+  FolderOpen
 } from 'lucide-react';
 import { getProjectSpentDetails } from '../../services/projectService';
 
-const ProjectCard = ({ project, siteInfo, isAuthorized, onViewSpend, onEdit, onDelete }) => {
+const ProjectCard = ({ project, siteInfo, isAuthorized, onOpen, onViewSpend, onEdit, onDelete }) => {
   const normalizedStatus = String(project.status || 'active').toLowerCase();
   const isCompleted = normalizedStatus === 'completed';
   const isPlanning = normalizedStatus === 'planning';
@@ -29,8 +30,24 @@ const ProjectCard = ({ project, siteInfo, isAuthorized, onViewSpend, onEdit, onD
       ? `${siteInfo.count} linked ${siteInfo.count === 1 ? 'site' : 'sites'}`
       : 'No site location linked';
 
+  const handleOpen = () => {
+    if (onOpen) onOpen(project);
+  };
+
   return (
-    <article className={`ops-card ${isOverBudget ? 'is-danger' : ''}`}>
+    <article
+      className={`ops-card ops-card-clickable ${isOverBudget ? 'is-danger' : ''}`}
+      onClick={handleOpen}
+      onKeyDown={(e) => {
+        if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          handleOpen();
+        }
+      }}
+      tabIndex={0}
+      role="button"
+      aria-label={`Open project ${project.name} to view tasks, documents, and estimations`}
+    >
       <div className="ops-card-body">
         <div className="ops-card-head">
           <div className="ops-card-titles">
@@ -106,15 +123,25 @@ const ProjectCard = ({ project, siteInfo, isAuthorized, onViewSpend, onEdit, onD
         </div>
       </div>
 
-      <footer className="ops-card-footer">
-        <button
-          type="button"
-          onClick={() => onViewSpend(project)}
-          className="dash-btn-outline"
-        >
-          <Receipt size={13} strokeWidth={1.9} aria-hidden="true" />
-          <span>Spent Breakdown</span>
-        </button>
+      <footer className="ops-card-footer" onClick={(e) => e.stopPropagation()}>
+        <div className="ops-card-actions">
+          <button
+            type="button"
+            onClick={handleOpen}
+            className="dash-btn-outline"
+          >
+            <FolderOpen size={13} strokeWidth={1.9} aria-hidden="true" />
+            <span>Open</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onViewSpend(project)}
+            className="dash-btn-outline"
+          >
+            <Receipt size={13} strokeWidth={1.9} aria-hidden="true" />
+            <span>Breakdown</span>
+          </button>
+        </div>
 
         {isAuthorized && (
           <div className="ops-card-actions">

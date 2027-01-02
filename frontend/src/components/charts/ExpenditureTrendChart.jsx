@@ -1,17 +1,32 @@
 import React, { useState } from 'react';
-import { TrendingUp } from 'lucide-react';
+import { BarChart3 } from 'lucide-react';
+
+const topRoundedBarPath = (x, y, w, h, r) => {
+  if (h <= 0) return '';
+  const radius = Math.min(r, w / 2, h);
+  return [
+    `M ${x} ${y + h}`,
+    `L ${x} ${y + radius}`,
+    `Q ${x} ${y} ${x + radius} ${y}`,
+    `L ${x + w - radius} ${y}`,
+    `Q ${x + w} ${y} ${x + w} ${y + radius}`,
+    `L ${x + w} ${y + h}`,
+    'Z'
+  ].join(' ');
+};
 
 const ExpenditureTrendChart = ({ monthlyData = [] }) => {
-  const [activeHoverPoint, setActiveHoverPoint] = useState(null);
+  const [activeBarIdx, setActiveBarIdx] = useState(null);
 
   const svgWidth = 600;
   const svgHeight = 200;
   const padLeft = 52;
   const padRight = 24;
-  const padTop = 26;
+  const padTop = 30;
   const padBottom = 32;
   const plotW = svgWidth - padLeft - padRight;
   const plotH = svgHeight - padTop - padBottom;
+  const baselineY = padTop + plotH;
 
   const hasData = Array.isArray(monthlyData) && monthlyData.length > 0;
   const rawMaxSpent = hasData ? Math.max(...monthlyData.map((d) => Number(d.spent) || 0), 1) : 10;
@@ -30,45 +45,43 @@ const ExpenditureTrendChart = ({ monthlyData = [] }) => {
     maxVal
   ];
 
-  const points = monthlyData.map((d, index) => {
-    const divisor = Math.max(1, monthlyData.length - 1);
-    const x = monthlyData.length === 1 ? padLeft + plotW / 2 : padLeft + index * (plotW / divisor);
-    const spentVal = Number(d.spent) || 0;
-    const y = padTop + plotH - (spentVal / maxVal) * plotH;
-    return { x, y, ...d, spent: spentVal };
+  const slotW = hasData ? plotW / monthlyData.length : plotW;
+  const barW = Math.min(44, Math.max(16, slotW * 0.56));
+
+  const bars = monthlyData.map((d, index) => {
+    const spentVal = Math.max(0, Number(d.spent) || 0);
+    const slotX = padLeft + index * slotW;
+    const centerX = slotX + slotW / 2;
+    const x = centerX - barW / 2;
+    const barH = spentVal > 0 ? Math.max(4, (spentVal / maxVal) * plotH) : 0;
+    const y = baselineY - barH;
+    return {
+      ...d,
+      spent: spentVal,
+      slotX,
+      slotW,
+      centerX,
+      x,
+      y,
+      barH
+    };
   });
 
-  const pathD =
-    points.length > 0
-      ? points.reduce(
-        (acc, point, i) => (i === 0 ? `M ${point.x} ${point.y}` : `${acc} L ${point.x} ${point.y}`),
-        ''
-      )
-      : '';
-
-  const areaD =
-    points.length > 0
-      ? `${pathD} L ${points[points.length - 1].x} ${padTop + plotH} L ${points[0].x} ${padTop + plotH} Z`
-      : '';
-
-  const activePoint = activeHoverPoint !== null ? points[activeHoverPoint] : null;
+  const activeBar = activeBarIdx !== null ? bars[activeBarIdx] : null;
   const tooltipWidth = 96;
   const tooltipHeight = 32;
-  const tooltipX = activePoint
-    ? Math.min(Math.max(activePoint.x - tooltipWidth / 2, 4), svgWidth - tooltipWidth - 4)
+  const tooltipX = activeBar
+    ? Math.min(Math.max(activeBar.centerX - tooltipWidth / 2, 4), svgWidth - tooltipWidth - 4)
     : 0;
-  const tooltipY = activePoint
-    ? activePoint.y - tooltipHeight - 10 < 2
-      ? activePoint.y + 12
-      : activePoint.y - tooltipHeight - 10
-    : 0;
+  const tooltipAnchorY = activeBar ? Math.min(activeBar.y, baselineY - 6) : baselineY;
+  const tooltipY = Math.max(2, tooltipAnchorY - tooltipHeight - 10);
 
   return (
     <section className="dash-panel" aria-label="Monthly expenditure trend">
       <div className="dash-panel-header">
         <div className="dash-panel-heading">
           <h2 className="dash-panel-title">
-            <TrendingUp size={18} strokeWidth={1.85} className="is-copper" aria-hidden="true" />
+            <BarChart3 size={18} strokeWidth={1.85} className="is-copper" aria-hidden="true" />
             Monthly Expenditure Trend
           </h2>
           <p className="dash-panel-subtitle">Monthly spending trajectory (₹ Lakhs)</p>
@@ -100,18 +113,22 @@ const ExpenditureTrendChart = ({ monthlyData = [] }) => {
               viewBox={`0 0 ${svgWidth} ${svgHeight}`}
               className="dash-chart-svg"
               role="img"
-              aria-label="Line chart showing monthly expenditure in lakhs"
+              aria-label="Bar chart showing monthly expenditure in lakhs"
             >
               <defs>
-                <linearGradient id="dashExpenditureArea" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--primary-color)" stopOpacity="0.16" />
-                  <stop offset="100%" stopColor="var(--primary-color)" stopOpacity="0" />
+                <linearGradient id="dashExpenditureBar" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="var(--primary-color)" stopOpacity="0.98" />
+                  <stop offset="100%" stopColor="var(--primary-color)" stopOpacity="0.68" />
+                </linearGradient>
+                <linearGradient id="dashExpenditureBarActive" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="var(--primary-color)" stopOpacity="1" />
+                  <stop offset="100%" stopColor="var(--primary-color)" stopOpacity="0.82" />
                 </linearGradient>
               </defs>
 
               {/* Horizontal Gridlines & Y-Axis Labels */}
               {gridValues.map((val, idx) => {
-                const y = padTop + plotH - (val / maxVal) * plotH;
+                const y = baselineY - (val / maxVal) * plotH;
                 return (
                   <g key={idx}>
                     <line
@@ -135,71 +152,98 @@ const ExpenditureTrendChart = ({ monthlyData = [] }) => {
                 );
               })}
 
-              {/* Hover Vertical Reference Line */}
-              {activePoint && (
-                <line
-                  x1={activePoint.x}
-                  y1={padTop}
-                  x2={activePoint.x}
-                  y2={padTop + plotH}
-                  stroke="var(--border-strong)"
-                  strokeDasharray="3 3"
-                />
-              )}
-
-              {/* Subtle Area Fill */}
-              {areaD && <path d={areaD} fill="url(#dashExpenditureArea)" className="motion-chart-area" />}
-
-              {/* Trend Stroke */}
-              {pathD && (
-                <path
-                  d={pathD}
-                  pathLength="1"
-                  fill="none"
-                  stroke="var(--primary-color)"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="motion-chart-line"
-                />
-              )}
-
-              {/* Data Nodes & X-Axis Labels */}
-              {points.map((pt, idx) => {
-                const isActive = activeHoverPoint === idx;
+              {/* Bars & X-Axis Labels */}
+              {bars.map((bar, idx) => {
+                const isActive = activeBarIdx === idx;
+                const isDimmed = activeBarIdx !== null && !isActive;
                 return (
-                  <g key={idx}>
-                    <circle
-                      cx={pt.x}
-                      cy={pt.y}
-                      r={isActive ? 6 : 4.25}
-                      fill={isActive ? 'var(--primary-color)' : 'var(--bg-card-solid)'}
-                      stroke="var(--primary-color)"
-                      strokeWidth={isActive ? 2.5 : 2}
-                      className="dash-chart-node"
-                      tabIndex={0}
-                      aria-label={`${pt.month}: ₹${pt.spent.toFixed(2)} lakhs`}
-                      onMouseEnter={() => setActiveHoverPoint(idx)}
-                      onMouseLeave={() => setActiveHoverPoint(null)}
-                      onFocus={() => setActiveHoverPoint(idx)}
-                      onBlur={() => setActiveHoverPoint(null)}
+                  <g
+                    key={`${bar.month}-${idx}`}
+                    tabIndex={0}
+                    role="graphics-symbol"
+                    aria-label={`${bar.month}: ₹${bar.spent.toFixed(2)} lakhs`}
+                    style={{ outline: 'none', cursor: 'pointer' }}
+                    onMouseEnter={() => setActiveBarIdx(idx)}
+                    onMouseLeave={() => setActiveBarIdx(null)}
+                    onFocus={() => setActiveBarIdx(idx)}
+                    onBlur={() => setActiveBarIdx(null)}
+                  >
+                    {/* Subtle Column Hover Highlight */}
+                    {isActive && (
+                      <rect
+                        x={bar.slotX + 3}
+                        y={padTop}
+                        width={Math.max(0, bar.slotW - 6)}
+                        height={plotH}
+                        rx="6"
+                        fill="var(--primary-color)"
+                        opacity="0.06"
+                      />
+                    )}
+
+                    {/* Full-slot Hit Target */}
+                    <rect
+                      x={bar.slotX}
+                      y={padTop}
+                      width={bar.slotW}
+                      height={plotH + padBottom}
+                      fill="transparent"
                     />
+
+                    {/* Bar Column or Baseline Stub for Zero Spend */}
+                    {bar.spent > 0 ? (
+                      <path
+                        d={topRoundedBarPath(bar.x, bar.y, barW, bar.barH, 6)}
+                        fill={isActive ? 'url(#dashExpenditureBarActive)' : 'url(#dashExpenditureBar)'}
+                        className="motion-chart-bar"
+                        style={{
+                          opacity: isDimmed ? 0.42 : 1,
+                          animationDelay: `${idx * 35}ms`
+                        }}
+                      />
+                    ) : (
+                      <rect
+                        x={bar.x}
+                        y={baselineY - 2.5}
+                        width={barW}
+                        height={2.5}
+                        rx="1.25"
+                        fill="var(--border-strong)"
+                        style={{ opacity: isActive ? 0.9 : 0.45 }}
+                      />
+                    )}
+
+                    {/* Value label above non-zero bar when tooltip isn't covering it */}
+                    {bar.spent > 0 && !isActive && (
+                      <text
+                        x={bar.centerX}
+                        y={Math.max(12, bar.y - 7)}
+                        fill="var(--text-secondary)"
+                        fontSize="10"
+                        fontWeight="600"
+                        textAnchor="middle"
+                        style={{ opacity: isDimmed ? 0.45 : 1 }}
+                      >
+                        ₹{bar.spent.toFixed(1)}L
+                      </text>
+                    )}
+
                     <text
-                      x={pt.x}
+                      x={bar.centerX}
                       y={svgHeight - 10}
                       fill={isActive ? 'var(--text-primary)' : 'var(--text-dim)'}
                       fontWeight={isActive ? '600' : '400'}
                       fontSize="11"
                       textAnchor="middle"
                     >
-                      {pt.month}
+                      {bar.month}
                     </text>
                   </g>
                 );
               })}
 
               {/* Clamped Active Tooltip */}
-              {activePoint && (
+              {activeBar && (
                 <g pointerEvents="none" className="motion-chart-tooltip">
                   <rect
                     x={tooltipX}
@@ -217,7 +261,7 @@ const ExpenditureTrendChart = ({ monthlyData = [] }) => {
                     fontSize="9.5"
                     textAnchor="middle"
                   >
-                    {activePoint.month}
+                    {activeBar.month}
                   </text>
                   <text
                     x={tooltipX + tooltipWidth / 2}
@@ -227,7 +271,7 @@ const ExpenditureTrendChart = ({ monthlyData = [] }) => {
                     fontWeight="700"
                     textAnchor="middle"
                   >
-                    ₹{activePoint.spent.toFixed(2)}L
+                    ₹{activeBar.spent.toFixed(2)}L
                   </text>
                 </g>
               )}
@@ -236,10 +280,10 @@ const ExpenditureTrendChart = ({ monthlyData = [] }) => {
         </>
       ) : (
         <div className="dash-empty">
-          <TrendingUp size={28} strokeWidth={1.5} aria-hidden="true" />
+          <BarChart3 size={28} strokeWidth={1.5} aria-hidden="true" />
           <p className="dash-empty-title">No expenditure data recorded</p>
           <p className="dash-empty-desc">
-            Save material estimations or cost projections to populate the trend chart.
+            Save material estimations or cost projections to populate the expenditure chart.
           </p>
         </div>
       )}

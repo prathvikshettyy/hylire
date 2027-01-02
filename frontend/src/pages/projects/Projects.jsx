@@ -14,6 +14,7 @@ import { CardGridSkeleton } from '../../components/common/Skeleton';
 import CreateProject from './CreateProject';
 import EditProjectModal from './EditProjectModal';
 import ProjectCard from './ProjectCard';
+import ProjectDetailsModal from './ProjectDetailsModal';
 
 const STATUS_TABS = [
   { key: 'all', label: 'All' },
@@ -28,6 +29,7 @@ const Projects = () => {
     useProjects();
 
   const [showAddForm, setShowAddForm] = useState(false);
+  const [selectedProjectForDetails, setSelectedProjectForDetails] = useState(null);
   const [selectedProjectForSpend, setSelectedProjectForSpend] = useState(null);
   const [editingProject, setEditingProject] = useState(null);
   const [projectToDelete, setProjectToDelete] = useState(null);
@@ -302,6 +304,7 @@ const Projects = () => {
                   project={project}
                   siteInfo={siteInfoByProject[project.id]}
                   isAuthorized={isAuthorized}
+                  onOpen={setSelectedProjectForDetails}
                   onViewSpend={setSelectedProjectForSpend}
                   onEdit={setEditingProject}
                   onDelete={setProjectToDelete}
@@ -336,6 +339,18 @@ const Projects = () => {
             </div>
           )}
         </>
+      )}
+
+      {/* Project Details Modal (Tasks, Documents & Estimation Files) */}
+      {selectedProjectForDetails && (
+        <ProjectDetailsModal
+          project={selectedProjectForDetails}
+          onClose={() => setSelectedProjectForDetails(null)}
+          onViewSpend={(proj) => {
+            setSelectedProjectForDetails(null);
+            setSelectedProjectForSpend(proj);
+          }}
+        />
       )}
 
       {/* Edit Project Modal */}

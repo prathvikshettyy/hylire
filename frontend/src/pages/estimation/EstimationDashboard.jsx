@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Calculator,
   FolderClock,
@@ -46,10 +47,20 @@ const EstimationDashboard = () => {
     removeEstimate
   } = useEstimations();
 
+  const [searchParams] = useSearchParams();
+  const urlTab = searchParams.get('tab');
+
   const [activeTab, setActiveTab] = useState(() => {
+    if (urlTab === 'ai_estimator' || urlTab === 'vault') return urlTab;
     const saved = sessionStorage.getItem('hylire_calc_tab');
     return saved && saved !== 'boq' ? saved : 'ai_estimator';
   });
+
+  useEffect(() => {
+    if (urlTab === 'ai_estimator' || urlTab === 'vault') {
+      setActiveTab(urlTab);
+    }
+  }, [urlTab]);
 
   const [aiInputs, setAiInputs] = useState(DEFAULT_AI_INPUTS);
   const [aiRunning, setAiRunning] = useState(false);

@@ -390,6 +390,28 @@
   animation: hl-fade-in 520ms var(--ease-standard) 220ms both;
 }
 
+@keyframes hl-col-rise {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.motion-chart-bar {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: hl-col-rise 460ms var(--ease-standard) backwards;
+  transition: opacity var(--dur-hover) var(--ease-standard);
+}
+
+.motion-pie-segment {
+  transition:
+    stroke-width var(--dur-hover) var(--ease-standard),
+    opacity var(--dur-hover) var(--ease-standard);
+}
+
 .motion-chart-tooltip {
   transform-box: fill-box;
   transform-origin: center bottom;
@@ -709,6 +731,8 @@
   .dash-progress-fill,
   .motion-chart-line,
   .motion-chart-area,
+  .motion-chart-bar,
+  .motion-pie-segment,
   .motion-chart-tooltip,
   .dash-activity-item,
   .modal-overlay,

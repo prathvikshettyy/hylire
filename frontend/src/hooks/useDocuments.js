@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from './useAuth';
 import { getLocalProjects, syncProjects } from '../services/projectService';
 import {
@@ -10,16 +11,27 @@ import {
 
 export const useDocuments = () => {
   const { token } = useAuth();
+  const [searchParams] = useSearchParams();
+  const urlProjectId = searchParams.get('projectId') || '';
+
   const [projects, setProjects] = useState(() => getLocalProjects());
   const [selectedProjectId, setSelectedProjectId] = useState(() => {
+    if (urlProjectId) return urlProjectId;
     const list = getLocalProjects();
     return list.length > 0 ? list[0].id : '';
   });
   const [documents, setDocuments] = useState(() => {
+    if (urlProjectId) return getLocalDocuments(urlProjectId);
     const list = getLocalProjects();
     return list.length > 0 ? getLocalDocuments(list[0].id) : [];
   });
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (urlProjectId) {
+      setSelectedProjectId(urlProjectId);
+    }
+  }, [urlProjectId]);
 
   const refreshProjects = useCallback(async () => {
     const lp = getLocalProjects();

@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { RefreshCw, Check } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { RefreshCw, Check, UserPlus } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useSupabaseRealtime } from '../../hooks/useSupabaseRealtime';
 import { ADMIN_ROLES } from '../../utils/constants';
@@ -10,10 +11,10 @@ import SpentBreakdownModal from '../../components/common/SpentBreakdownModal';
 import DashboardOverview from './DashboardOverview';
 import SiteProgressOverview from './SiteProgressOverview';
 import RecentActivities from './RecentActivities';
-import FinancialOverview from './FinancialOverview';
 
 const Dashboard = () => {
   const { user, token } = useAuth();
+  const isAdmin = Boolean(user && ADMIN_ROLES.includes(String(user.role || '').toLowerCase()));
   const [stats, setStats] = useState(() => getLocalDashboardStats());
   const [loading, setLoading] = useState(false);
   const [syncState, setSyncState] = useState('idle');
@@ -153,11 +154,42 @@ const Dashboard = () => {
             <RecentActivities />
           </div>
 
-          {/* SECTION 4: Executive Financial Overview */}
-          <FinancialOverview
-            stats={stats}
-            showProvisioning={Boolean(user && ADMIN_ROLES.includes(String(user.role || '').toLowerCase()))}
-          />
+          {/* Admin-only Account Provisioning Card */}
+          {isAdmin && (
+            <section className="dash-panel" aria-label="Account provisioning">
+              <div
+                className="dash-fin-card is-accent"
+                style={{
+                  display: 'flex',
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: 16
+                }}
+              >
+                <div style={{ minWidth: 0, flex: '1 1 240px' }}>
+                  <div className="dash-fin-card-top" style={{ marginBottom: 6 }}>
+                    <span className="dash-fin-card-label">
+                      <UserPlus size={14} strokeWidth={1.85} style={{ color: 'var(--primary-color)' }} aria-hidden="true" />
+                      Account Provisioning
+                    </span>
+                    <span className="dash-pill is-copper">Builder</span>
+                  </div>
+                  <div className="dash-fin-card-value" style={{ fontSize: '1.1rem', marginBottom: 4 }}>
+                    Team &amp; Client Access
+                  </div>
+                  <p className="dash-fin-card-desc" style={{ margin: 0 }}>
+                    Register accounts for Engineers, Contractors, Workers, and Clients.
+                  </p>
+                </div>
+                <Link to="/register" className="dash-btn-copper" style={{ minHeight: 40, padding: '0 20px' }}>
+                  <UserPlus size={14} strokeWidth={2} aria-hidden="true" />
+                  <span>Create User Account</span>
+                </Link>
+              </div>
+            </section>
+          )}
         </div>
       </div>
 

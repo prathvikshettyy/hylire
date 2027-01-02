@@ -88,10 +88,12 @@ const DashboardOverview = ({ stats }) => {
             <Wallet size={16} strokeWidth={1.85} />
           </span>
         </div>
-        <div className="dash-kpi-value"><AnimatedNumber value={totalBudget / 10000000} formatter={(v) => `₹${v.toFixed(2)} Cr`} /></div>
+        <div className="dash-kpi-value">
+          <AnimatedNumber value={totalBudget} formatter={(v) => formatCompactCurrency(v)} />
+        </div>
         <div className="dash-kpi-foot">
           <div className="dash-kpi-meta">
-            <span>Authorized capital</span>
+            <span>₹{totalBudget.toLocaleString('en-IN')} authorized</span>
           </div>
         </div>
       </div>
