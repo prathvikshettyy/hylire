@@ -149,7 +149,7 @@ const Dashboard = () => {
 
           {/* SECTION 3A: Monthly Expenditure Trend & Project Budget Comparison */}
           <div className="dash-grid-2">
-            <ExpenditureTrendChart monthlyData={monthlyData} />
+            <ExpenditureTrendChart monthlyData={monthlyData} statsVersion={stats} />
             <BudgetComparisonChart
               projectCompData={projectCompData}
               onSelectProjectForSpend={setSelectedProjectForSpend}
