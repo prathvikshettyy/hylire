@@ -4903,3 +4903,23 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+
+/* Equal-height alignment for AI Multi-Model Estimator columns */
+.est-grid {
+  align-items: stretch;
+}
+
+.est-grid > .est-panel {
+  height: 100%;
+  justify-content: space-between;
+}
+
+.est-grid > .est-results-col {
+  position: static;
+  height: 100%;
+}
+
+.est-grid > .est-results-col > .est-panel:last-child {
+  flex: 1;
+}
