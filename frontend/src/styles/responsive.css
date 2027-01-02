@@ -257,7 +257,8 @@ textarea,
   /* ------------------------------------------------------------------------
      Dashboard — Compact single-screen 3-over-2 KPI grid on phones
      ------------------------------------------------------------------------ */
-  .dash-kpi-grid {
+  .dash-kpi-grid,
+  .dash-top-main .dash-kpi-grid {
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 8px;
   }
