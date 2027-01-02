@@ -8,6 +8,8 @@ import { fetchDashboardStats, getLocalDashboardStats } from '../../services/moni
 import ExpenditureTrendChart from '../../components/charts/ExpenditureTrendChart';
 import BudgetComparisonChart from '../../components/charts/BudgetComparisonChart';
 import SpentBreakdownModal from '../../components/common/SpentBreakdownModal';
+import DashboardHeroInsights from './DashboardHeroInsights';
+import DashboardCalendarTasks from './DashboardCalendarTasks';
 import DashboardOverview from './DashboardOverview';
 import SiteProgressOverview from './SiteProgressOverview';
 import RecentActivities from './RecentActivities';
@@ -136,8 +138,14 @@ const Dashboard = () => {
           key={syncCycle}
           className={`dash-sync-surface${syncState === 'syncing' ? ' is-syncing' : ''}`}
         >
-          {/* SECTION 2: KPI Summary Row */}
-          <DashboardOverview stats={stats} />
+          {/* SECTION 1B: Hero Greeting + AI Insights alongside Calendar & My Tasks */}
+          <div className="dash-top-grid">
+            <div className="dash-top-main">
+              <DashboardHeroInsights user={user} stats={stats} />
+              <DashboardOverview stats={stats} />
+            </div>
+            <DashboardCalendarTasks stats={stats} />
+          </div>
 
           {/* SECTION 3A: Monthly Expenditure Trend & Project Budget Comparison */}
           <div className="dash-grid-2">
