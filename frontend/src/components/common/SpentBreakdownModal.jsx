@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { X, DollarSign, Receipt, PlusCircle, CheckCircle2, Layers, Edit3 } from 'lucide-react';
+import { X, DollarSign, Receipt, PlusCircle, CheckCircle2, Layers, Edit3, Printer } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { EXPENSE_CATEGORIES } from '../../utils/constants';
 import {
@@ -14,6 +14,14 @@ import { Skeleton } from './Skeleton';
 
 const EXIT_MS = 180;
 const INITIAL_LOAD_MS = 240;
+
+const escapeHtml = (val) =>
+  String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 
 const SpentBreakdownModal = ({ project, onClose, onExpenseAdded }) => {
   const [expenseAmount, setExpenseAmount] = useState('');
@@ -171,6 +179,129 @@ const SpentBreakdownModal = ({ project, onClose, onExpenseAdded }) => {
     }
   };
 
+  const handlePrintReport = () => {
+    const generatedAt = new Date().toLocaleString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+    const rowsHtml =
+      modalDetails.items && modalDetails.items.length > 0
+        ? modalDetails.items
+            .map((item) => {
+              const dt = item.date
+                ? new Date(item.date).toLocaleDateString('en-IN', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                  })
+                : '—';
+              return `<tr>
+                <td>${escapeHtml(dt)}</td>
+                <td><span class="badge">${escapeHtml(item.category || item.type)}</span></td>
+                <td><strong>${escapeHtml(item.name)}</strong>${item.desc ? `<div class="muted">${escapeHtml(item.desc)}</div>` : ''}</td>
+                <td class="num">₹${(Number(item.amount) || 0).toLocaleString('en-IN')}</td>
+              </tr>`;
+            })
+            .join('')
+        : '<tr><td colspan="4" class="empty">No itemized transactions recorded yet.</td></tr>';
+
+    const reportHtml = `<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>${escapeHtml(project.name)} — Budget Breakdown Report</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; margin: 0; padding: 28px; background: #fff; }
+    .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0f172a; padding-bottom: 14px; margin-bottom: 20px; }
+    .brand { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #475569; font-weight: 700; margin-bottom: 4px; }
+    h1 { margin: 0 0 4px; font-size: 24px; }
+    .sub { color: #64748b; font-size: 12px; margin: 0; }
+    .meta { text-align: right; font-size: 11px; color: #64748b; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
+    .stat { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; background: #f8fafc; }
+    .stat-k { font-size: 11px; color: #64748b; margin-bottom: 4px; }
+    .stat-v { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .stat-v.over { color: #b91c1c; }
+    .stat-v.ok { color: #15803d; }
+    h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; margin: 18px 0 8px; color: #334155; }
+    .cats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 20px; }
+    .cat { display: flex; justify-content: space-between; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 12px; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; font-weight: 700; color: #1e293b; }
+    .num { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; border: 1px solid #cbd5e1; font-size: 10px; text-transform: uppercase; font-weight: 700; }
+    .muted { color: #64748b; font-size: 11px; margin-top: 2px; }
+    .empty { text-align: center; color: #64748b; padding: 20px; }
+    .foot { margin-top: 24px; padding-top: 10px; border-top: 1px solid #e2e8f0; font-size: 11px; color: #64748b; display: flex; justify-content: space-between; }
+    @page { margin: 14mm; }
+  </style>
+</head>
+<body>
+  <div class="head">
+    <div>
+      <div class="brand">Hylire Construction Management · Spend Breakdown Report</div>
+      <h1>${escapeHtml(project.name)}</h1>
+      <p class="sub">Detailed budget expenditure, category allocation &amp; itemized transactions</p>
+    </div>
+    <div class="meta">Generated<br/><strong>${escapeHtml(generatedAt)}</strong></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat-k">Allocated Budget</div><div class="stat-v">₹${modalDetails.allocated.toLocaleString('en-IN')}</div></div>
+    <div class="stat"><div class="stat-k">Total Budget Spent</div><div class="stat-v ${isOver ? 'over' : ''}">₹${modalDetails.spent.toLocaleString('en-IN')}</div></div>
+    <div class="stat"><div class="stat-k">Remaining Balance</div><div class="stat-v ${isOver ? 'over' : 'ok'}">₹${modalDetails.remaining.toLocaleString('en-IN')}</div></div>
+    <div class="stat"><div class="stat-k">Budget Utilized</div><div class="stat-v ${isOver ? 'over' : ''}">${progressPercent}%</div></div>
+  </div>
+  <h2>Expenditure by Category</h2>
+  <div class="cats">
+    <div class="cat"><span>Materials &amp; Concrete</span><strong>₹${modalDetails.materialsTotal.toLocaleString('en-IN')}</strong></div>
+    <div class="cat"><span>Brickwork &amp; Masonry</span><strong>₹${modalDetails.bricksTotal.toLocaleString('en-IN')}</strong></div>
+    <div class="cat"><span>Labor &amp; Operations</span><strong>₹${modalDetails.costsTotal.toLocaleString('en-IN')}</strong></div>
+    <div class="cat"><span>Site Expenses &amp; Vouchers</span><strong>₹${modalDetails.manualSpent.toLocaleString('en-IN')}</strong></div>
+  </div>
+  <h2>Detailed Line Item Transactions</h2>
+  <table>
+    <thead><tr><th style="width:95px">Date</th><th style="width:140px">Category</th><th>Item / Description</th><th class="num" style="width:120px">Amount (₹)</th></tr></thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+  <div class="foot"><span>Hylire Project Intelligence</span><span>${isOver ? `Exceeded budget by ₹${(modalDetails.spent - modalDetails.allocated).toLocaleString('en-IN')}` : `${progressPercent}% of capital deployed`}</span></div>
+</body>
+</html>`;
+
+    const iframe = document.createElement('iframe');
+    iframe.style.position = 'fixed';
+    iframe.style.right = '0';
+    iframe.style.bottom = '0';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.style.border = '0';
+    document.body.appendChild(iframe);
+
+    const frameDoc = iframe.contentWindow?.document;
+    if (!frameDoc) {
+      document.body.removeChild(iframe);
+      return;
+    }
+    frameDoc.open();
+    frameDoc.write(reportHtml);
+    frameDoc.close();
+
+    window.setTimeout(() => {
+      try {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+      } finally {
+        window.setTimeout(() => {
+          if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+        }, 1000);
+      }
+    }, 150);
+  };
+
   return (
     <div
       className={`modal-overlay ${closing ? 'is-closing' : ''}`}
@@ -239,26 +370,39 @@ const SpentBreakdownModal = ({ project, onClose, onExpenseAdded }) => {
               Detailed budget expenditure, category allocation & itemized transactions
             </p>
           </div>
-          <button
-            type="button"
-            onClick={requestClose}
-            aria-label="Close modal"
-            style={{
-              width: 38,
-              height: 38,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: 'var(--soft)',
-              border: '1px solid var(--line)',
-              borderRadius: 8,
-              color: 'var(--ink)',
-              cursor: 'pointer',
-              transition: 'background 0.2s ease'
-            }}
-          >
-            <X size={18} />
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+            <button
+              type="button"
+              onClick={handlePrintReport}
+              disabled={initialLoading}
+              aria-label="Print breakdown report"
+              className="dash-btn-outline"
+              style={{ height: 38, padding: '0 12px' }}
+            >
+              <Printer size={15} />
+              <span>Print</span>
+            </button>
+            <button
+              type="button"
+              onClick={requestClose}
+              aria-label="Close modal"
+              style={{
+                width: 38,
+                height: 38,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: 'var(--soft)',
+                border: '1px solid var(--line)',
+                borderRadius: 8,
+                color: 'var(--ink)',
+                cursor: 'pointer',
+                transition: 'background 0.2s ease'
+              }}
+            >
+              <X size={18} />
+            </button>
+          </div>
         </div>
 
         {expenseError && (
